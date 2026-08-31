@@ -25,10 +25,12 @@
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest-teacher.json">
     
+    <link rel="stylesheet" href="<?= APP_URL; ?>css/tokens.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="<?= APP_URL; ?>css/style.css">
     <link rel="stylesheet" href="<?= APP_URL; ?>css/teacher-mobile.css?v=<?= time(); ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="<?= APP_URL; ?>css/ui.css">
 </head>
 <body class="teacher-app">
     <?php
@@ -81,7 +83,8 @@
                 are kept rather than squashed into a square button.
             -->
             <a href="/teacher/dashboard" class="app-bar-brand" aria-label="<?= htmlspecialchars(APP_NAME); ?>">
-                <img src="<?= LOGO_PATH; ?>" alt="<?= htmlspecialchars(APP_NAME); ?>">
+                <img src="<?= APP_URL; ?>assets/brand/mark.svg" alt="" width="26" height="26">
+                  <span class="app-bar-wordmark"><?= htmlspecialchars(APP_NAME); ?></span>
             </a>
         <?php endif; ?>
 

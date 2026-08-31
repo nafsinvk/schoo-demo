@@ -14,7 +14,7 @@
     body {
         margin: 0;
         padding: 0;
-        background: #fff;
+        background: var(--n-0);
         font-size: 12pt;
     }
 
@@ -32,13 +32,13 @@
 
     table th,
     table td {
-        border: 1px solid #000 !important;
+        border: 1px solid var(--n-900) !important;
         padding: 6px !important;
     }
 
     /* Remove bootstrap's dark backgrounds or muted text */
     .text-muted {
-        color: #000 !important;
+        color: var(--n-900) !important;
     }
 
     /* Ensure images (like logo) print nicely */

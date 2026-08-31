@@ -2,15 +2,15 @@
 
 /* --- Color Palette --- */
 :root {
-    --primary-color: #003d37; /* Dark Teal */
-    --primary-hover-color: #002e2a; /* Darker shade for primary hover */
+    --primary-color: var(--brand-900); /* Dark Teal */
+    --primary-hover-color: var(--n-850); /* Darker shade for primary hover */
 
-    --secondary-color: #009888; /* Teal - Your specified secondary color */
-    --secondary-hover-color: #007a6d; /* Darker shade for secondary hover */
+    --secondary-color: var(--ok); /* Teal - Your specified secondary color */
+    --secondary-hover-color: var(--ok); /* Darker shade for secondary hover */
 
-    --background-light: #f4f7f6;
-    --text-dark: #333;
-    --text-light: #fff; /* For text on dark backgrounds */
+    --background-light: var(--n-25);
+    --text-dark: var(--n-700);
+    --text-light: var(--n-0); /* For text on dark backgrounds */
 
     --sidebar-bg: var(--primary-color);
     --sidebar-hover-bg: var(--primary-hover-color);
@@ -32,7 +32,7 @@ body {
             width: 100%;
             
             padding: 40px;
-            background-color: #fff; /* White background for the card */
+            background-color: var(--n-0); /* White background for the card */
             border-radius: 12px;
             box-shadow: 0 8px 25px rgba(0,0,0,0.15);
             text-align: center;
@@ -47,7 +47,7 @@ body {
             padding: 12px 15px;
             font-size: 1rem;
             border-radius: 6px;
-            border: 1px solid #ced4da;
+            border: 1px solid var(--n-300);
             margin-bottom: 15px;
         }
         button#chargeFeeBtn{padding: 12px 15px;}
@@ -64,13 +64,13 @@ body {
             font-weight: 500;
         }
         .btn-primary { /* Overriding Bootstrap default for consistency */
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
+            background-color: var(--accent);
+            border-color: var(--accent);
             color: var(--text-light);
         }
         .btn-primary:hover {
-            background-color: var(--primary-hover-color);
-            border-color: var(--primary-hover-color);
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
             color: var(--text-light);
         }
         .btn-login { /* Specific class for the login button */
@@ -93,7 +93,7 @@ body {
    SIDEBAR — Modern dark-teal nav
    ===================================================== */
 .sidebar {
-    background: linear-gradient(180deg, #003d37 0%, #002e2a 100%);
+    background: linear-gradient(180deg, var(--brand-900) 0%, var(--n-850) 100%);
     color: var(--text-light);
     width: 260px;
     min-width: 260px;
@@ -125,7 +125,7 @@ body {
     flex-grow: 1;
 }
 .sidebar h3 a {
-    color: #fff !important;
+    color: var(--n-0) !important;
     text-decoration: none;
     font-size: 1.15rem;
     font-weight: 700;
@@ -147,7 +147,7 @@ body {
     flex-shrink: 0;
 }
 .sidebar-close-btn:hover {
-    color: #fff;
+    color: var(--n-0);
     background: rgba(255,255,255,0.1);
 }
 
@@ -174,7 +174,7 @@ body {
     background: rgba(255,255,255,0.08);
     border: 1px solid rgba(255,255,255,0.15);
     border-radius: 8px;
-    color: #fff;
+    color: var(--n-0);
     padding: 7px 12px 7px 32px;
     font-size: 0.82rem;
     outline: none;
@@ -264,12 +264,12 @@ body {
 }
 .nav-group li a:hover {
     background: rgba(255,255,255,0.07);
-    color: #fff;
+    color: var(--n-0);
     border-left-color: rgba(255,255,255,0.2);
 }
 .nav-group li a.active {
     background: rgba(0,152,136,0.22);
-    color: #fff;
+    color: var(--n-0);
     font-weight: 500;
     border-left-color: var(--secondary-color);
 }
@@ -372,16 +372,16 @@ body {
             padding: 1rem 0.75rem;
         }
         button.accordion-button:not(.collapsed) {
-    background: #059788;
-    color: #fff;
+    background: var(--ok);
+    color: var(--n-0);
 }
         button.accordion-button.collapsed {
-    background: #fff;
+    background: var(--n-0);
     color: var(--primary-color);
 }
 .btn-success {
-    background-color: #059788;
-    border-color: #059788;
+    background-color: var(--ok);
+    border-color: var(--ok);
     color: var(--text-light);
 }
 /* --- Cards and Forms --- */
@@ -404,14 +404,14 @@ body {
 }
 .card-body {
     padding: 25px;
-    background-color: #fff;
+    background-color: var(--n-0);
     border-radius: 0 0 10px 10px;
 }
 .form-control, .form-select {
     padding: 12px 15px;
     font-size: 1rem;
     border-radius: 6px;
-    border: 1px solid #ced4da;
+    border: 1px solid var(--n-300);
     margin-bottom: 15px;
 }
 .form-control:focus, .form-select:focus {
@@ -435,13 +435,13 @@ body {
     font-weight: 500;
 }
 .btn-primary {
-    background-color: var(--primary-color);
-    border-color: var(--primary-color);
+    background-color: var(--accent);
+    border-color: var(--accent);
     color: var(--text-light);
 }
 .btn-primary:hover {
-    background-color: var(--primary-hover-color);
-    border-color: var(--primary-hover-color);
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
 }
 .btn-outline-primary {
     background-color: transparent;
@@ -451,10 +451,10 @@ body {
 .btn-outline-primary:hover {
     background-color: var(--primary-color);
     border-color: var(--primary-color);
-    color: #ffffff;
+    color: var(--n-0);
 }
 
-.btn-success:hover { background-color: #27ae60; border-color: #27ae60; color: var(--text-light); }
+.btn-success:hover { background-color: var(--ok); border-color: var(--ok); color: var(--text-light); }
 
 .btn-secondary {
     background-color: var(--secondary-color);
@@ -478,13 +478,13 @@ body {
 }
 
 .btn-info {
-    background-color: #0d9fba;
-    border-color: #0d9fba;
+    background-color: var(--info-border);
+    border-color: var(--info-border);
     color: var(--text-light);
 }
 .btn-info:hover {
-    background-color: #0b87a0;
-    border-color: #0b87a0;
+    background-color: var(--info);
+    border-color: var(--info);
     color: var(--text-light);
 }
 
@@ -496,10 +496,10 @@ body {
     border: 1px solid transparent;
     color: var(--text-dark);
 }
-.alert-success { background-color: #d4edda; color: #155724; border-color: #c3e6cb; }
-.alert-danger { background-color: #f8d7da; color: #721c24; border-color: #f5c6cb; }
-.alert-warning { background-color: #fff3cd; color: #856404; border-color: #ffeeba; }
-.alert-info { background-color: #d1ecf1; color: #0c5460; border-color: #bee5eb; }
+.alert-success { background-color: var(--ok-surface); color: var(--ok); border-color: var(--ok-border); }
+.alert-danger { background-color: var(--danger-surface); color: var(--danger); border-color: var(--danger-surface); }
+.alert-warning { background-color: var(--warn-border); color: var(--warn); border-color: var(--warn-border); }
+.alert-info { background-color: var(--info-surface); color: var(--brand-900); border-color: var(--info-surface); }
 
 
 /* --- Mobile First Adjustments --- */
@@ -565,23 +565,23 @@ body {
         padding: 0 !important;
     }
     .receipt-header, .receipt-footer {
-        border-bottom: 1px solid #000 !important;
+        border-bottom: 1px solid var(--n-900) !important;
         padding-bottom: 5px !important;
         margin-bottom: 15px !important;
     }
     .receipt-header h2 { font-size: 24pt !important; }
     .receipt-header p { font-size: 10pt !important; }
     .receipt-footer {
-        border-top: 1px solid #000 !important;
+        border-top: 1px solid var(--n-900) !important;
         padding-top: 5px !important;
         margin-top: 15px !important;
         font-size: 10pt !important;
     }
     .fees-table th, .fees-table td {
         padding: 8px 10px !important;
-        border: 1px solid #000 !important;
+        border: 1px solid var(--n-900) !important;
     }
-    .fees-table th { font-size: 12pt !important; background-color: #f2f2f2 !important; color: #000 !important; }
+    .fees-table th { font-size: 12pt !important; background-color: var(--n-50) !important; color: var(--n-900) !important; }
     .fees-table td.text-end { text-align: right !important; }
     .fees-table tfoot td { font-weight: bold !important; }
     .col-md-6 { width: 50% !important; float: left !important; }
@@ -590,8 +590,8 @@ body {
 /* --- Custom Card Header Styling --- */
 /* Custom bg-light override for card headers */
 .card-header.custom-bg-light {
-    background-color: #f8f9fa !important;
-    border-bottom: 1px solid #dee2e6;
+    background-color: var(--n-25) !important;
+    border-bottom: 1px solid var(--n-200);
 }
 
 /* Apply primary color to heading text in custom-bg-light card headers */
@@ -632,8 +632,8 @@ body {
    Usage: <form class="admin-filter-bar d-flex align-items-center gap-2 flex-wrap">
    ────────────────────────────────────────────────────────────────────────── */
 .admin-filter-bar {
-    background: #fff;
-    border: 1px solid #e4e9e8;
+    background: var(--n-0);
+    border: 1px solid var(--n-100);
     border-radius: 8px;
     padding: 12px 16px;
     margin-bottom: 1.25rem;
@@ -650,7 +650,7 @@ body {
     font-size: .9rem;
     line-height: 1.5;
     margin-bottom: 0;
-    border-color: #ced4da;
+    border-color: var(--n-300);
 }
 .admin-filter-bar .form-select:focus,
 .admin-filter-bar .form-control:focus {
@@ -670,7 +670,7 @@ body {
 .admin-filter-bar label {
     font-size: .875rem;
     font-weight: 500;
-    color: #495057;
+    color: var(--n-700);
     white-space: nowrap;
     margin-bottom: 0;
 }
@@ -680,13 +680,13 @@ body {
    Usage: <a class="admin-stat-card accent-primary h-100"> ... </a>
    ────────────────────────────────────────────────────────────────────────── */
 .admin-stat-card {
-    --card-accent:    #ced4da;
-    --card-accent-bg: #f4f7f6;
+    --card-accent:    var(--n-300);
+    --card-accent-bg: var(--n-25);
     display: block;
     text-decoration: none;
-    background: #fff;
+    background: var(--n-0);
     border-radius: 10px;
-    border: 1px solid #eaeeec;
+    border: 1px solid var(--n-100);
     border-left: 4px solid var(--card-accent);
     padding: 16px 18px;
     box-shadow: 0 2px 6px rgba(0,0,0,.05);
@@ -715,12 +715,12 @@ body {
     font-size: 1.8rem;
     font-weight: 700;
     line-height: 1;
-    color: #1a1f1e;
+    color: var(--n-900);
 }
 .admin-stat-card .stat-label {
     font-size: .75rem;
     font-weight: 600;
-    color: #6c757d;
+    color: var(--n-500);
     text-transform: uppercase;
     letter-spacing: .05em;
     margin-top: 3px;
@@ -729,10 +729,10 @@ body {
 /* Accent colour tokens */
 .admin-stat-card.accent-primary  { --card-accent: var(--primary-color);  --card-accent-bg: rgba(0,61,55,.07); }
 .admin-stat-card.accent-teal     { --card-accent: var(--secondary-color); --card-accent-bg: rgba(0,152,136,.08); }
-.admin-stat-card.accent-warning  { --card-accent: #d4900f;               --card-accent-bg: rgba(212,144,15,.09); }
-.admin-stat-card.accent-success  { --card-accent: #059788;               --card-accent-bg: rgba(5,151,136,.08); }
-.admin-stat-card.accent-danger   { --card-accent: #dc3545;               --card-accent-bg: rgba(220,53,69,.07); }
-.admin-stat-card.accent-muted    { --card-accent: #6c757d;               --card-accent-bg: rgba(108,117,125,.07); }
+.admin-stat-card.accent-warning  { --card-accent: var(--warn);               --card-accent-bg: rgba(212,144,15,.09); }
+.admin-stat-card.accent-success  { --card-accent: var(--ok);               --card-accent-bg: rgba(5,151,136,.08); }
+.admin-stat-card.accent-danger   { --card-accent: var(--danger);               --card-accent-bg: rgba(220,53,69,.07); }
+.admin-stat-card.accent-muted    { --card-accent: var(--n-500);               --card-accent-bg: rgba(108,117,125,.07); }
 
 /* Inside normal Bootstrap form groups the 15px bottom margin on
    .form-control/.form-select is intentional for spacing.
@@ -843,14 +843,14 @@ body {
     font-weight: 600;
     letter-spacing: .03em;
     text-transform: uppercase;
-    color: #6b7280;
+    color: var(--n-500);
     line-height: 1.3;
     margin-bottom: 2px;
 }
 
 .student-info-fields .info-value {
     font-weight: 600;
-    color: #212529;
+    color: var(--n-900);
     line-height: 1.35;
     /* An email has no spaces to break on and would otherwise widen its column. */
     overflow-wrap: anywhere;
@@ -871,25 +871,25 @@ body {
 .student-photo { position: relative; width: var(--sp-size, 120px); height: var(--sp-size, 120px); flex: 0 0 auto; }
 .student-photo-img {
     width: 100%; height: 100%; object-fit: cover;
-    border-radius: 50%; background: #e9edee;
-    border: 3px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,.12);
+    border-radius: 50%; background: var(--n-100);
+    border: 3px solid var(--n-0); box-shadow: 0 2px 10px rgba(0,0,0,.12);
 }
 .student-photo-edit {
     position: absolute; right: 0; bottom: 0;
     width: 34px; height: 34px; border-radius: 50%;
-    border: 2px solid #fff; background: var(--primary-color, #003d37); color: #fff;
+    border: 2px solid var(--n-0); background: var(--primary-color, var(--brand-900)); color: var(--n-0);
     display: flex; align-items: center; justify-content: center;
     font-size: .8rem; cursor: pointer; padding: 0;
 }
-.student-photo-edit:hover { background: var(--primary-hover-color, #002e2a); }
+.student-photo-edit:hover { background: var(--primary-hover-color, var(--n-850)); }
 
 .sp-canvas-wrap { position: relative; width: 320px; max-width: 100%; margin: 0 auto; }
-.sp-canvas { width: 100%; touch-action: none; cursor: grab; background: #fff; border-radius: 8px; display: block; }
+.sp-canvas { width: 100%; touch-action: none; cursor: grab; background: var(--n-0); border-radius: 8px; display: block; }
 .sp-canvas:active { cursor: grabbing; }
 /* A ring showing what will be kept; pointer-events off so it never eats a drag. */
 .sp-mask {
     position: absolute; inset: 0; pointer-events: none; border-radius: 8px;
     box-shadow: 0 0 0 9999px rgba(0,0,0,.35) inset;
-    -webkit-mask: radial-gradient(circle at 50% 50%, transparent 49%, #000 50%);
-            mask: radial-gradient(circle at 50% 50%, transparent 49%, #000 50%);
+    -webkit-mask: radial-gradient(circle at 50% 50%, transparent 49%, var(--n-900) 50%);
+            mask: radial-gradient(circle at 50% 50%, transparent 49%, var(--n-900) 50%);
 }

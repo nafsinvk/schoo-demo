@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Parent Login - <?= defined('APP_NAME') ? APP_NAME : 'Admin Panel'; ?></title>
         <link href="/assets/icons/icon.png" rel="icon">
+    <link rel="stylesheet" href="<?= APP_URL; ?>css/tokens.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="<?= APP_URL; ?>css/ui.css">
     <link rel="stylesheet" href="<?= APP_URL; ?>css/style.css">
 </head>
 <body>
@@ -16,6 +18,10 @@
 <div class="login-container">
     <img src="/assets/img/logo.png" width="220" alt="<?= htmlspecialchars(APP_INSTITUTION) ?> Parent Portal">
     <hr>
+        <a class="brand-lockup on-light" href="/" style="justify-content:center;display:flex;margin-bottom:1.5rem">
+            <img src="<?= APP_URL; ?>assets/brand/mark.svg" alt="" width="36" height="36">
+            <span><?= htmlspecialchars(APP_NAME) ?></span>
+        </a>
         <h3 class="mt-3">Parent Login</h3>
         <?php if (isset($error)): ?>
             <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error); ?></div>

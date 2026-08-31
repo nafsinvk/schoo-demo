@@ -1,13 +1,13 @@
 /* Root Variables */
 :root {
-  --primary-color: #005F57;
-  --primary-light: #008078;
-  --primary-dark: #004842;
-  --accent-color: #00A896;
-  --success-color: #28a745;
-  --danger-color: #dc3545;
-  --warning-color: #ffc107;
-  --light-bg: #f8f9fa;
+  --primary-color: var(--ok);
+  --primary-light: var(--ok);
+  --primary-dark: var(--brand-900);
+  --accent-color: var(--ok);
+  --success-color: var(--ok);
+  --danger-color: var(--danger);
+  --warning-color: var(--warn);
+  --light-bg: var(--n-25);
   --card-shadow: 0 2px 8px rgba(0, 95, 87, 0.1);
   --card-shadow-hover: 0 4px 16px rgba(0, 95, 87, 0.15);
 }
@@ -209,19 +209,19 @@ main.container {
 
 .badge.bg-warning {
   background-color: var(--warning-color) !important;
-  color: #000 !important;
+  color: var(--n-900) !important;
 }
 
 /* Accordion Body */
 .accordion-body {
   padding: 1.5rem;
-  background-color: #f0f7f6;
+  background-color: var(--n-50);
   border-top: 3px solid var(--accent-color);
 }
 
 .accordion-body p {
   font-size: 1rem;
-  color: #495057;
+  color: var(--n-700);
   margin-bottom: 1rem;
 }
 
@@ -235,7 +235,7 @@ main.container {
 
 /* Success Message */
 .accordion-body .text-success {
-  background-color: #d4edda;
+  background-color: var(--ok-surface);
   padding: 1rem 1.25rem;
   border-radius: 8px;
   border-left: 4px solid var(--success-color);

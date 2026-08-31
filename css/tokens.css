@@ -1,0 +1,189 @@
+/* ============================================================================
+   Schoo — design tokens
+
+   THE SINGLE PLACE COLOUR IS DEFINED. Every other stylesheet, and every view,
+   reads from here. Nothing below this file should contain a hex value: if you
+   find yourself typing one, the token you need is missing and belongs here.
+
+   Rebranding the whole product — all three portals, e-mails, receipts, PDFs —
+   is a matter of changing the brand ramp at the top of this file.
+
+   Structure
+     1. Brand ramp        the blue the product is built on
+     2. Neutrals          greys, biased toward the brand hue
+     3. Semantic          success / warning / danger / info, kept separate from
+                          brand so a status never competes with an action
+     4. Surfaces & text   what components actually reference
+     5. Shape & depth     radii, shadows, spacing, motion
+     6. Bootstrap bridge  overrides so the framework inherits all of the above
+   ========================================================================= */
+
+:root {
+  /* -- 1. Brand ------------------------------------------------------------
+     A single hue at nine stops. 600 is the action colour; 900 is the chrome.
+     Deliberately not teal: the teal identity belonged to a specific school,
+     and this is a product. */
+  --brand-50:  #EEF2FF;
+  --brand-100: #DDE4FF;
+  --brand-200: #C0CCFF;
+  --brand-300: #99AAFB;
+  --brand-400: #7086F5;
+  --brand-500: #4A6DF5;
+  --brand-600: #2B54E8;   /* primary action */
+  --brand-700: #1B3FCC;
+  --brand-800: #1B2FA8;
+  --brand-900: #0B1B3F;   /* sidebar, headers, deepest chrome */
+
+  /* -- 2. Neutrals ---------------------------------------------------------
+     Cooled a few degrees toward the brand rather than a pure grey. A neutral
+     that shares a hue with the accent reads as chosen; a pure grey reads as
+     inherited. */
+  --n-0:   #FFFFFF;
+  --n-25:  #FBFCFE;
+  --n-50:  #F6F8FC;
+  --n-100: #EDF1F7;
+  --n-200: #DFE5EF;
+  --n-300: #C7D0DF;
+  --n-400: #97A3B8;
+  --n-500: #6B7891;
+  --n-600: #4E5A72;
+  --n-700: #3A4459;
+  --n-800: #263043;
+  --n-850: #1E2637;
+  --n-900: #131A28;
+
+  /* -- 3. Semantic ---------------------------------------------------------
+     Status, never decoration. Each has a surface for chips and banners and a
+     border for the edge of one. */
+  --ok:            #0E9F6E;
+  --ok-surface:    #E3F7EE;
+  --ok-border:     #A8E6CC;
+
+  --warn:          #C77700;
+  --warn-surface:  #FDF3E2;
+  --warn-border:   #F5D5A0;
+
+  --danger:        #D92D20;
+  --danger-surface:#FDECEA;
+  --danger-border: #F7C4BE;
+
+  --info:          #0B79C4;
+  --info-surface:  #E5F2FB;
+  --info-border:   #ADD6F0;
+
+  /* -- 4. Surfaces and text -----------------------------------------------
+     What components reference. Swapping a component from light to dark should
+     mean changing which of these it uses, never editing a colour. */
+  --bg:              var(--n-50);
+  --surface:         var(--n-0);
+  --surface-sunken:  var(--n-100);
+  --surface-raised:  var(--n-0);
+  --surface-inverse: var(--brand-900);
+
+  --border:          var(--n-200);
+  --border-strong:   var(--n-300);
+
+  --text:            var(--n-900);
+  --text-muted:      var(--n-500);
+  --text-subtle:     var(--n-400);
+  --text-inverse:    var(--n-0);
+  --text-on-brand:   var(--n-0);
+
+  --accent:          var(--brand-600);
+  --accent-hover:    var(--brand-700);
+  --accent-subtle:   var(--brand-50);
+  --accent-border:   var(--brand-200);
+
+  --focus-ring:      0 0 0 3px rgba(43, 84, 232, 0.35);
+
+  /* Sidebar — the one piece of chrome present on every admin screen. */
+  --sidebar-bg:        var(--brand-900);
+  --sidebar-text:      #AFBBD4;
+  --sidebar-text-hover:var(--n-0);
+  --sidebar-active-bg: rgba(255, 255, 255, 0.10);
+  --sidebar-active-bar:var(--brand-400);
+  --sidebar-section:   #6B7DA3;
+
+  /* -- 5. Shape, depth, spacing, motion -----------------------------------
+     Modularity is mostly consistency: one radius scale, one shadow scale, one
+     spacing step. Components that pick their own stop looking like a set. */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-full: 999px;
+
+  /* Shadows are tinted with the brand hue rather than black — a neutral-black
+     shadow over a cool surface reads muddy. */
+  --shadow-xs: 0 1px 2px rgba(19, 26, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(19, 26, 40, 0.08), 0 1px 2px rgba(19, 26, 40, 0.04);
+  --shadow-md: 0 4px 12px rgba(19, 26, 40, 0.08), 0 2px 4px rgba(19, 26, 40, 0.04);
+  --shadow-lg: 0 12px 28px rgba(19, 26, 40, 0.12), 0 4px 8px rgba(19, 26, 40, 0.05);
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --t-fast: 120ms var(--ease);
+  --t-base: 200ms var(--ease);
+
+  /* -- 6. Bootstrap bridge -------------------------------------------------
+     Bootstrap 5 is loaded from a CDN and cannot be recompiled, so its own
+     variables are pointed at the tokens above. Without this every .btn-primary,
+     .badge and .form-control keeps Bootstrap's default blue and the page ends
+     up wearing two palettes at once. */
+  --bs-primary:        var(--brand-600);
+  --bs-primary-rgb:    43, 84, 232;
+  --bs-secondary:      var(--n-500);
+  --bs-secondary-rgb:  107, 120, 145;
+  --bs-success:        var(--ok);
+  --bs-success-rgb:    14, 159, 110;
+  --bs-warning:        var(--warn);
+  --bs-warning-rgb:    199, 119, 0;
+  --bs-danger:         var(--danger);
+  --bs-danger-rgb:     217, 45, 32;
+  --bs-info:           var(--info);
+  --bs-info-rgb:       11, 121, 196;
+  --bs-body-bg:        var(--bg);
+  --bs-body-color:     var(--text);
+  --bs-border-color:   var(--border);
+  --bs-border-radius:  var(--r-md);
+  --bs-body-font-family: var(--font);
+  --bs-link-color:     var(--accent);
+  --bs-link-hover-color: var(--accent-hover);
+
+  /* Names the previous stylesheet used. Kept as aliases so nothing breaks
+     mid-migration; delete once no rule references them. */
+  --primary-color:       var(--brand-900);
+  --primary-hover-color: var(--brand-800);
+  --secondary-color:     var(--brand-600);
+  --secondary-hover-color: var(--brand-700);
+  --background-light:    var(--bg);
+  --text-dark:           var(--text);
+  --text-light:          var(--text-inverse);
+  --sidebar-hover-bg:    var(--sidebar-active-bg);
+}
+
+/* ---------------------------------------------------------------------------
+   Print. Ink is expensive and a navy sidebar on paper is nobody's friend.
+   ------------------------------------------------------------------------ */
+@media print {
+  :root {
+    --bg: #FFFFFF;
+    --surface: #FFFFFF;
+    --surface-sunken: #FFFFFF;
+    --text: #000000;
+    --text-muted: #444444;
+    --border: #999999;
+    --shadow-xs: none; --shadow-sm: none; --shadow-md: none; --shadow-lg: none;
+  }
+}

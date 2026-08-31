@@ -1,0 +1,281 @@
+/* ============================================================================
+   Schoo — component layer
+
+   Loaded after tokens.css and after Bootstrap. Everything here reads from
+   tokens; there is not a single hex value in this file, and there should never
+   be one. If a colour is missing, add it to tokens.css.
+
+   Scope is deliberately narrow: the shared furniture that appears on every
+   screen of all three portals — surfaces, tables, buttons, forms, chips,
+   sidebar. Per-module layout stays in the module's own stylesheet.
+   ========================================================================= */
+
+/* --- Foundations --------------------------------------------------------- */
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: -0.011em;
+  text-wrap: balance;
+}
+
+a { color: var(--accent); text-underline-offset: 2px; }
+a:hover { color: var(--accent-hover); }
+
+/* One focus treatment everywhere. Browsers disagree about default outlines and
+   Bootstrap removes several of them; keyboard users should never have to guess
+   where they are. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--r-sm);
+}
+
+/* Digits that sit in a column must line up, or a fee table reads as noise. */
+.table td, .table th,
+.text-end, .num, [class*="amount"], [class*="total"] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Cards and panels ---------------------------------------------------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.card-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: var(--sp-4) var(--sp-5);
+  font-weight: 600;
+}
+
+/* The dark page header the app uses above most tables. */
+.card > .card-header.bg-primary,
+.card > .card-header[class*="bg-dark"] {
+  background: var(--surface-inverse) !important;
+  color: var(--text-inverse);
+  border-bottom: 0;
+  border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0;
+}
+.card > .card-header.bg-primary h1,
+.card > .card-header.bg-primary h2,
+.card > .card-header.bg-primary h3,
+.card > .card-header.bg-primary h4,
+.card > .card-header.bg-primary h5 { color: var(--text-inverse); margin: 0; }
+
+.card-body { padding: var(--sp-5); }
+
+/* --- Tables -------------------------------------------------------------- */
+
+.table {
+  --bs-table-bg: transparent;
+  color: var(--text);
+  border-color: var(--border);
+  margin-bottom: 0;
+}
+
+.table > thead > tr > th {
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border-strong);
+  padding: var(--sp-3) var(--sp-4);
+  white-space: nowrap;
+}
+
+.table > tbody > tr > td {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.table > tbody > tr:hover > td { background: var(--accent-subtle); }
+.table > tbody > tr:last-child > td { border-bottom: 0; }
+
+/* A wide table scrolls inside its own container; the page never scrolls sideways. */
+.table-responsive { overflow-x: auto; border-radius: var(--r-md); }
+
+/* --- Buttons ------------------------------------------------------------- */
+
+.btn {
+  --bs-btn-border-radius: var(--r-md);
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  transition: background-color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-bg: var(--accent-hover);
+  --bs-btn-hover-border-color: var(--accent-hover);
+  --bs-btn-active-bg: var(--accent-hover);
+  --bs-btn-color: var(--text-on-brand);
+  --bs-btn-hover-color: var(--text-on-brand);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--accent);
+  --bs-btn-border-color: var(--accent-border);
+  --bs-btn-hover-bg: var(--accent-subtle);
+  --bs-btn-hover-border-color: var(--accent);
+  --bs-btn-hover-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  --bs-btn-bg: var(--surface);
+  --bs-btn-border-color: var(--border-strong);
+  --bs-btn-color: var(--text);
+  --bs-btn-hover-bg: var(--surface-sunken);
+  --bs-btn-hover-border-color: var(--border-strong);
+  --bs-btn-hover-color: var(--text);
+}
+
+.btn-success { --bs-btn-bg: var(--ok);     --bs-btn-border-color: var(--ok); }
+.btn-danger  { --bs-btn-bg: var(--danger); --bs-btn-border-color: var(--danger); }
+.btn-warning { --bs-btn-bg: var(--warn);   --bs-btn-border-color: var(--warn); --bs-btn-color: var(--text-inverse); }
+
+/* --- Forms --------------------------------------------------------------- */
+
+.form-control, .form-select {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  color: var(--text);
+  padding: 0.5rem 0.75rem;
+  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.form-control::placeholder { color: var(--text-subtle); }
+.form-label { color: var(--text-muted); font-size: 0.875rem; font-weight: 500; margin-bottom: var(--sp-1); }
+
+/* Every filter row in the app: fields and their buttons on one baseline. The
+   height mismatch this fixes came from the inputs carrying a bottom margin the
+   buttons did not. */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+}
+.filter-bar .filter-field { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 180px; flex: 1 1 180px; }
+.filter-bar .filter-field > .form-control,
+.filter-bar .filter-field > .form-select { margin-bottom: 0; }
+.filter-bar .filter-actions { display: flex; gap: var(--sp-2); align-items: flex-end; }
+
+/* --- Status chips and alerts --------------------------------------------- */
+
+.badge {
+  border-radius: var(--r-full);
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  padding: 0.3em 0.7em;
+}
+
+.badge.bg-success, .badge.text-bg-success { background: var(--ok-surface) !important;     color: var(--ok) !important; }
+.badge.bg-warning, .badge.text-bg-warning { background: var(--warn-surface) !important;   color: var(--warn) !important; }
+.badge.bg-danger,  .badge.text-bg-danger  { background: var(--danger-surface) !important; color: var(--danger) !important; }
+.badge.bg-info,    .badge.text-bg-info    { background: var(--info-surface) !important;   color: var(--info) !important; }
+.badge.bg-primary, .badge.text-bg-primary { background: var(--accent-subtle) !important;  color: var(--accent) !important; }
+.badge.bg-secondary                       { background: var(--surface-sunken) !important; color: var(--text-muted) !important; }
+
+.alert { border-radius: var(--r-md); border-width: 1px; padding: var(--sp-4); }
+.alert-success { background: var(--ok-surface);     border-color: var(--ok-border);     color: var(--ok); }
+.alert-warning { background: var(--warn-surface);   border-color: var(--warn-border);   color: var(--warn); }
+.alert-danger  { background: var(--danger-surface); border-color: var(--danger-border); color: var(--danger); }
+.alert-info    { background: var(--info-surface);   border-color: var(--info-border);   color: var(--info); }
+
+/* --- Sidebar ------------------------------------------------------------- */
+
+.sidebar, #sidebar, .admin-sidebar {
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+}
+
+.sidebar a, #sidebar a, .sidebar .nav-link {
+  color: var(--sidebar-text);
+  border-radius: var(--r-sm);
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+
+.sidebar a:hover, #sidebar a:hover, .sidebar .nav-link:hover {
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-text-hover);
+}
+
+.sidebar .nav-link.active, .sidebar a.active {
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-text-hover);
+  box-shadow: inset 3px 0 0 var(--sidebar-active-bar);
+}
+
+.sidebar .nav-section, .nav-section {
+  color: var(--sidebar-section);
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* --- Brand lockup -------------------------------------------------------- */
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-3);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.brand-lockup img, .brand-lockup svg { width: 32px; height: 32px; border-radius: var(--r-sm); flex: none; }
+.brand-lockup.on-dark { color: var(--text-inverse); }
+.brand-lockup.on-light { color: var(--text); }
+
+/* --- Modals, dropdowns, pagination --------------------------------------- */
+
+.modal-content { border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); }
+.modal-header, .modal-footer { border-color: var(--border); }
+
+.dropdown-menu {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--sp-1);
+}
+.dropdown-item { border-radius: var(--r-sm); padding: 0.5rem 0.75rem; }
+.dropdown-item:hover { background: var(--accent-subtle); color: var(--accent); }
+
+.page-link { color: var(--accent); border-color: var(--border); }
+.page-item.active .page-link { background: var(--accent); border-color: var(--accent); }
+
+/* --- Motion -------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
