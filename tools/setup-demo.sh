@@ -19,6 +19,30 @@ case "$DB_NAME" in
 esac
 [ -n "$DB_PASS" ] || { echo "! The app refuses to start with an empty DB_PASS."; exit 1; }
 
+# ── which host can PDO actually reach? ───────────────────────────────────────
+# The mysql client and PDO do not agree on what 'localhost' means: the client reads its
+# socket path from my.cnf, PDO reads pdo_mysql.default_socket, and on shared hosting the
+# two are often different. So an import can succeed over the client while the application
+# cannot connect at all. Decide it here rather than leave it to be discovered.
+DB_HOST=""
+for CANDIDATE in localhost 127.0.0.1; do
+  if php -r '
+      try {
+        new PDO("mysql:host=".$argv[1].";dbname=".$argv[2].";charset=utf8mb4", $argv[3], $argv[4],
+                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        exit(0);
+      } catch (Throwable $e) { exit(1); }' "$CANDIDATE" "$DB_NAME" "$DB_USER" "$DB_PASS" 2>/dev/null; then
+    DB_HOST="$CANDIDATE"
+    echo "  database host      : $CANDIDATE (PDO connects)"
+    break
+  fi
+done
+if [ -z "$DB_HOST" ]; then
+  echo "! Neither localhost nor 127.0.0.1 accepted these credentials over PDO."
+  echo "  Run 'php tools/diagnose-db.php' after this finishes for the driver's own message."
+  DB_HOST="localhost"
+fi
+
 # ── .env ─────────────────────────────────────────────────────────────────────
 if [ -f .env ]; then
   echo "  .env already exists — left untouched"
@@ -31,10 +55,10 @@ APP_DOMAIN=schoo.ae
 APP_URL=$APP_URL
 APP_TIMEZONE=Asia/Bahrain
 
-DB_HOST=localhost
+DB_HOST=$DB_HOST
 DB_NAME=$DB_NAME
 DB_USER=$DB_USER
-DB_PASS=$DB_PASS
+DB_PASS="$DB_PASS"
 
 # Port 2 is closed on purpose: the send paths run, nothing leaves the server.
 MAIL_HOST=127.0.0.1
