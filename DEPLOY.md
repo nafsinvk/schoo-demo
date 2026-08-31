@@ -26,6 +26,29 @@ That screen never mentions `package.json`. If your plan has no Git section, use 
 
 ---
 
+## The short version, over SSH
+
+If you have SSH, the whole thing is three commands. Create the database and user in hPanel
+first (MySQL users cannot be created over SSH on shared hosting), then:
+
+```bash
+cd ~/public_html
+git clone https://github.com/nafsinvk/schoo-demo.git .
+composer install --no-dev --optimize-autoloader
+bash tools/setup-demo.sh          # prompts for the database credentials
+```
+
+`tools/setup-demo.sh` writes `.env`, creates the writable directories, imports the demo
+database and then checks its own work — PHP version, required extensions, database
+connection and branding. It is safe to re-run: an existing `.env` is left alone and an
+already-populated database is not re-imported. It also refuses a database name ending in
+`_app`, which is the guard against pointing a public demo at the production database.
+
+The rest of this document explains what that script is doing, and covers the case where you
+have no SSH.
+
+---
+
 ## What Git deployment does not do for you
 
 Pulling the repository is only part of it. Four things are deliberately **not** in the
