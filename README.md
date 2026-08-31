@@ -124,9 +124,9 @@ which is the guard against pointing it at production by accident.
 
 ---
 
-## Deploying
+## Requirements
 
-| Requirement | |
+| | |
 |---|---|
 | PHP | 8.3, with `pdo_mysql`, `gd`, `mbstring`, `zip` |
 | Database | MariaDB 11 or MySQL 8 |
