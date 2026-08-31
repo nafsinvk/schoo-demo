@@ -1,0 +1,296 @@
+/* Print Styles for Payment History Table */
+@media print {
+    /* Hide all non-essential elements */
+    body * {
+        visibility: hidden;
+    }
+    
+    /* Show only the table and its container */
+    #paymentHistoryTable,
+    #paymentHistoryTable *,
+    .table-responsive,
+    .table-responsive * {
+        visibility: visible;
+    }
+    
+    /* Position the table container */
+    .table-responsive {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: visible !important;
+    }
+    
+    /* Hide elements we don't want to print */
+    .no-print,
+    .hamburger-menu,
+    .sidebar,
+    .card-header,
+    form,
+    .btn,
+    button,
+    .mt-4,
+    #searchSuggestions {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    
+    /* Reset page margins and setup */
+    @page {
+        size: A4 landscape;
+        margin: 0.5in;
+    }
+    
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        line-height: 1.2;
+        color: #000;
+        background: white;
+    }
+    
+    /* Table container styling */
+    .table-responsive {
+        overflow: visible !important;
+        border: none;
+    }
+    
+    /* Main table styling */
+    #paymentHistoryTable {
+        width: 100% !important;
+        max-width: 100%;
+        border-collapse: collapse;
+        border-spacing: 0;
+        margin: 0;
+        font-size: 10px;
+        page-break-inside: auto;
+    }
+    
+    /* Table header styling */
+    #paymentHistoryTable thead {
+        display: table-header-group;
+        background-color: #f8f9fa !important;
+        -webkit-print-color-adjust: exact;
+        color-adjust: exact;
+    }
+    
+    #paymentHistoryTable thead th {
+        background-color: #e9ecef !important;
+        border: 1px solid #333 !important;
+        padding: 6px 4px !important;
+        font-weight: bold;
+        font-size: 10px;
+        text-align: left;
+        vertical-align: middle;
+        -webkit-print-color-adjust: exact;
+        color-adjust: exact;
+        white-space: nowrap;
+    }
+    
+    /* Table body styling */
+    #paymentHistoryTable tbody tr {
+        page-break-inside: avoid;
+        border: 1px solid #333;
+    }
+    
+    #paymentHistoryTable tbody tr:nth-child(even) {
+        background-color: #f8f9fa !important;
+        -webkit-print-color-adjust: exact;
+        color-adjust: exact;
+    }
+    
+    #paymentHistoryTable tbody tr:nth-child(odd) {
+        background-color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        color-adjust: exact;
+    }
+    
+    #paymentHistoryTable tbody td {
+        border: 1px solid #666 !important;
+        padding: 4px 3px !important;
+        font-size: 9px;
+        vertical-align: top;
+        word-wrap: break-word;
+        max-width: 80px;
+    }
+    
+    /* Table footer styling */
+    #paymentHistoryTable tfoot {
+        display: table-footer-group;
+        background-color: #e9ecef !important;
+        -webkit-print-color-adjust: exact;
+        color-adjust: exact;
+    }
+    
+    #paymentHistoryTable tfoot td {
+        border: 2px solid #333 !important;
+        padding: 6px 4px !important;
+        font-weight: bold;
+        font-size: 10px;
+        background-color: #e9ecef !important;
+        -webkit-print-color-adjust: exact;
+        color-adjust: exact;
+    }
+    
+    /* Specific column widths for better layout */
+    #paymentHistoryTable th:nth-child(1),
+    #paymentHistoryTable td:nth-child(1) { /* Payment ID */
+        width: 8%;
+        min-width: 50px;
+    }
+    
+    #paymentHistoryTable th:nth-child(2),
+    #paymentHistoryTable td:nth-child(2) { /* Date */
+        width: 10%;
+        min-width: 70px;
+    }
+    
+    #paymentHistoryTable th:nth-child(3),
+    #paymentHistoryTable td:nth-child(3) { /* Student GR */
+        width: 8%;
+        min-width: 50px;
+    }
+    
+    #paymentHistoryTable th:nth-child(4),
+    #paymentHistoryTable td:nth-child(4) { /* Student Name */
+        width: 15%;
+        min-width: 100px;
+    }
+    
+    #paymentHistoryTable th:nth-child(5),
+    #paymentHistoryTable td:nth-child(5) { /* Parent Name */
+        width: 15%;
+        min-width: 100px;
+    }
+    
+    #paymentHistoryTable th:nth-child(6),
+    #paymentHistoryTable td:nth-child(6) { /* Paid As */
+        width: 12%;
+        min-width: 80px;
+    }
+    
+    #paymentHistoryTable th:nth-child(7),
+    #paymentHistoryTable td:nth-child(7) { /* Month */
+        width: 8%;
+        min-width: 60px;
+    }
+    
+    #paymentHistoryTable th:nth-child(8),
+    #paymentHistoryTable td:nth-child(8) { /* Year */
+        width: 6%;
+        min-width: 40px;
+    }
+    
+    #paymentHistoryTable th:nth-child(9),
+    #paymentHistoryTable td:nth-child(9) { /* Amount */
+        width: 8%;
+        min-width: 60px;
+        text-align: right;
+    }
+    
+    #paymentHistoryTable th:nth-child(10),
+    #paymentHistoryTable td:nth-child(10) { /* Method */
+        width: 8%;
+        min-width: 60px;
+    }
+    
+    #paymentHistoryTable th:nth-child(11),
+    #paymentHistoryTable td:nth-child(11) { /* Reference */
+        width: 12%;
+        min-width: 80px;
+    }
+    
+    /* Ensure text alignment */
+    .text-end {
+        text-align: right !important;
+    }
+    
+    /* Amount cell specific styling */
+    .amount-cell {
+        font-weight: bold;
+        text-align: right !important;
+    }
+    
+    /* Handle long text */
+    #paymentHistoryTable td {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    /* Page break controls */
+    #paymentHistoryTable {
+        page-break-before: auto;
+        page-break-after: auto;
+    }
+    
+    #paymentHistoryTable thead {
+        page-break-before: avoid;
+        page-break-after: avoid;
+    }
+    
+    #paymentHistoryTable tbody tr {
+        page-break-inside: avoid;
+    }
+    
+    #paymentHistoryTable tfoot {
+        page-break-before: avoid;
+    }
+    
+    /* Ensure visibility and positioning */
+    .main-content {
+        position: static !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+    }
+    
+    .card,
+    .card-body {
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+    }
+    
+    /* Hide Bootstrap responsive table wrapper scroll */
+    .table-responsive {
+        overflow-x: visible !important;
+    }
+    
+    /* Print-specific utility classes */
+    .print-only {
+        display: block !important;
+    }
+    
+    .screen-only {
+        display: none !important;
+    }
+}
+
+/* Additional print optimizations */
+@media print {
+    /* Force colors and backgrounds to print */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+    
+    /* Remove any shadows or transitions that don't work well in print */
+    * {
+        box-shadow: none !important;
+        text-shadow: none !important;
+        transition: none !important;
+        animation: none !important;
+    }
+    
+    /* Ensure links don't have underlines in print unless needed */
+    a {
+        text-decoration: none !important;
+    }
+}

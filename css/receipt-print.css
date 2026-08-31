@@ -1,0 +1,50 @@
+    /* print.css */
+@media print {
+    /* Hide unnecessary elements */
+    header,
+    nav.sidebar,
+    footer,
+    .hideinPrint,
+    button,
+    .btn, .hide-printing {
+        display: none !important;
+    }
+
+    /* Reset body for printing */
+    body {
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        font-size: 12pt;
+    }
+
+    /* Ensure only receipt content is shown */
+    #printableReceipt {
+        display: block;
+        width: 100%;
+    }
+
+    /* Make tables print-friendly */
+    table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+    }
+
+    table th,
+    table td {
+        border: 1px solid #000 !important;
+        padding: 6px !important;
+    }
+
+    /* Remove bootstrap's dark backgrounds or muted text */
+    .text-muted {
+        color: #000 !important;
+    }
+
+    /* Ensure images (like logo) print nicely */
+    img {
+        max-width: 150px;
+        height: auto;
+    }
+    .no-print{display: none;}
+}

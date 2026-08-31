@@ -1,0 +1,3 @@
+# The photographs themselves are personal data and never belong in version control.
+*
+!.gitignore

@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Website Data Brief — Demo School</title>
+  <meta name="description" content="Institute data profile and content brief for the Demo School public website. Identifies all database-driven statistics, SQL queries, and content recommendations." />
+  <style>
+    :root {
+      --primary: #003d37;
+      --secondary: #009888;
+      --accent: #e8f5e9;
+      --text: #1a1a1a;
+      --muted: #5e6e6d;
+      --border: #c8dfd9;
+      --code-bg: #f4f8f7;
+      --red: #c62828;
+      --yellow-bg: #fffde7;
+      --yellow-border: #f9a825;
+      --tag-live: #1b5e20;
+      --tag-live-bg: #e8f5e9;
+      --tag-static: #1565c0;
+      --tag-static-bg: #e3f2fd;
+      --tag-sql: #4a148c;
+      --tag-sql-bg: #f3e5f5;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #f7fbfa;
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 15px;
+    }
+    /* Header */
+    .site-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 0 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      height: 64px;
+    }
+    .site-header img { height: 36px; border-radius: 4px; }
+    .site-header .brand { font-size: 1rem; font-weight: 600; opacity: 0.9; }
+    .site-header .doc-label {
+      margin-left: auto;
+      background: rgba(255,255,255,.15);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #005048 100%);
+      color: #fff;
+      padding: 3rem 2rem 2.5rem;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .hero p { opacity: 0.85; max-width: 640px; margin: 0 auto 1.5rem; }
+    .hero .meta-bar {
+      display: flex; flex-wrap: wrap; gap: 1rem;
+      justify-content: center;
+      font-size: 0.82rem;
+      opacity: 0.75;
+    }
+    .hero .meta-bar span::before { content: '• '; }
+
+    /* Layout */
+    .page-body {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    /* TOC */
+    .toc {
+      position: sticky;
+      top: 80px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+    }
+    .toc h3 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    .toc ol { list-style: none; counter-reset: toc; }
+    .toc li { counter-increment: toc; }
+    .toc li a {
+      display: block;
+      padding: 5px 0;
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 0.83rem;
+      border-bottom: 1px solid transparent;
+      transition: color .15s;
+    }
+    .toc li a::before {
+      content: counter(toc) ". ";
+      font-weight: 700;
+      opacity: 0.5;
+    }
+    .toc li a:hover { color: var(--secondary); }
+
+    /* Main content */
+    .main-content { min-width: 0; }
+
+    /* Sections */
+    .section {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.75rem;
+    }
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .section-icon {
+      width: 44px; height: 44px; flex-shrink: 0;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .section h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 0.15rem;
+    }
+    .section-desc { font-size: 0.85rem; color: var(--muted); }
+
+    /* Data cards grid */
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .data-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      background: #fafffe;
+    }
+    .data-card .card-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 0.6rem;
+    }
+    .data-card h3 { font-size: 0.95rem; color: var(--primary); }
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .tag-live   { background: var(--tag-live-bg);   color: var(--tag-live);   }
+    .tag-static { background: var(--tag-static-bg); color: var(--tag-static); }
+    .tag-query  { background: var(--tag-sql-bg);    color: var(--tag-sql);    }
+
+    .data-card p { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem; }
+    .data-card .website-use {
+      font-size: 0.8rem;
+      color: var(--text);
+      background: var(--code-bg);
+      border-left: 3px solid var(--secondary);
+      padding: 0.5rem 0.75rem;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 0.75rem;
+    }
+    .data-card .website-use strong { color: var(--primary); }
+
+    /* SQL block */
+    .sql-block {
+      background: var(--code-bg);
+      border: 1px solid #d7e9e6;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin: 0.75rem 0 0;
+      position: relative;
+    }
+    .sql-block .sql-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tag-sql);
+      margin-bottom: 0.4rem;
+    }
+    .sql-block code {
+      display: block;
+      font-family: 'Consolas', 'Fira Code', monospace;
+      font-size: 0.78rem;
+      color: #1a1a2e;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .sql-block code .kw { color: #0d47a1; font-weight: 700; }
+    .sql-block code .fn { color: #6a1b9a; }
+    .sql-block code .lit { color: #27600b; }
+
+    /* Info table */
+    .info-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+    .info-table th {
+      background: var(--accent);
+      color: var(--primary);
+      font-size: 0.8rem;
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 2px solid var(--border);
+    }
+    .info-table td {
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #eaf2f0;
+      vertical-align: top;
+    }
+    .info-table tr:last-child td { border-bottom: none; }
+    .info-table tr:hover td { background: var(--accent); }
+
+    /* Notice box */
+    .notice {
+      border-radius: 8px;
+      padding: 0.9rem 1.1rem;
+      font-size: 0.85rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      margin: 1rem 0;
+    }
+    .notice-info    { background: #e3f2fd; border-left: 4px solid #1565c0; color: #0d47a1; }
+    .notice-warning { background: var(--yellow-bg); border-left: 4px solid var(--yellow-border); color: #5c3c00; }
+    .notice-tip     { background: var(--tag-live-bg); border-left: 4px solid #388e3c; color: #1b5e20; }
+    .notice-icon    { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+    /* Program list */
+    .program-list { list-style: none; margin-top: 0.5rem; }
+    .program-list li {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid #eaf2f0;
+    }
+    .program-list li:last-child { border-bottom: none; }
+    .prog-icon {
+      width: 36px; height: 36px; flex-shrink: 0;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .prog-title { font-weight: 600; color: var(--primary); font-size: 0.9rem; }
+    .prog-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    /* Fee table */
+    .fee-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    /* Sidebar summary card */
+    .stat-pill {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin: 3px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--primary);
+      color: rgba(255,255,255,.7);
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.82rem;
+      margin-top: 2rem;
+    }
+    footer a { color: rgba(255,255,255,.9); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .page-body { grid-template-columns: 1fr; }
+      .toc { display: none; }
+      .hero h1 { font-size: 1.5rem; }
+      .section { padding: 1.25rem 1rem; }
+      .data-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .site-header, .toc { display: none; }
+      .page-body { display: block; max-width: 100%; padding: 0; }
+      .section { break-inside: avoid; border: 1px solid #ccc; margin-bottom: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── HEADER ─────────────────────────────────────────────────────────────── -->
+<header class="site-header">
+  <div class="header-inner">
+    <img src="https://demo.schoo.ae/public/uploads/logo-green.png" alt="Demo School" onerror="this.style.display='none'" />
+    <span class="brand">Demo School</span>
+    <span class="doc-label">Website Data Brief</span>
+  </div>
+</header>
+
+<!-- ─── HERO ───────────────────────────────────────────────────────────────── -->
+<div class="hero">
+  <h1>Website Data Profile &amp; Content Brief</h1>
+  <p>A reference document for the web team identifying all statistics, content, and data points that can be sourced directly from the student management database for display on the institute's public website.</p>
+  <div class="meta-bar">
+    <span>Demo School WLL — Bahrain</span>
+    <span>Source: Student Management System DB</span>
+    <span>Currency: BHD (Bahraini Dinar)</span>
+    <span>Prepared: 2025</span>
+  </div>
+</div>
+
+<!-- ─── BODY ───────────────────────────────────────────────────────────────── -->
+<div class="page-body">
+
+  <!-- Sidebar TOC -->
+  <nav class="toc" aria-label="Table of contents">
+    <h3>Contents</h3>
+    <ol>
+      <li><a href="#overview">Institute Overview</a></li>
+      <li><a href="#key-stats">Key Statistics</a></li>
+      <li><a href="#programs">Programs &amp; Courses</a></li>
+      <li><a href="#schedule">Class Schedule</a></li>
+      <li><a href="#curriculum">Curriculum Structure</a></li>
+      <li><a href="#fees">Fee Structure</a></li>
+      <li><a href="#staff">Teaching Staff</a></li>
+      <li><a href="#students">Student Demographics</a></li>
+      <li><a href="#transport">Transport Service</a></li>
+      <li><a href="#online">Online Learning</a></li>
+      <li><a href="#portal">Parent Portal</a></li>
+      <li><a href="#website-sections">Suggested Website Sections</a></li>
+      <li><a href="#notes">Important Notes</a></li>
+    </ol>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- ── 1. OVERVIEW ─────────────────────────────────────────────────── -->
+    <section class="section" id="overview">
+      <div class="section-header">
+        <div class="section-icon">🏫</div>
+        <div>
+          <h2>1. Institute Overview</h2>
+          <p class="section-desc">Static facts about the organisation to display prominently on the website.</p>
+        </div>
+      </div>
+
+      <table class="info-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Value</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Name</strong></td>
+            <td>Demo School WLL</td>
+            <td>Payment gateway merchant registration</td>
+          </tr>
+          <tr>
+            <td><strong>Type</strong></td>
+            <td>Islamic / Quranic Education Institute (Madrassa)</td>
+            <td>Course names, class structure</td>
+          </tr>
+          <tr>
+            <td><strong>Location</strong></td>
+            <td>Bahrain</td>
+            <td>Payment gateway country (BHR)</td>
+          </tr>
+          <tr>
+            <td><strong>Currency</strong></td>
+            <td>Bahraini Dinar (BHD)</td>
+            <td>Payment records</td>
+          </tr>
+          <tr>
+            <td><strong>Operating since</strong></td>
+            <td>At least 2015 (senior staff joined 2015-01-01), students enrolled from October 2022</td>
+            <td><code>staff.date_of_joining</code>, <code>student.creation_date</code></td>
+          </tr>
+          <tr>
+            <td><strong>Student portal URL</strong></td>
+            <td><a href="https://demo.schoo.ae" target="_blank">demo.schoo.ae</a></td>
+            <td>Application config</td>
+          </tr>
+          <tr>
+            <td><strong>Program focus</strong></td>
+            <td>Quranic studies, Islamic education — graded from Lower level to 7th Grade</td>
+            <td>Course / class names in DB</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ── 2. KEY STATISTICS ────────────────────────────────────────────── -->
+    <section class="section" id="key-stats">
+      <div class="section-header">
+        <div class="section-icon">📊</div>
+        <div>
+          <h2>2. Key Statistics (Live / Dynamic)</h2>
+          <p class="section-desc">These numbers should be pulled dynamically from the database so the website always shows current figures.</p>
+        </div>
+      </div>
+
+      <div class="notice notice-tip">
+        <span class="notice-icon">💡</span>
+        <div>Each card below includes the SQL query to retrieve the value. A simple read-only API endpoint or PHP include can expose these to the public website.</div>
+      </div>
+
+      <div class="data-grid">
+
+        <!-- Active Students -->
+        <div class="data-card">
+          <div class="card-head">
+            <h3>👦 Active Students</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Count of students currently enrolled with an active (flag=1) subscription.</p>
+          <div class="website-use"><strong>Display as:</strong> "X+ students enrolled" — hero section stat or About page.</div>
+          <div class="sql-block">
+            <div class="sql-label">SQL Query</div>
+            <code><span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> s.idStudent)
+<span class="kw">FROM</span> student s
+<span class="kw">JOIN</span> student_subscription ss <span class="kw">ON</span> ss.idStudent = s.idStudent
+<span class="kw">WHERE</span> ss.flag = <span class="lit">1</span>
+  <span class="kw">AND</span> s.flag = <span class="lit">1</span>;</code>
+          </div>
+        </div>
+
+        <!-- Active Classes -->
+        <div class="data-card">
+          <div class="card-head">
+            <h3>📚 Active Classes</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Number of currently running class sections across all batches.</p>
+          <div class="website-use"><strong>Display as:</strong> "X classes running across Morning, Evening &amp; Online batches."</div>
+          <div class="sql-block">
+            <div class="sql-label">SQL Query</div>
+            <code><span class="kw">SELECT</span> <span class="fn">COUNT</span>(*)
+<span class="kw">FROM</span> classes
+<span class="kw">WHERE</span> is_active = <span class="lit">1</span>
+  <span class="kw">AND</span> flag = <span class="lit">1</span>;</code>
+          </div>
+        </div>
+
+        <!-- Active Teachers -->
+        <div class="data-card">
+          <div class="card-head">
+            <h3>👩‍🏫 Teaching Staff</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Number of currently active teaching staff members (type=1, status='active').</p>
+          <div class="website-use"><strong>Display as:</strong> "Taught by X qualified teachers."</div>
+          <div class="sql-block">
+            <div class="sql-label">SQL Query</div>
+            <code><span class="kw">SELECT</span> <span class="fn">COUNT</span>(*)
+<span class="kw">FROM</span> staff
+<span class="kw">WHERE</span> status = <span class="lit">'active'</span>
+  <span class="kw">AND</span> type = <span class="lit">1</span>
+  <span class="kw">AND</span> flag = <span class="lit">1</span>;</code>
+          </div>
+        </div>
+
+        <!-- Years in Operation -->
+        <div class="data-card">
+          <div class="card-head">
+            <h3>🗓️ Years in Operation</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Calculated from the earliest staff joining date in the database.</p>
+          <div class="website-use"><strong>Display as:</strong> "X+ years serving the community" — trust signal on About page.</div>
+          <div class="sql-block">
+            <div class="sql-label">SQL Query</div>
+            <code><span class="kw">SELECT</span> <span class="fn">FLOOR</span>(<span class="fn">DATEDIFF</span>(<span class="fn">CURDATE</span>(),
+  <span class="fn">MIN</span>(date_of_joining)) / <span class="lit">365</span>)
+  <span class="kw">AS</span> years_operating
+<span class="kw">FROM</span> staff
+<span class="kw">WHERE</span> date_of_joining <span class="kw">IS NOT NULL</span>
+  <span class="kw">AND</span> flag = <span class="lit">1</span>;</code>
+          </div>
+        </div>
+
+        <!-- Students with Transport -->
+        <div class="data-card">
+          <div class="card-head">
+            <h3>🚌 Transport Users</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Active students using the institute's bus/transport service.</p>
+          <div class="website-use"><strong>Display as:</strong> "Door-to-door transport available — currently serving X students."</div>
+          <div class="sql-block">
+            <div class="sql-label">SQL Query</div>
+            <code><span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> s.idStudent)
+<span class="kw">FROM</span> student s
+<span class="kw">JOIN</span> student_subscription ss <span class="kw">ON</span> ss.idStudent = s.idStudent
+<span class="kw">WHERE</span> s.transport = <span class="lit">1</span>
+  <span class="kw">AND</span> ss.flag = <span class="lit">1</span>
+  <span class="kw">AND</span> s.flag = <span class="lit">1</span>;</code>
+          </div>
+        </div>
+
+        <!-- Attendance Rate -->
+        <div class="data-card">
+          <div class="card-head">
+            <h3>✅ Attendance Rate</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Overall student attendance rate over the last 90 days — a quality indicator.</p>
+          <div class="website-use"><strong>Display as:</strong> "X% average attendance rate" — demonstrates engagement and accountability.</div>
+          <div class="sql-block">
+            <div class="sql-label">SQL Query</div>
+            <code><span class="kw">SELECT</span>
+  <span class="fn">ROUND</span>(
+    <span class="fn">SUM</span>(status = <span class="lit">'present'</span>) * <span class="lit">100.0</span>
+    / <span class="fn">COUNT</span>(*), <span class="lit">1</span>
+  ) <span class="kw">AS</span> attendance_pct
+<span class="kw">FROM</span> attendance
+<span class="kw">WHERE</span> attendance_date >= <span class="fn">DATE_SUB</span>(<span class="fn">CURDATE</span>(), <span class="kw">INTERVAL</span> <span class="lit">90</span> <span class="kw">DAY</span>);</code>
+          </div>
+        </div>
+
+        <!-- Nationalities Count -->
+        <div class="data-card">
+          <div class="card-head">
+            <h3>🌍 Nationalities Represented</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Count of distinct nationalities among active enrolled students.</p>
+          <div class="website-use"><strong>Display as:</strong> "Students from X nationalities" — diversity / community message.</div>
+          <div class="sql-block">
+            <div class="sql-label">SQL Query</div>
+            <code><span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> s.nationality) <span class="kw">AS</span> nat_count
+<span class="kw">FROM</span> student s
+<span class="kw">JOIN</span> student_subscription ss <span class="kw">ON</span> ss.idStudent = s.idStudent
+<span class="kw">WHERE</span> ss.flag = <span class="lit">1</span>
+  <span class="kw">AND</span> s.flag = <span class="lit">1</span>
+  <span class="kw">AND</span> s.nationality <span class="kw">IS NOT NULL</span>
+  <span class="kw">AND</span> s.nationality != <span class="lit">''</span>;</code>
+          </div>
+        </div>
+
+        <!-- Total enrolled since founding -->
+        <div class="data-card">
+          <div class="card-head">
+            <h3>🎓 Students Taught (Cumulative)</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Total unique students ever registered in the system (all-time).</p>
+          <div class="website-use"><strong>Display as:</strong> "X+ students taught since 2022" — legacy and scale signal.</div>
+          <div class="sql-block">
+            <div class="sql-label">SQL Query</div>
+            <code><span class="kw">SELECT</span> <span class="fn">COUNT</span>(*)
+<span class="kw">FROM</span> student
+<span class="kw">WHERE</span> flag = <span class="lit">1</span>
+  <span class="kw">AND</span> idStudent != <span class="lit">0</span>;</code>
+          </div>
+        </div>
+
+      </div><!-- /.data-grid -->
+    </section>
+
+    <!-- ── 3. PROGRAMS & COURSES ────────────────────────────────────────── -->
+    <section class="section" id="programs">
+      <div class="section-header">
+        <div class="section-icon">📖</div>
+        <div>
+          <h2>3. Programs &amp; Courses</h2>
+          <p class="section-desc">Three distinct learning programs, each with their own classes and schedules.</p>
+        </div>
+      </div>
+
+      <ul class="program-list">
+        <li>
+          <div class="prog-icon">🌅</div>
+          <div>
+            <div class="prog-title">Offline Morning Batch</div>
+            <div class="prog-sub">Held every Friday &amp; Saturday. 8 active grade-level classes (Lower to 7th Grade). In-person instruction. Transport available.</div>
+          </div>
+        </li>
+        <li>
+          <div class="prog-icon">🌆</div>
+          <div>
+            <div class="prog-title">Offline Evening Batch</div>
+            <div class="prog-sub">Held every Monday &amp; Wednesday. 8 active grade-level classes (Lower to 7th Grade). In-person instruction. Alternative schedule for families who cannot attend mornings.</div>
+          </div>
+        </li>
+        <li>
+          <div class="prog-icon">💻</div>
+          <div>
+            <div class="prog-title">Online Madrassa</div>
+            <div class="prog-sub">Held every Monday, Wednesday &amp; Friday. 9 active online class sections including a CRE (Continuation &amp; Review) class. Students can attend from anywhere.</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="sql-block" style="margin-top:1rem">
+        <div class="sql-label">SQL — Live course listing for website</div>
+        <code><span class="kw">SELECT</span> name, courseType,
+  <span class="fn">COUNT</span>(c.idClasses) <span class="kw">AS</span> active_classes
+<span class="kw">FROM</span> course co
+<span class="kw">LEFT JOIN</span> classes c <span class="kw">ON</span> c.idCourse = co.idCourse
+  <span class="kw">AND</span> c.is_active = <span class="lit">1</span>
+<span class="kw">WHERE</span> co.flag = <span class="lit">1</span>
+<span class="kw">GROUP BY</span> co.idCourse;</code>
+      </div>
+    </section>
+
+    <!-- ── 4. SCHEDULE ──────────────────────────────────────────────────── -->
+    <section class="section" id="schedule">
+      <div class="section-header">
+        <div class="section-icon">📅</div>
+        <div>
+          <h2>4. Class Schedule</h2>
+          <p class="section-desc">Weekly schedule to display on the website's Admissions or About page.</p>
+        </div>
+      </div>
+
+      <table class="info-table">
+        <thead>
+          <tr>
+            <th>Program</th>
+            <th>Days</th>
+            <th>Format</th>
+            <th>Periods / Session</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Morning Batch</strong></td>
+            <td>Friday &amp; Saturday</td>
+            <td>In-person</td>
+            <td>4 periods per session</td>
+          </tr>
+          <tr>
+            <td><strong>Evening Batch</strong></td>
+            <td>Monday &amp; Wednesday</td>
+            <td>In-person</td>
+            <td>4 periods per session</td>
+          </tr>
+          <tr>
+            <td><strong>Online Madrassa</strong></td>
+            <td>Monday, Wednesday &amp; Friday</td>
+            <td>Online (live)</td>
+            <td>4 periods per session</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="notice notice-info" style="margin-top:1rem">
+        <span class="notice-icon">ℹ️</span>
+        <div>Exact session start and end times are stored in the <code>class_timetable</code> table (day_of_week, start_time, end_time, subject). Query that table to display a full timetable grid on the website.</div>
+      </div>
+
+      <div class="sql-block">
+        <div class="sql-label">SQL — Full timetable for a given class</div>
+        <code><span class="kw">SELECT</span> ct.day_of_week, ct.start_time, ct.end_time, ct.subject,
+  cl.name <span class="kw">AS</span> class_name
+<span class="kw">FROM</span> class_timetable ct
+<span class="kw">JOIN</span> classes cl <span class="kw">ON</span> cl.idClasses = ct.idClasses
+<span class="kw">WHERE</span> cl.is_active = <span class="lit">1</span>
+<span class="kw">ORDER BY</span> cl.name, ct.day_of_week, ct.start_time;</code>
+      </div>
+    </section>
+
+    <!-- ── 5. CURRICULUM STRUCTURE ──────────────────────────────────────── -->
+    <section class="section" id="curriculum">
+      <div class="section-header">
+        <div class="section-icon">🎓</div>
+        <div>
+          <h2>5. Curriculum Structure</h2>
+          <p class="section-desc">9 grade levels from beginner to advanced — matching each student's learning stage. Sourced directly from the classes and book-sets tables.</p>
+        </div>
+      </div>
+
+      <table class="info-table">
+        <thead>
+          <tr><th>Level / Grade</th><th>Description</th><th>Available Batches</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Lower</strong></td><td>Beginner foundational level</td><td>Morning, Evening, Online</td></tr>
+          <tr><td><strong>Higher</strong></td><td>Advanced foundational level</td><td>Morning, Evening, Online</td></tr>
+          <tr><td><strong>1st Grade</strong></td><td>Year 1 curriculum</td><td>Morning, Evening, Online</td></tr>
+          <tr><td><strong>2nd Grade</strong></td><td>Year 2 curriculum</td><td>Morning, Evening, Online</td></tr>
+          <tr><td><strong>3rd Grade</strong></td><td>Year 3 curriculum</td><td>Morning, Evening, Online</td></tr>
+          <tr><td><strong>4th Grade</strong></td><td>Year 4 curriculum</td><td>Morning, Evening, Online</td></tr>
+          <tr><td><strong>5th Grade</strong></td><td>Year 5 curriculum</td><td>Morning, Evening, Online</td></tr>
+          <tr><td><strong>6th Grade</strong></td><td>Year 6 curriculum</td><td>Morning, Evening, Online</td></tr>
+          <tr><td><strong>7th Grade</strong></td><td>Year 7 curriculum</td><td>Morning, Evening, Online</td></tr>
+        </tbody>
+      </table>
+
+      <div class="notice notice-tip" style="margin-top:1rem">
+        <span class="notice-icon">✅</span>
+        <div>Each grade level uses a dedicated book set. Book sets are managed in the <code>book_sets</code> and <code>books</code> tables — the titles can be listed on the website's curriculum page.</div>
+      </div>
+
+      <div class="sql-block">
+        <div class="sql-label">SQL — Grade levels and their book sets</div>
+        <code><span class="kw">SELECT</span> cl.name <span class="kw">AS</span> grade, bs.name <span class="kw">AS</span> book_set
+<span class="kw">FROM</span> classes cl
+<span class="kw">LEFT JOIN</span> book_set bs <span class="kw">ON</span> bs.idBookSet = cl.idBookSet
+<span class="kw">WHERE</span> cl.is_active = <span class="lit">1</span>
+  <span class="kw">AND</span> cl.idCourse = <span class="lit">1</span>  <span class="kw">-- Morning batch (change for other batches)</span>
+<span class="kw">ORDER BY</span> cl.idClasses;</code>
+      </div>
+    </section>
+
+    <!-- ── 6. FEE STRUCTURE ──────────────────────────────────────────────── -->
+    <section class="section" id="fees">
+      <div class="section-header">
+        <div class="section-icon">💰</div>
+        <div>
+          <h2>6. Fee Structure</h2>
+          <p class="section-desc">Active subscription plans from the <code>subscription</code> table. Fees are monthly (recurrence = 'Monthly'). Display the publicly visible plans only (paymentType = 1).</p>
+        </div>
+      </div>
+
+      <div class="notice notice-warning">
+        <span class="notice-icon">⚠️</span>
+        <div><strong>Display only public plans</strong> — plans with <code>paymentType = 0</code> are discount/special arrangements managed internally. Show only <code>paymentType = 1</code> plans on the public website.</div>
+      </div>
+
+      <table class="info-table">
+        <thead>
+          <tr><th>Plan</th><th>Monthly Fee</th><th>Transport</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Fee Without Transportation</strong></td>
+            <td><span class="fee-badge">BD 8</span></td>
+            <td>No</td>
+            <td>Friday &amp; Saturday Morning</td>
+          </tr>
+          <tr>
+            <td><strong>Fee With Transport (Single Student)</strong></td>
+            <td><span class="fee-badge">BD 15</span></td>
+            <td>Yes</td>
+            <td>Offline regular madrassa, single child per family</td>
+          </tr>
+          <tr>
+            <td><strong>Fee With Transport (2 Students)</strong></td>
+            <td><span class="fee-badge">BD 14</span></td>
+            <td>Yes</td>
+            <td>When 2 siblings use transport together</td>
+          </tr>
+          <tr>
+            <td><strong>Online Madrassa</strong></td>
+            <td><span class="fee-badge">BD 7 – BD 8</span></td>
+            <td>N/A</td>
+            <td>Saturday &amp; Sunday Evening (Online)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sql-block" style="margin-top:1rem">
+        <div class="sql-label">SQL — Public subscription plans for website</div>
+        <code><span class="kw">SELECT</span> s.name, s.fee, s.details,
+  s.recurrence, s.has_transport,
+  co.name <span class="kw">AS</span> program
+<span class="kw">FROM</span> subscription s
+<span class="kw">JOIN</span> course co <span class="kw">ON</span> co.idCourse = s.idCourse
+<span class="kw">WHERE</span> s.flag = <span class="lit">1</span>
+  <span class="kw">AND</span> s.paymentType = <span class="lit">1</span>
+<span class="kw">ORDER BY</span> s.idCourse, s.fee;</code>
+      </div>
+    </section>
+
+    <!-- ── 7. TEACHING STAFF ──────────────────────────────────────────────── -->
+    <section class="section" id="staff">
+      <div class="section-header">
+        <div class="section-icon">👩‍🏫</div>
+        <div>
+          <h2>7. Teaching Staff</h2>
+          <p class="section-desc">Information about the teaching team for the website's "Our Teachers" or "About" page.</p>
+        </div>
+      </div>
+
+      <div class="notice notice-warning">
+        <span class="notice-icon">⚠️</span>
+        <div><strong>Privacy:</strong> Do <em>not</em> expose CPR numbers, passwords, email addresses, or phone numbers publicly. Only display name, gender, and optionally nationality and joining year.</div>
+      </div>
+
+      <div class="data-grid" style="margin-top:1rem">
+        <div class="data-card">
+          <div class="card-head">
+            <h3>Active staff count</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <div class="sql-block">
+            <div class="sql-label">SQL</div>
+            <code><span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> staff
+<span class="kw">WHERE</span> status = <span class="lit">'active'</span>
+  <span class="kw">AND</span> type = <span class="lit">1</span>
+  <span class="kw">AND</span> flag = <span class="lit">1</span>;</code>
+          </div>
+        </div>
+        <div class="data-card">
+          <div class="card-head">
+            <h3>Staff gender split</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <div class="sql-block">
+            <div class="sql-label">SQL</div>
+            <code><span class="kw">SELECT</span> gender, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> cnt
+<span class="kw">FROM</span> staff
+<span class="kw">WHERE</span> status = <span class="lit">'active'</span>
+  <span class="kw">AND</span> type = <span class="lit">1</span>
+  <span class="kw">AND</span> flag = <span class="lit">1</span>
+<span class="kw">GROUP BY</span> gender;</code>
+          </div>
+        </div>
+        <div class="data-card">
+          <div class="card-head">
+            <h3>Public staff roster</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <div class="sql-block">
+            <div class="sql-label">SQL — safe for public display</div>
+            <code><span class="kw">SELECT</span> name, gender,
+  <span class="fn">YEAR</span>(date_of_joining) <span class="kw">AS</span> joined_year
+<span class="kw">FROM</span> staff
+<span class="kw">WHERE</span> status = <span class="lit">'active'</span>
+  <span class="kw">AND</span> type = <span class="lit">1</span>
+  <span class="kw">AND</span> flag = <span class="lit">1</span>
+  <span class="kw">AND</span> name <span class="kw">IS NOT NULL</span>
+<span class="kw">ORDER BY</span> date_of_joining;</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 8. STUDENT DEMOGRAPHICS ─────────────────────────────────────── -->
+    <section class="section" id="students">
+      <div class="section-header">
+        <div class="section-icon">🌐</div>
+        <div>
+          <h2>8. Student Demographics</h2>
+          <p class="section-desc">Aggregate (anonymised) data to present the diversity and reach of the institute. <strong>Never expose individual student records publicly.</strong></p>
+        </div>
+      </div>
+
+      <div class="data-grid">
+        <div class="data-card">
+          <div class="card-head">
+            <h3>Gender ratio</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Male / Female split among active students — useful for an infographic.</p>
+          <div class="sql-block">
+            <div class="sql-label">SQL</div>
+            <code><span class="kw">SELECT</span> s.gender, <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> s.idStudent) <span class="kw">AS</span> cnt
+<span class="kw">FROM</span> student s
+<span class="kw">JOIN</span> student_subscription ss <span class="kw">ON</span> ss.idStudent = s.idStudent
+<span class="kw">WHERE</span> ss.flag = <span class="lit">1</span> <span class="kw">AND</span> s.flag = <span class="lit">1</span>
+<span class="kw">GROUP BY</span> s.gender;</code>
+          </div>
+        </div>
+
+        <div class="data-card">
+          <div class="card-head">
+            <h3>Nationality breakdown</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Top nationalities — demonstrates multicultural community reach.</p>
+          <div class="sql-block">
+            <div class="sql-label">SQL — Top 5 nationalities</div>
+            <code><span class="kw">SELECT</span> s.nationality, <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> s.idStudent) <span class="kw">AS</span> cnt
+<span class="kw">FROM</span> student s
+<span class="kw">JOIN</span> student_subscription ss <span class="kw">ON</span> ss.idStudent = s.idStudent
+<span class="kw">WHERE</span> ss.flag = <span class="lit">1</span>
+  <span class="kw">AND</span> s.flag = <span class="lit">1</span>
+  <span class="kw">AND</span> s.nationality <span class="kw">IS NOT NULL</span>
+<span class="kw">GROUP BY</span> s.nationality
+<span class="kw">ORDER BY</span> cnt <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="lit">5</span>;</code>
+          </div>
+        </div>
+
+        <div class="data-card">
+          <div class="card-head">
+            <h3>Age / grade distribution</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Students enrolled per grade level — useful for a bar chart on the Admissions page.</p>
+          <div class="sql-block">
+            <div class="sql-label">SQL</div>
+            <code><span class="kw">SELECT</span> cl.name <span class="kw">AS</span> grade,
+  <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> sc.idStudent) <span class="kw">AS</span> students
+<span class="kw">FROM</span> student_class sc
+<span class="kw">JOIN</span> classes cl <span class="kw">ON</span> cl.idClasses = sc.idClasses
+<span class="kw">WHERE</span> cl.is_active = <span class="lit">1</span>
+<span class="kw">GROUP BY</span> cl.idClasses
+<span class="kw">ORDER BY</span> cl.name;</code>
+          </div>
+        </div>
+
+        <div class="data-card">
+          <div class="card-head">
+            <h3>Area / location reach</h3>
+            <span class="tag tag-live">LIVE</span>
+          </div>
+          <p>Top residential areas in Bahrain served by the institute — shows geographic reach.</p>
+          <div class="sql-block">
+            <div class="sql-label">SQL — Top student locations</div>
+            <code><span class="kw">SELECT</span> s.place, <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> s.idStudent) <span class="kw">AS</span> cnt
+<span class="kw">FROM</span> student s
+<span class="kw">JOIN</span> student_subscription ss <span class="kw">ON</span> ss.idStudent = s.idStudent
+<span class="kw">WHERE</span> ss.flag = <span class="lit">1</span>
+  <span class="kw">AND</span> s.flag = <span class="lit">1</span>
+  <span class="kw">AND</span> s.place <span class="kw">IS NOT NULL</span>
+  <span class="kw">AND</span> s.place != <span class="lit">''</span>
+<span class="kw">GROUP BY</span> s.place
+<span class="kw">ORDER BY</span> cnt <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="lit">10</span>;</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 9. TRANSPORT SERVICE ──────────────────────────────────────────── -->
+    <section class="section" id="transport">
+      <div class="section-header">
+        <div class="section-icon">🚌</div>
+        <div>
+          <h2>9. Transport Service</h2>
+          <p class="section-desc">The institute offers a paid door-to-door transport service for offline batches. This is a significant value-add to highlight on the website.</p>
+        </div>
+      </div>
+
+      <table class="info-table">
+        <thead>
+          <tr><th>Content to Display</th><th>Data Source</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Transport fee per student (monthly)</td>
+            <td><code>subscription.transport_fee</code></td>
+            <td>BD 3.50 – BD 7 depending on plan</td>
+          </tr>
+          <tr>
+            <td>Number of students using transport</td>
+            <td><code>student.transport = 1</code> where subscription active</td>
+            <td>Live count</td>
+          </tr>
+          <tr>
+            <td>Areas covered by transport</td>
+            <td><code>student.bus_stop</code> (distinct values)</td>
+            <td>Shows pickup/drop-off locations served — curate into a list</td>
+          </tr>
+          <tr>
+            <td>Transport discount for larger families</td>
+            <td><code>subscription</code> table plan names</td>
+            <td>1 student: BD 7 | 2 students: BD 6 each | 3+ students: BD 5 each</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="sql-block" style="margin-top:1rem">
+        <div class="sql-label">SQL — Active bus stop locations</div>
+        <code><span class="kw">SELECT DISTINCT</span> bus_stop
+<span class="kw">FROM</span> student s
+<span class="kw">JOIN</span> student_subscription ss <span class="kw">ON</span> ss.idStudent = s.idStudent
+<span class="kw">WHERE</span> s.transport = <span class="lit">1</span>
+  <span class="kw">AND</span> ss.flag = <span class="lit">1</span>
+  <span class="kw">AND</span> bus_stop <span class="kw">IS NOT NULL</span>
+  <span class="kw">AND</span> bus_stop != <span class="lit">''</span>
+<span class="kw">ORDER BY</span> bus_stop;</code>
+      </div>
+    </section>
+
+    <!-- ── 10. ONLINE LEARNING ───────────────────────────────────────────── -->
+    <section class="section" id="online">
+      <div class="section-header">
+        <div class="section-icon">💻</div>
+        <div>
+          <h2>10. Online Learning</h2>
+          <p class="section-desc">The Online Madrassa (Course ID 2) is a standalone programme for students who cannot attend in person. Key selling points for the website.</p>
+        </div>
+      </div>
+
+      <ul class="program-list">
+        <li>
+          <div class="prog-icon">📡</div>
+          <div>
+            <div class="prog-title">Live online sessions</div>
+            <div class="prog-sub">3× per week — Monday, Wednesday &amp; Friday. Same curriculum as offline batches.</div>
+          </div>
+        </li>
+        <li>
+          <div class="prog-icon">📚</div>
+          <div>
+            <div class="prog-title">All grade levels available</div>
+            <div class="prog-sub">Lower, Higher, 1st through 7th Grade plus a CRE (Continuation &amp; Review) class — 9 active online sections.</div>
+          </div>
+        </li>
+        <li>
+          <div class="prog-icon">💳</div>
+          <div>
+            <div class="prog-title">Affordable pricing</div>
+            <div class="prog-sub">BD 7–8 per month. No transport fee. Secure online payment via Mastercard/VISA gateway.</div>
+          </div>
+        </li>
+        <li>
+          <div class="prog-icon">🌍</div>
+          <div>
+            <div class="prog-title">Location-independent</div>
+            <div class="prog-sub">Students from anywhere in Bahrain (or abroad) can enrol. No commute required.</div>
+          </div>
+        </li>
+      </ul>
+
+      <div class="sql-block" style="margin-top: 0.5rem">
+        <div class="sql-label">SQL — Online class count and active enrolments</div>
+        <code><span class="kw">SELECT</span>
+  (<span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> classes <span class="kw">WHERE</span> idCourse = <span class="lit">2</span> <span class="kw">AND</span> is_active = <span class="lit">1</span>) <span class="kw">AS</span> online_classes,
+  (<span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="kw">DISTINCT</span> ss.idStudent)
+   <span class="kw">FROM</span> student_subscription ss
+   <span class="kw">JOIN</span> student_class sc <span class="kw">ON</span> sc.idStudent = ss.idStudent
+   <span class="kw">JOIN</span> classes cl <span class="kw">ON</span> cl.idClasses = sc.idClasses
+   <span class="kw">WHERE</span> cl.idCourse = <span class="lit">2</span> <span class="kw">AND</span> ss.flag = <span class="lit">1</span>) <span class="kw">AS</span> online_students;</code>
+      </div>
+    </section>
+
+    <!-- ── 11. PARENT PORTAL ─────────────────────────────────────────────── -->
+    <section class="section" id="portal">
+      <div class="section-header">
+        <div class="section-icon">📱</div>
+        <div>
+          <h2>11. Parent Portal Features</h2>
+          <p class="section-desc">The student management system offers a parent-facing portal — highlight these features on the website as a differentiator.</p>
+        </div>
+      </div>
+
+      <div class="data-grid">
+        <div class="data-card">
+          <div class="card-head"><h3>📊 Attendance Tracking</h3><span class="tag tag-static">FEATURE</span></div>
+          <p>Parents can view their child's attendance record online — present, absent, or late — for every session.</p>
+        </div>
+        <div class="data-card">
+          <div class="card-head"><h3>💳 Online Fee Payment</h3><span class="tag tag-static">FEATURE</span></div>
+          <p>Secure Mastercard / VISA payment gateway. Parents can pay monthly fees, view receipts, and download payment history.</p>
+        </div>
+        <div class="data-card">
+          <div class="card-head"><h3>🧾 Digital Receipts</h3><span class="tag tag-static">FEATURE</span></div>
+          <p>Every payment generates a PDF receipt available for download at any time.</p>
+        </div>
+        <div class="data-card">
+          <div class="card-head"><h3>📅 Subscription Management</h3><span class="tag tag-static">FEATURE</span></div>
+          <p>Parents can view their active plan, request a termination, and manage their children's enrolment online.</p>
+        </div>
+        <div class="data-card">
+          <div class="card-head"><h3>📚 Student Profile</h3><span class="tag tag-static">FEATURE</span></div>
+          <p>Full student profile including class assignment, grade, and enrolment history maintained digitally.</p>
+        </div>
+        <div class="data-card">
+          <div class="card-head"><h3>🔔 Pending Alerts</h3><span class="tag tag-static">FEATURE</span></div>
+          <p>Automatic notifications for upcoming fee due dates and subscription renewal reminders.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 12. SUGGESTED WEBSITE SECTIONS ──────────────────────────────── -->
+    <section class="section" id="website-sections">
+      <div class="section-header">
+        <div class="section-icon">🗺️</div>
+        <div>
+          <h2>12. Suggested Website Sections &amp; Data Mapping</h2>
+          <p class="section-desc">How each database data point maps to a recommended page/section on the public website.</p>
+        </div>
+      </div>
+
+      <table class="info-table">
+        <thead>
+          <tr>
+            <th>Website Section</th>
+            <th>Data / Content to Display</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Home — Hero</strong></td>
+            <td>Active students count, years in operation, active classes count</td>
+            <td>Live DB queries (see §2)</td>
+          </tr>
+          <tr>
+            <td><strong>Home — Stats Bar</strong></td>
+            <td>Total students, teaching staff count, attendance rate %, nationalities</td>
+            <td>Live DB queries</td>
+          </tr>
+          <tr>
+            <td><strong>About Us</strong></td>
+            <td>Founding year, mission, programs overview, total students taught</td>
+            <td>DB + manually written copy</td>
+          </tr>
+          <tr>
+            <td><strong>Programs / Courses</strong></td>
+            <td>3 programs, grade levels, schedule, fees per program</td>
+            <td><code>course</code>, <code>classes</code>, <code>subscription</code></td>
+          </tr>
+          <tr>
+            <td><strong>Class Schedule</strong></td>
+            <td>Weekly timetable per batch</td>
+            <td><code>class_timetable</code></td>
+          </tr>
+          <tr>
+            <td><strong>Fees / Admissions</strong></td>
+            <td>Public subscription plans, transport options, payment methods accepted</td>
+            <td><code>subscription</code> (paymentType=1)</td>
+          </tr>
+          <tr>
+            <td><strong>Our Teachers</strong></td>
+            <td>Staff names, gender, years of service</td>
+            <td><code>staff</code> (active, type=1)</td>
+          </tr>
+          <tr>
+            <td><strong>Transport</strong></td>
+            <td>Areas served, fees, family discount tiers</td>
+            <td><code>subscription.transport_fee</code>, <code>student.bus_stop</code></td>
+          </tr>
+          <tr>
+            <td><strong>Online Madrassa</strong></td>
+            <td>Schedule, grade levels, price, enrolment count</td>
+            <td><code>course</code> id=2, <code>classes</code>, <code>subscription</code></td>
+          </tr>
+          <tr>
+            <td><strong>Parent Portal CTA</strong></td>
+            <td>"Manage your child's enrolment online" + portal link</td>
+            <td>Link to demo.schoo.ae</td>
+          </tr>
+          <tr>
+            <td><strong>Contact / Location</strong></td>
+            <td>Bahrain address, phone, email — to be added manually</td>
+            <td>Static — obtain from management</td>
+          </tr>
+          <tr>
+            <td><strong>Testimonials</strong></td>
+            <td>Parent quotes — to be collected separately</td>
+            <td>Manual / survey</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ── 13. NOTES ────────────────────────────────────────────────────── -->
+    <section class="section" id="notes">
+      <div class="section-header">
+        <div class="section-icon">📝</div>
+        <div>
+          <h2>13. Important Notes</h2>
+          <p class="section-desc">Data quality, privacy, and implementation guidance for the web team.</p>
+        </div>
+      </div>
+
+      <div class="notice notice-warning">
+        <span class="notice-icon">⚠️</span>
+        <div>
+          <strong>Data Privacy:</strong> Never expose <code>cpr</code>, <code>password</code>, <code>email</code>, <code>phone</code>, <code>imageUrl</code>, or <code>idParents</code> fields publicly. All individual student records are confidential. Only aggregate, anonymised statistics should appear on the website.
+        </div>
+      </div>
+
+      <div class="notice notice-info" style="margin-top:0.75rem">
+        <span class="notice-icon">🔐</span>
+        <div>
+          <strong>Read-only API:</strong> Create a separate read-only database user with access only to the <code>course</code>, <code>classes</code>, <code>subscription</code>, <code>staff</code> tables for any live data widget on the public website. Do not expose the admin DB credentials.
+        </div>
+      </div>
+
+      <div class="notice notice-tip" style="margin-top:0.75rem">
+        <span class="notice-icon">💡</span>
+        <div>
+          <strong>Data quality:</strong> Some student nationality and place fields are blank or inconsistently entered. Run the nationality/location queries first and review the actual results before publishing. Consider a data-cleaning pass before launch.
+        </div>
+      </div>
+
+      <div class="notice notice-tip" style="margin-top:0.75rem">
+        <span class="notice-icon">📌</span>
+        <div>
+          <strong>Static content still needed:</strong> The following content does not exist in the database and must be written/collected manually:
+          <ul style="margin-top:0.5rem; padding-left:1.5rem; font-size:0.85rem">
+            <li>Institute's physical address and contact number</li>
+            <li>Founding story / mission statement</li>
+            <li>High-resolution photos of the classroom and activities</li>
+            <li>Parent / student testimonials</li>
+            <li>Social media links</li>
+            <li>Vision statement and values</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="margin-top:1.5rem; margin-bottom:0.75rem; font-size:0.95rem; color:var(--primary)">Data at a glance — quick summary</h3>
+      <div style="line-height:2">
+        <span class="stat-pill">3 Programs</span>
+        <span class="stat-pill">29 Active Classes</span>
+        <span class="stat-pill">9 Grade Levels</span>
+        <span class="stat-pill">BD 7–15 / month</span>
+        <span class="stat-pill">Transport Available</span>
+        <span class="stat-pill">Online + Offline</span>
+        <span class="stat-pill">Fri–Sat / Mon–Wed sessions</span>
+        <span class="stat-pill">Bahrain-based</span>
+        <span class="stat-pill">Est. 2015</span>
+        <span class="stat-pill">MCC 8299 (Education)</span>
+      </div>
+    </section>
+
+  </main><!-- /.main-content -->
+</div><!-- /.page-body -->
+
+<footer>
+  <p>Demo School WLL &mdash; Internal Document &mdash; Website Data Brief &mdash; 2025</p>
+  <p style="margin-top:0.35rem; opacity:.7">For web team use only. All student data is confidential. Queries are indicative — verify against live schema before deployment.</p>
+</footer>
+
+</body>
+</html>

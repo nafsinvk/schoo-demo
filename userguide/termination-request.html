@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="How to submit a termination request on the Demo School Parent Portal — step-by-step guide with FAQ.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#003d37">
+
+  <!-- Open Graph -->
+  <meta property="og:type"        content="article">
+  <meta property="og:site_name"   content="Demo School">
+  <meta property="og:title"       content="How to Request Enrollment Termination — Demo School Help">
+  <meta property="og:description" content="A step-by-step guide for parents to withdraw their child's enrollment using the Parent Portal termination request form.">
+  <meta property="og:url"         content="https://demo.schoo.ae/userguide/termination-request.html">
+  <meta property="og:image"       content="https://demo.schoo.ae/assets/icons/android-chrome-512x512.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary">
+  <meta name="twitter:title"       content="How to Request Enrollment Termination — Demo School">
+  <meta name="twitter:description" content="Step-by-step guide: how to submit a termination request for your child through the Parent Portal.">
+  <meta name="twitter:image"       content="https://demo.schoo.ae/assets/icons/android-chrome-512x512.png">
+
+  <title>Termination Request Guide — Demo School Help</title>
+
+  <!-- Icons -->
+  <link rel="icon"             href="../assets/icons/favicon.ico">
+  <link rel="icon"             href="../assets/icons/favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+
+  <style>
+    /* ── Design tokens ─────────────────────────────────────── */
+    :root {
+      --primary:        #003d37;
+      --primary-hover:  #002e2a;
+      --secondary:      #009888;
+      --secondary-hover:#007a6d;
+      --accent:         #e8f7f5;
+      --warn-bg:        #fff8e1;
+      --warn-border:    #ffe082;
+      --warn-text:      #5d4037;
+      --danger-bg:      #fdecea;
+      --danger-border:  #f5c6cb;
+      --danger-text:    #721c24;
+      --success-bg:     #e8f5e9;
+      --success-border: #c8e6c9;
+      --success-text:   #1b5e20;
+      --info-bg:        #e3f2fd;
+      --info-border:    #b3d9fb;
+      --info-text:      #0d47a1;
+      --text-dark:      #1a1a1a;
+      --text-muted:     #555;
+      --border:         #dde4e3;
+      --white:          #ffffff;
+      --radius:         10px;
+      --shadow:         0 2px 12px rgba(0,0,0,.08);
+      --font:           'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* ── Reset & base ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--text-dark);
+      background: #f4f7f6;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+    img { max-width: 100%; display: block; }
+    a   { color: var(--secondary); }
+    a:hover { color: var(--secondary-hover); }
+    p   { margin-bottom: .9rem; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── Skip link ─────────────────────────────────────────── */
+    .skip-link {
+      position: absolute; top: -40px; left: 16px; padding: 8px 16px;
+      background: var(--primary); color: var(--white); border-radius: 0 0 6px 6px;
+      font-size: .875rem; z-index: 999; transition: top .2s;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* ── Header ─────────────────────────────────────────────── */
+    header {
+      background: var(--primary);
+      color: var(--white);
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .header-inner {
+      max-width: 1200px; margin: 0 auto;
+      padding: 0 16px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      color: var(--white); font-weight: 700; font-size: 1.05rem;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .brand img { height: 38px; width: auto; border-radius: 4px; }
+    .brand-text span { display: block; font-size: .7rem; font-weight: 400; opacity: .75; }
+    header nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    header nav a {
+      color: rgba(255,255,255,.85); font-size: .875rem; padding: 6px 10px;
+      border-radius: 6px; transition: background .2s; text-decoration: none;
+    }
+    header nav a:hover { background: rgba(255,255,255,.12); color: var(--white); }
+    .btn-portal {
+      background: var(--secondary); color: var(--white) !important;
+      padding: 7px 14px !important; border-radius: 6px !important;
+      font-weight: 600; transition: background .2s !important;
+    }
+    .btn-portal:hover { background: var(--secondary-hover) !important; }
+
+    /* ── Breadcrumb ─────────────────────────────────────────── */
+    .breadcrumb-bar {
+      background: var(--white); border-bottom: 1px solid var(--border);
+    }
+    .breadcrumb-inner {
+      max-width: 1200px; margin: 0 auto; padding: 10px 16px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: .83rem; color: var(--text-muted);
+    }
+    .breadcrumb-inner a { color: var(--secondary); text-decoration: none; }
+    .breadcrumb-inner a:hover { text-decoration: underline; }
+    .breadcrumb-inner span.sep { opacity: .45; }
+
+    /* ── Page layout ────────────────────────────────────────── */
+    .page-wrap {
+      flex: 1;
+      max-width: 1200px; width: 100%;
+      margin: 0 auto; padding: 32px 16px 64px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+    @media (min-width: 900px) {
+      .page-wrap { grid-template-columns: 220px 1fr; }
+    }
+
+    /* ── Sidebar TOC ────────────────────────────────────────── */
+    .toc {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      font-size: .875rem;
+    }
+    .toc-title {
+      font-weight: 700; font-size: .8rem; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--secondary);
+      margin-bottom: 12px;
+    }
+    .toc ol { padding-left: 18px; }
+    .toc li { margin-bottom: 6px; }
+    .toc a  { color: var(--text-dark); text-decoration: none; transition: color .2s; }
+    .toc a:hover { color: var(--secondary); }
+    @media (min-width: 900px) {
+      .toc { position: sticky; top: 76px; }
+    }
+    /* Collapsible on mobile */
+    .toc-toggle {
+      display: none;
+      width: 100%; background: var(--accent); border: 1px solid var(--border);
+      border-radius: 6px; padding: 10px 14px; cursor: pointer;
+      font-size: .9rem; font-weight: 600; color: var(--primary);
+      text-align: left; margin-bottom: 8px;
+      justify-content: space-between; align-items: center;
+    }
+    @media (max-width: 899px) {
+      .toc-toggle { display: flex; }
+      .toc-list   { display: none; }
+      .toc-list.open { display: block; }
+    }
+
+    /* ── Article ────────────────────────────────────────────── */
+    article { min-width: 0; }
+
+    /* ── Article header ─────────────────────────────────────── */
+    .article-header {
+      background: linear-gradient(135deg, var(--primary) 0%, #005a52 100%);
+      color: var(--white);
+      border-radius: var(--radius);
+      padding: 32px 28px 36px;
+      margin-bottom: 28px;
+    }
+    .article-meta {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin-bottom: 14px;
+    }
+    .tag { font-size: .72rem; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+    .tag-parent  { background: #b2dfdb; color: #004d40; }
+    .tag-updated { background: rgba(255,255,255,.15); color: rgba(255,255,255,.9); }
+    .article-header h1 {
+      font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 800;
+      margin-bottom: 10px; line-height: 1.3;
+    }
+    .article-header p { font-size: 1rem; opacity: .85; margin: 0; }
+
+    /* ── Sections ────────────────────────────────────────────── */
+    section { margin-bottom: 40px; }
+    section:last-child { margin-bottom: 0; }
+    h2 {
+      font-size: 1.25rem; font-weight: 700; color: var(--primary);
+      margin-bottom: 14px; padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent);
+      display: flex; align-items: center; gap: 10px;
+    }
+    h2 .h2-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--primary); color: var(--white);
+      width: 28px; height: 28px; border-radius: 50%;
+      font-size: .85rem; flex-shrink: 0;
+    }
+    h3 { font-size: 1.05rem; font-weight: 700; color: var(--primary); margin: 18px 0 8px; }
+    h4 { font-size: .95rem; font-weight: 700; color: var(--text-dark); margin: 14px 0 6px; }
+
+    /* ── Callouts ────────────────────────────────────────────── */
+    .callout {
+      border-radius: 8px; padding: 14px 18px;
+      display: flex; gap: 12px; align-items: flex-start;
+      margin-bottom: 16px; font-size: .92rem;
+    }
+    .callout svg { flex-shrink: 0; width: 20px; height: 20px; margin-top: 2px; }
+    .callout-warn    { background: var(--warn-bg);    border-left: 4px solid var(--warn-border);    color: var(--warn-text); }
+    .callout-danger  { background: var(--danger-bg);  border-left: 4px solid var(--danger-border);  color: var(--danger-text); }
+    .callout-success { background: var(--success-bg); border-left: 4px solid var(--success-border); color: var(--success-text); }
+    .callout-info    { background: var(--info-bg);    border-left: 4px solid var(--info-border);    color: var(--info-text); }
+
+    /* ── Steps ───────────────────────────────────────────────── */
+    .steps { counter-reset: step-counter; list-style: none; padding: 0; }
+    .steps li {
+      display: flex; gap: 16px; margin-bottom: 20px;
+      counter-increment: step-counter;
+    }
+    .step-num {
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--primary); color: var(--white);
+      font-weight: 700; font-size: .95rem; margin-top: 2px;
+    }
+    .step-num::before { content: counter(step-counter); }
+    .step-body { flex: 1; }
+    .step-body h4 { margin-top: 0; }
+
+    /* ── Tables ──────────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; margin-bottom: 16px; }
+    table {
+      width: 100%; border-collapse: collapse;
+      font-size: .9rem; background: var(--white);
+      border-radius: 8px; overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    thead th {
+      background: var(--primary); color: var(--white);
+      padding: 12px 16px; text-align: left; font-weight: 600;
+    }
+    tbody td { padding: 11px 16px; border-bottom: 1px solid var(--border); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--accent); }
+
+    /* ── FAQ ─────────────────────────────────────────────────── */
+    .faq-list { list-style: none; padding: 0; }
+    .faq-item {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 10px; overflow: hidden;
+    }
+    .faq-q {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 18px; cursor: pointer;
+      font-weight: 600; font-size: .95rem; color: var(--primary);
+      gap: 10px;
+    }
+    .faq-q:hover { background: var(--accent); }
+    .faq-q svg { flex-shrink: 0; transition: transform .25s; }
+    .faq-q[aria-expanded="true"] svg { transform: rotate(180deg); }
+    .faq-a {
+      padding: 0 18px; max-height: 0; overflow: hidden;
+      transition: max-height .3s ease, padding .3s ease;
+      font-size: .92rem; color: var(--text-dark);
+    }
+    .faq-a.open { max-height: 400px; padding: 0 18px 14px; }
+
+    /* ── Outcome badges ──────────────────────────────────────── */
+    .outcome-grid {
+      display: grid; grid-template-columns: 1fr;
+      gap: 14px; margin-top: 8px;
+    }
+    @media (min-width: 560px) { .outcome-grid { grid-template-columns: repeat(3, 1fr); } }
+    .outcome-card {
+      border-radius: 8px; padding: 16px 18px;
+      border-left: 4px solid transparent;
+    }
+    .outcome-card h4 { margin: 0 0 6px; font-size: .9rem; }
+    .outcome-card p  { font-size: .85rem; margin: 0; }
+    .oc-pending  { background: var(--warn-bg);    border-left-color: var(--warn-border); }
+    .oc-approved { background: var(--success-bg); border-left-color: var(--success-border); }
+    .oc-rejected { background: var(--danger-bg);  border-left-color: var(--danger-border); }
+    .oc-pending  h4 { color: #795548; }
+    .oc-approved h4 { color: #2e7d32; }
+    .oc-rejected h4 { color: #b71c1c; }
+
+    /* ── Flow timeline ───────────────────────────────────────── */
+    .timeline { position: relative; padding-left: 28px; }
+    .timeline::before {
+      content: ''; position: absolute; left: 9px; top: 6px;
+      bottom: 6px; width: 2px; background: var(--border);
+    }
+    .timeline-item { position: relative; margin-bottom: 20px; }
+    .timeline-dot {
+      position: absolute; left: -28px; top: 4px;
+      width: 18px; height: 18px; border-radius: 50%;
+      background: var(--secondary); border: 2px solid var(--white);
+      box-shadow: 0 0 0 2px var(--secondary);
+    }
+    .timeline-dot.done   { background: var(--secondary); }
+    .timeline-dot.active { background: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+    .timeline-dot.muted  { background: var(--border); box-shadow: 0 0 0 2px var(--border); }
+    .timeline-item h4  { margin: 0 0 4px; font-size: .95rem; }
+    .timeline-item p   { font-size: .88rem; color: var(--text-muted); margin: 0; }
+
+    /* ── CTA box ─────────────────────────────────────────────── */
+    .cta-box {
+      background: var(--primary);
+      color: var(--white);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .cta-box h2 { border: none; color: var(--white); justify-content: center; margin-bottom: 8px; }
+    .cta-box p  { opacity: .85; margin-bottom: 20px; }
+    .btn-cta {
+      display: inline-block;
+      background: var(--secondary); color: var(--white);
+      padding: 12px 28px; border-radius: 8px; font-weight: 700;
+      text-decoration: none; font-size: 1rem; transition: background .2s;
+    }
+    .btn-cta:hover { background: var(--secondary-hover); color: var(--white); text-decoration: none; }
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: rgba(255,255,255,.75); font-size: .875rem; margin-top: 14px;
+      text-decoration: none;
+    }
+    .btn-back:hover { color: var(--white); }
+
+    /* ── Contact box ─────────────────────────────────────────── */
+    .contact-box {
+      background: var(--accent); border: 1px solid #b2dfdb;
+      border-radius: var(--radius); padding: 20px 22px;
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .contact-box svg { flex-shrink: 0; width: 22px; height: 22px; color: var(--secondary); margin-top: 3px; }
+    .contact-box p  { font-size: .9rem; margin: 0; }
+    .contact-box strong { color: var(--primary); }
+
+    /* ── Footer ─────────────────────────────────────────────── */
+    footer {
+      background: var(--primary);
+      color: rgba(255,255,255,.75);
+      padding: 32px 16px;
+      font-size: .85rem;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 24px;
+      justify-content: space-between; align-items: flex-start;
+    }
+    .footer-brand { display: flex; align-items: center; gap: 10px; }
+    .footer-brand img { height: 32px; width: auto; border-radius: 3px; }
+    .footer-brand span { font-weight: 700; color: var(--white); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+    .footer-links a { color: rgba(255,255,255,.65); text-decoration: none; transition: color .2s; }
+    .footer-links a:hover { color: var(--white); }
+    .footer-copy {
+      width: 100%; text-align: center; margin-top: 24px;
+      border-top: 1px solid rgba(255,255,255,.1); padding-top: 20px;
+    }
+
+    /* ── Print ───────────────────────────────────────────────── */
+    @media print {
+      header, .breadcrumb-bar, .toc, footer, .cta-box { display: none !important; }
+      .page-wrap { grid-template-columns: 1fr; padding: 0; }
+      body { background: #fff; font-size: .9rem; }
+      .callout, .outcome-card, table { break-inside: avoid; }
+      h2, h3 { break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<!-- ═══════════════════════════════ HEADER ══════════════════════════════ -->
+<header role="banner">
+  <div class="header-inner">
+    <a class="brand" href="https://demo.schoo.ae/" aria-label="Demo School Home">
+      <img src="https://demo.schoo.ae/public/uploads/logo-green.png" alt="Demo School Logo" width="38" height="38" style="filter: brightness(0) invert(1);">
+      <span class="brand-text">Demo School <span>Help Center</span></span>
+    </a>
+    <nav aria-label="Site navigation">
+      <a href="index.html">All Guides</a>
+      <a href="https://demo.schoo.ae/parent/login" class="btn-portal">Parent Portal</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ════════════════════════════ BREADCRUMB ═══════════════════════════════ -->
+<div class="breadcrumb-bar" aria-label="Breadcrumb">
+  <div class="breadcrumb-inner">
+    <a href="index.html">Help Center</a>
+    <span class="sep">›</span>
+    <span aria-current="page">Termination Request</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ PAGE BODY ═══════════════════════════════ -->
+<div class="page-wrap" id="main-content">
+
+  <!-- ── Sidebar TOC ────────────────────────────────────────── -->
+  <aside aria-label="On this page">
+    <nav class="toc">
+      <button class="toc-toggle" id="tocToggle" aria-expanded="false" aria-controls="tocList">
+        On this page
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="toc-title" aria-hidden="true">On this page</div>
+      <ol class="toc-list" id="tocList">
+        <li><a href="#what-is">What is a Termination Request?</a></li>
+        <li><a href="#before-you-start">Before You Start</a></li>
+        <li><a href="#how-to-submit">How to Submit</a></li>
+        <li><a href="#effective-date">Effective End Date Explained</a></li>
+        <li><a href="#after-submit">After Submission</a></li>
+        <li><a href="#full-flow">Full Process Flow</a></li>
+        <li><a href="#outcomes">Request Outcomes</a></li>
+        <li><a href="#fees-after">Fees After Termination</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contact">Need Help?</a></li>
+      </ol>
+    </nav>
+  </aside>
+
+  <!-- ── Main article ────────────────────────────────────────── -->
+  <article>
+
+    <!-- Article header -->
+    <header class="article-header">
+      <div class="article-meta">
+        <span class="tag tag-parent">Parent Guide</span>
+        <span class="tag tag-updated">Updated April 2026</span>
+      </div>
+      <h1>How to Request Enrollment Termination</h1>
+      <p>Submit a formal withdrawal request for your child's enrollment through the Parent Portal — and understand exactly what happens next.</p>
+    </header>
+
+    <!-- ── 1. What is a Termination Request? ─────────────────── -->
+    <section id="what-is">
+      <h2><span class="h2-num" aria-hidden="true">1</span> What is a Termination Request?</h2>
+      <p>A <strong>termination request</strong> is a formal notice you send to the Demo School administration to withdraw your child from the programme. It is submitted through the Parent Portal and reviewed by an administrator before it takes effect.</p>
+      <p>Unlike simply stopping payment, a termination request creates an official record and triggers an orderly closure of your child's subscription, class enrollment, and fee ledger. You will receive an email confirmation at every stage.</p>
+      <div class="callout callout-warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div><strong>Important:</strong> The full fee for the month in which the termination takes effect will still be charged, regardless of the specific day within that month.</div>
+      </div>
+    </section>
+
+    <!-- ── 2. Before You Start ───────────────────────────────── -->
+    <section id="before-you-start">
+      <h2><span class="h2-num" aria-hidden="true">2</span> Before You Start</h2>
+      <p>Check the following before submitting:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Check</th><th>What to look for</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Only one active request per student</strong></td>
+              <td>If a request is already pending or approved, the form will not be available. You will see a status badge instead.</td>
+            </tr>
+            <tr>
+              <td><strong>Outstanding fees</strong></td>
+              <td>Any unpaid fees remain due after termination. Clear what you can before or after — termination does not cancel existing balances.</td>
+            </tr>
+            <tr>
+              <td><strong>Date selection</strong></td>
+              <td>You can only select today or a future date. The effective end date will always be calculated as the last day of the selected month.</td>
+            </tr>
+            <tr>
+              <td><strong>Correct child selected</strong></td>
+              <td>If you have multiple children on the portal, confirm you are requesting for the right one.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── 3. How to Submit ──────────────────────────────────── -->
+    <section id="how-to-submit">
+      <h2><span class="h2-num" aria-hidden="true">3</span> How to Submit a Termination Request</h2>
+
+      <h3>Finding the form</h3>
+      <p>There are two paths to the termination request form:</p>
+
+      <h4>Path A — From your Dashboard</h4>
+      <ol class="steps">
+        <li>
+          <div class="step-num" aria-label="Step 1"></div>
+          <div class="step-body">
+            <h4>Log in to the Parent Portal</h4>
+            <p>Go to <a href="https://demo.schoo.ae/parent/login" target="_blank" rel="noopener">demo.schoo.ae</a> and sign in with your registered email and password.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num" aria-label="Step 2"></div>
+          <div class="step-body">
+            <h4>Locate your child's card on the Dashboard</h4>
+            <p>Each child you are linked to appears as a card on the Dashboard. Look for the red <strong>"Request Termination"</strong> button next to your child's name. If this button is not visible, a request may already be in progress — see <a href="#after-submit">After Submission</a>.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num" aria-label="Step 3"></div>
+          <div class="step-body">
+            <h4>Click "Request Termination"</h4>
+            <p>You will be taken directly to the termination request form for that child.</p>
+          </div>
+        </li>
+      </ol>
+
+      <h4>Path B — From the Fee Details page</h4>
+      <ol class="steps">
+        <li>
+          <div class="step-num" aria-label="Step 1"></div>
+          <div class="step-body">
+            <h4>Open your child's fee page</h4>
+            <p>On your Dashboard, tap or click <strong>"Pay Fees"</strong> next to your child's name.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num" aria-label="Step 2"></div>
+          <div class="step-body">
+            <h4>Scroll to the "Enrollment Termination" section</h4>
+            <p>Near the bottom of the fee page there is a dedicated <strong>Enrollment Termination</strong> box with a red <strong>"Request Termination"</strong> button.</p>
+          </div>
+        </li>
+      </ol>
+
+      <h3>Filling in the form</h3>
+      <div class="callout callout-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>The form automatically shows your child's name and GR number — you cannot change these. They confirm you are submitting for the correct student.</div>
+      </div>
+      <ol class="steps">
+        <li>
+          <div class="step-num" aria-label="Step 1"></div>
+          <div class="step-body">
+            <h4>Select a Requested Termination Date <em>(required)</em></h4>
+            <p>Choose the date from which you want the termination to apply. This must be today or a future date. As soon as you pick a date, a yellow notice will appear showing the calculated <strong>Effective End Date</strong> — always the last day of that month. See <a href="#effective-date">Effective End Date Explained</a> for more detail.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num" aria-label="Step 2"></div>
+          <div class="step-body">
+            <h4>Enter a Reason <em>(optional)</em></h4>
+            <p>You may briefly describe why you are terminating — for example: <em>"Relocating to another city"</em> or <em>"Schedule conflict"</em>. This helps the administration process your request smoothly. You may leave it blank.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num" aria-label="Step 3"></div>
+          <div class="step-body">
+            <h4>Review the yellow Effective End Date notice</h4>
+            <p>Confirm the displayed effective date and the month whose fee will still be charged before proceeding.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num" aria-label="Step 4"></div>
+          <div class="step-body">
+            <h4>Click "Submit Termination Request"</h4>
+            <p>A confirmation dialogue will appear listing the effective end date and fee implication. Click <strong>OK</strong> to confirm, or <strong>Cancel</strong> to go back and revise.</p>
+          </div>
+        </li>
+        <li>
+          <div class="step-num" aria-label="Step 5"></div>
+          <div class="step-body">
+            <h4>Confirmation</h4>
+            <p>A green success message will appear on screen. A confirmation email is sent to your registered email address. The request is now <strong>Pending Review</strong> by the administration.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ── 4. Effective End Date Explained ──────────────────── -->
+    <section id="effective-date">
+      <h2><span class="h2-num" aria-hidden="true">4</span> Effective End Date Explained</h2>
+      <p>The system always calculates the effective end date as the <strong>last day of the month you select</strong>. This is because fees are charged per calendar month — partial months are not supported.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date you select</th><th>Effective End Date</th><th>Month charged in full</th></tr></thead>
+          <tbody>
+            <tr><td>5 April 2026</td>   <td>30 April 2026</td>  <td>April 2026</td></tr>
+            <tr><td>17 April 2026</td>  <td>30 April 2026</td>  <td>April 2026</td></tr>
+            <tr><td>1 May 2026</td>     <td>31 May 2026</td>    <td>May 2026</td></tr>
+            <tr><td>20 June 2026</td>   <td>30 June 2026</td>   <td>June 2026</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div>If you want to avoid being charged for an upcoming month, select a date in the <strong>current month</strong> before the month ends. Selecting a date in the next month will trigger a fee for that next month.</div>
+      </div>
+
+      <div class="callout callout-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>The administration may adjust the effective end date when they review your request. If they do, you will receive an updated confirmation email noting the revised date and any comment from the administration.</div>
+      </div>
+    </section>
+
+    <!-- ── 5. After Submission ───────────────────────────────── -->
+    <section id="after-submit">
+      <h2><span class="h2-num" aria-hidden="true">5</span> After Submission — What to Expect</h2>
+
+      <h3>Immediately after submitting</h3>
+      <ul style="padding-left:20px;margin-bottom:14px;font-size:.95rem;">
+        <li>A green success banner appears on the form page.</li>
+        <li>A <strong>Termination Pending</strong> yellow badge replaces the "Request Termination" button on your Dashboard.</li>
+        <li>A confirmation email is sent to your registered address summarising the request details.</li>
+        <li>You <strong>cannot submit another request</strong> for the same child while one is pending.</li>
+      </ul>
+
+      <h3>While pending</h3>
+      <p>If you return to the termination page (e.g. via the Dashboard link), you will see a summary table showing your requested date, the calculated effective end date, and submission timestamp. The status will show <strong>Pending Review</strong>.</p>
+
+      <h3>After admin decision</h3>
+      <p>You will receive an email notification when the administrator approves or rejects the request. If approved, the email will confirm the final effective end date. If the administrator adjusted the date or added a note, those details will appear in the email.</p>
+
+      <div class="callout callout-success">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <div>Once approved, your child's subscription and class enrollment are closed on the effective end date. No further monthly fees will be generated after that date.</div>
+      </div>
+    </section>
+
+    <!-- ── 6. Full Process Flow ──────────────────────────────── -->
+    <section id="full-flow">
+      <h2><span class="h2-num" aria-hidden="true">6</span> Full Process Flow</h2>
+      <p>Here is the complete journey of a termination request from start to finish:</p>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot done"></div>
+          <h4>Parent fills in the termination form</h4>
+          <p>Selects a date, optionally adds a reason, confirms via the pop-up dialogue.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot done"></div>
+          <h4>Request saved as "Pending"</h4>
+          <p>Portal records the request. Confirmation email sent to parent. Dashboard badge updated.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot active"></div>
+          <h4>Administrator reviews the request</h4>
+          <p>Admin sees the pending request in the management panel. They may confirm the date as-is or adjust it to the last day of a different month. They may also add a note.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot done"></div>
+          <h4>Approval — Subscriptions and enrollments closed</h4>
+          <p>System automatically sets the end date on all active student subscriptions and class enrollments to the approved effective date.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot done"></div>
+          <h4>Parent notified by email</h4>
+          <p>Email confirms the final effective end date, any outstanding fees, and a link to the payment portal if balances remain.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot muted"></div>
+          <h4>Enrollment officially closed</h4>
+          <p>Student is no longer active after the effective end date. Historical records are retained for reference.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 7. Request Outcomes ───────────────────────────────── -->
+    <section id="outcomes">
+      <h2><span class="h2-num" aria-hidden="true">7</span> Request Outcomes</h2>
+      <div class="outcome-grid">
+        <div class="outcome-card oc-pending">
+          <h4>⏳ Pending Review</h4>
+          <p>Your request has been received and is awaiting action from the administration. No changes to enrollment yet.</p>
+        </div>
+        <div class="outcome-card oc-approved">
+          <h4>✓ Approved</h4>
+          <p>Termination confirmed. Subscriptions and enrollments are closed on the effective end date. You will receive an approval email.</p>
+        </div>
+        <div class="outcome-card oc-rejected">
+          <h4>✗ Rejected</h4>
+          <p>The request was not approved. A reason will be given in the rejection email. Your child's enrollment continues unchanged.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 8. Fees After Termination ─────────────────────────── -->
+    <section id="fees-after">
+      <h2><span class="h2-num" aria-hidden="true">8</span> Fees After Termination</h2>
+
+      <p>Termination does not cancel fees that are already due. The following rules apply:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Scenario</th><th>What happens</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>Fees for the termination month</td>
+              <td>Still payable in full, regardless of the day within the month.</td>
+            </tr>
+            <tr>
+              <td>Fees for months before termination</td>
+              <td>Any outstanding balances remain due and must be paid through the portal.</td>
+            </tr>
+            <tr>
+              <td>Fees for months after the effective end date</td>
+              <td>Not generated — no new fee records are created once the subscription is closed.</td>
+            </tr>
+            <tr>
+              <td>Overpayment (if you paid after the end date)</td>
+              <td>Contact the Schoo administrator or visit the reception to discuss a refund or credit.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>You can still log in to the Parent Portal after termination to pay any remaining balances and view your full payment history.</div>
+      </div>
+    </section>
+
+    <!-- ── 9. FAQ ────────────────────────────────────────────── -->
+    <section id="faq">
+      <h2><span class="h2-num" aria-hidden="true">9</span> Frequently Asked Questions</h2>
+      <ul class="faq-list" role="list">
+
+        <li class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            Can I cancel a termination request after submitting it?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a" role="region">
+            <p>No — once submitted, only the administration can cancel or reject a pending request. If you submitted in error, contact the Schoo administrator or visit the reception as soon as possible so your request can be reviewed before it is processed.</p>
+          </div>
+        </li>
+
+        <li class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            Why is the "Request Termination" button not showing?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a" role="region">
+            <p>The button is hidden when either a termination request is already pending for that child, or a termination has already been approved. Instead you will see a status badge ("Termination Pending" or "Terminated [date]").</p>
+          </div>
+        </li>
+
+        <li class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            Will I be charged for the full month even if I request termination on the 1st?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a" role="region">
+            <p>Yes. The fee for any month that contains the effective end date is charged in full. To avoid a charge for an upcoming month, select a date in the current month so the effective end date falls at the end of the current month.</p>
+          </div>
+        </li>
+
+        <li class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            Can the administration change my requested date?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a" role="region">
+            <p>Yes. The administrator may adjust the effective end date when approving your request — for example, to align with a billing cycle. If the date is changed, you will receive an updated approval email that clearly shows the revised date and any note from the administration.</p>
+          </div>
+        </li>
+
+        <li class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            My child still appears as active after approval — is that normal?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a" role="region">
+            <p>If the effective end date is in the future, your child will remain active until that date — this is expected. Once the effective end date passes, their subscriptions will show as closed. If the end date has already passed and activity is still showing, contact the Schoo administrator or visit the reception.</p>
+          </div>
+        </li>
+
+        <li class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            Can I re-enroll my child after termination?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a" role="region">
+            <p>Yes. Re-enrollment is done by the administration. Contact the Schoo administrator or visit the reception to discuss re-enrollment options and new subscription assignment for your child.</p>
+          </div>
+        </li>
+
+        <li class="faq-item">
+          <div class="faq-q" role="button" tabindex="0" aria-expanded="false">
+            I never received a confirmation email — what should I do?
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="faq-a" role="region">
+            <p>Check your spam or junk folder first. Emails from the portal may occasionally be filtered. If the email is not there, log back in to the Parent Portal — if your request is listed as Pending then it was submitted successfully. Contact the Schoo administrator or visit the reception if you need the confirmation re-sent.</p>
+          </div>
+        </li>
+
+      </ul>
+    </section>
+
+    <!-- ── 10. Contact ───────────────────────────────────────── -->
+    <section id="contact">
+      <h2><span class="h2-num" aria-hidden="true">10</span> Need More Help?</h2>
+      <div class="contact-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <p>If you could not find your answer in this guide, <strong>contact the Schoo administrator or visit the reception</strong> during centre hours. Our team is happy to walk you through the termination process in person or by phone.</p>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <div class="cta-box">
+      <h2>Ready to submit your request?</h2>
+      <p>Log in to the Parent Portal and follow the steps above to submit your termination request in just a few minutes.</p>
+      <a href="https://demo.schoo.ae/parent/login" class="btn-cta" target="_blank" rel="noopener">
+        Go to Parent Portal
+      </a>
+      <br>
+      <a href="index.html" class="btn-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to Help Center
+      </a>
+    </div>
+
+  </article>
+</div><!-- /page-wrap -->
+
+<!-- ════════════════════════════════ FOOTER ════════════════════════════════ -->
+<footer role="contentinfo">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="https://demo.schoo.ae/public/uploads/logo-green.png" alt="Demo School" width="32" height="32" style="filter: brightness(0) invert(1);">
+      <span>Demo School</span>
+    </div>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="index.html">Help Center</a>
+      <a href="termination-request.html">Termination Guide</a>
+      <a href="https://demo.schoo.ae/parent/login">Parent Portal</a>
+    </nav>
+    <div class="footer-copy">
+      &copy; <script>document.write(new Date().getFullYear())</script> Demo School. All rights reserved.
+      &nbsp;·&nbsp; For support, contact the Schoo administrator or visit the reception.
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════ SCRIPTS ═════════════════════════════════ -->
+<script>
+  // ── TOC mobile toggle ─────────────────────────────────────
+  var tocToggle = document.getElementById('tocToggle');
+  var tocList   = document.getElementById('tocList');
+  if (tocToggle) {
+    tocToggle.addEventListener('click', function () {
+      var open = tocList.classList.toggle('open');
+      tocToggle.setAttribute('aria-expanded', open);
+    });
+  }
+
+  // ── TOC smooth close on link click (mobile) ───────────────
+  tocList && tocList.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (window.innerWidth < 900) {
+        tocList.classList.remove('open');
+        tocToggle && tocToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+
+  // ── FAQ accordion ─────────────────────────────────────────
+  document.querySelectorAll('.faq-q').forEach(function (btn) {
+    function toggle() {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      // Close all
+      document.querySelectorAll('.faq-q').forEach(function (b) {
+        b.setAttribute('aria-expanded', 'false');
+        b.nextElementSibling.classList.remove('open');
+      });
+      // Open this one if it was closed
+      if (!expanded) {
+        btn.setAttribute('aria-expanded', 'true');
+        btn.nextElementSibling.classList.add('open');
+      }
+    }
+    btn.addEventListener('click', toggle);
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+    });
+  });
+</script>
+
+</body>
+</html>

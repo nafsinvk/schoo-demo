@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Demo School Help Center — guides, how-tos, and answers for parents using the student portal.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#003d37">
+
+  <!-- Open Graph -->
+  <meta property="og:type"        content="website">
+  <meta property="og:site_name"   content="Demo School">
+  <meta property="og:title"       content="Help Center — Demo School">
+  <meta property="og:description" content="Step-by-step guides for parents using the Demo School student portal.">
+  <meta property="og:url"         content="https://demo.schoo.ae/userguide/">
+  <meta property="og:image"       content="https://demo.schoo.ae/assets/icons/android-chrome-512x512.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card"        content="summary">
+  <meta name="twitter:title"       content="Help Center — Demo School">
+  <meta name="twitter:description" content="Step-by-step guides for parents using the Demo School student portal.">
+  <meta name="twitter:image"       content="https://demo.schoo.ae/assets/icons/android-chrome-512x512.png">
+
+  <title>Help Center — Demo School</title>
+
+  <!-- Icons -->
+  <link rel="icon"             href="../assets/icons/favicon.ico">
+  <link rel="icon"             href="../assets/icons/favicon-32x32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
+
+  <style>
+    /* ── Design tokens ─────────────────────────────────────── */
+    :root {
+      --primary:        #003d37;
+      --primary-hover:  #002e2a;
+      --secondary:      #009888;
+      --secondary-hover:#007a6d;
+      --accent:         #e8f7f5;
+      --text-dark:      #1a1a1a;
+      --text-muted:     #555;
+      --border:         #dde4e3;
+      --white:          #ffffff;
+      --radius:         10px;
+      --shadow:         0 2px 12px rgba(0,0,0,.08);
+      --font:           'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    /* ── Reset & base ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      color: var(--text-dark);
+      background: #f4f7f6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    img { max-width: 100%; display: block; }
+    a   { color: var(--secondary); text-decoration: none; }
+    a:hover { text-decoration: underline; color: var(--secondary-hover); }
+
+    /* ── Skip link ─────────────────────────────────────────── */
+    .skip-link {
+      position: absolute; top: -40px; left: 16px; padding: 8px 16px;
+      background: var(--primary); color: var(--white); border-radius: 0 0 6px 6px;
+      font-size: .875rem; z-index: 999; transition: top .2s;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* ── Header ─────────────────────────────────────────────── */
+    header {
+      background: var(--primary);
+      color: var(--white);
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .header-inner {
+      max-width: 1100px; margin: 0 auto;
+      padding: 0 16px;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px;
+      color: var(--white); font-weight: 700; font-size: 1.05rem;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .brand img {
+      height: 38px; width: auto; border-radius: 4px;
+    }
+    .brand-text span { display: block; font-size: .7rem; font-weight: 400; opacity: .75; }
+    header nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    header nav a {
+      color: rgba(255,255,255,.85); font-size: .875rem; padding: 6px 10px;
+      border-radius: 6px; transition: background .2s;
+      text-decoration: none;
+    }
+    header nav a:hover { background: rgba(255,255,255,.12); color: var(--white); text-decoration: none; }
+    .btn-portal {
+      background: var(--secondary); color: var(--white) !important;
+      padding: 7px 14px !important; border-radius: 6px !important;
+      font-weight: 600; transition: background .2s !important;
+    }
+    .btn-portal:hover { background: var(--secondary-hover) !important; }
+
+    /* ── Hero ───────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #005a52 100%);
+      color: var(--white);
+      padding: 48px 16px 56px;
+      text-align: center;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; margin-bottom: 10px; }
+    .hero p  { font-size: 1.05rem; opacity: .85; max-width: 520px; margin: 0 auto 28px; }
+    .search-wrap {
+      max-width: 480px; margin: 0 auto;
+      display: flex; gap: 0;
+      background: var(--white); border-radius: 50px; overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    }
+    .search-wrap input {
+      flex: 1; border: none; outline: none;
+      padding: 14px 20px; font-size: 1rem; color: var(--text-dark);
+      background: transparent;
+    }
+    .search-wrap button {
+      background: var(--secondary); border: none; cursor: pointer;
+      padding: 0 22px; color: var(--white); font-size: 1.1rem;
+      transition: background .2s;
+    }
+    .search-wrap button:hover { background: var(--secondary-hover); }
+
+    /* ── Main layout ────────────────────────────────────────── */
+    main { flex: 1; max-width: 1100px; width: 100%; margin: 0 auto; padding: 40px 16px 60px; }
+
+    /* ── Section heading ────────────────────────────────────── */
+    .section-label {
+      display: flex; align-items: center; gap: 10px;
+      font-size: .8rem; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--secondary);
+      margin-bottom: 20px;
+    }
+    .section-label::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* ── Guide cards grid ───────────────────────────────────── */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 560px)  { .guide-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 900px)  { .guide-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .guide-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      transition: transform .18s, box-shadow .18s;
+      overflow: hidden;
+    }
+    .guide-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+    .card-icon {
+      background: var(--accent);
+      padding: 22px 22px 16px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .card-icon svg {
+      width: 36px; height: 36px; flex-shrink: 0;
+      color: var(--primary);
+    }
+    .card-icon-label { font-weight: 700; font-size: 1rem; color: var(--primary); }
+    .card-icon-label span { display: block; font-size: .78rem; font-weight: 400; color: var(--text-muted); margin-top: 2px; }
+    .card-body { padding: 16px 22px 20px; flex: 1; }
+    .card-body p { font-size: .9rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 18px; }
+    .card-footer-bar {
+      padding: 0 22px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .tag { font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 20px; }
+    .tag-parent { background: #e0f2f1; color: #00695c; }
+    .tag-admin  { background: #fce4ec; color: #ad1457; }
+    .btn-read {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--primary); color: var(--white);
+      padding: 8px 16px; border-radius: 6px; font-size: .875rem; font-weight: 600;
+      transition: background .2s; text-decoration: none;
+    }
+    .btn-read:hover { background: var(--primary-hover); text-decoration: none; color: var(--white); }
+    .btn-soon {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--border); color: var(--text-muted);
+      padding: 8px 16px; border-radius: 6px; font-size: .875rem; font-weight: 600;
+      cursor: default; text-decoration: none;
+    }
+
+    /* ── Info banner ────────────────────────────────────────── */
+    .info-banner {
+      background: var(--accent); border: 1px solid #b2dfdb;
+      border-radius: var(--radius); padding: 18px 22px;
+      display: flex; gap: 14px; align-items: flex-start;
+      margin-bottom: 40px;
+    }
+    .info-banner svg { flex-shrink: 0; width: 22px; height: 22px; color: var(--secondary); margin-top: 2px; }
+    .info-banner p  { font-size: .9rem; color: var(--text-dark); line-height: 1.6; margin: 0; }
+    .info-banner strong { color: var(--primary); }
+
+    /* ── Contact strip ──────────────────────────────────────── */
+    .contact-strip {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      margin-top: 48px;
+      display: flex; flex-wrap: wrap; gap: 20px;
+      align-items: center; justify-content: space-between;
+    }
+    .contact-strip h2 { font-size: 1.1rem; color: var(--primary); margin-bottom: 4px; }
+    .contact-strip p  { font-size: .9rem; color: var(--text-muted); margin: 0; }
+    .contact-strip a.btn-read { flex-shrink: 0; }
+
+    /* ── Footer ─────────────────────────────────────────────── */
+    footer {
+      background: var(--primary);
+      color: rgba(255,255,255,.75);
+      padding: 32px 16px;
+      font-size: .85rem;
+    }
+    .footer-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 24px;
+      justify-content: space-between; align-items: flex-start;
+    }
+    .footer-brand { display: flex; align-items: center; gap: 10px; }
+    .footer-brand img { height: 32px; width: auto; border-radius: 3px; }
+    .footer-brand span { font-weight: 700; color: var(--white); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+    .footer-links a { color: rgba(255,255,255,.65); transition: color .2s; text-decoration:none; }
+    .footer-links a:hover { color: var(--white); }
+    .footer-copy { width: 100%; text-align: center; margin-top: 24px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 20px; }
+
+    /* ── Search highlight ─────────────────────────────────── */
+    .guide-card.hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<!-- ═══════════════════════════════ HEADER ══════════════════════════════ -->
+<header role="banner">
+  <div class="header-inner">
+    <a class="brand" href="https://demo.schoo.ae/" aria-label="Demo School Home">
+      <img src="https://demo.schoo.ae/public/uploads/logo-green.png" alt="Demo School Logo" width="38" height="38" style="filter: brightness(0) invert(1);">
+      <span class="brand-text">Demo School <span>Help Center</span></span>
+    </a>
+    <nav aria-label="Site navigation">
+      <a href="https://demo.schoo.ae/parent/dashboard">Dashboard</a>
+      <a href="https://demo.schoo.ae/parent/login" class="btn-portal">Parent Portal</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════ HERO ════════════════════════════════ -->
+<section class="hero" aria-labelledby="hero-heading">
+  <h1 id="hero-heading">How can we help you?</h1>
+  <p>Step-by-step guides for parents using the Demo School student portal.</p>
+  <div class="search-wrap" role="search">
+    <input type="search" id="guideSearch" placeholder="Search guides…" aria-label="Search guides" autocomplete="off">
+    <button type="button" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+  </div>
+</section>
+
+<!-- ══════════════════════════════ MAIN CONTENT ════════════════════════════ -->
+<main id="main-content">
+
+  <!-- Info banner -->
+  <div class="info-banner" role="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <p>These guides cover the most common actions in the Parent Portal. If you cannot find what you are looking for, <strong>contact the Schoo administrator or visit the reception</strong> for personal assistance.</p>
+  </div>
+
+  <!-- ── Parent Guides ────────────────────────────────────── -->
+  <div class="section-label">Parent Guides</div>
+  <div class="guide-grid" id="guideGrid">
+
+    <!-- Termination Request -->
+    <article class="guide-card" data-keywords="termination withdraw cancel end enrollment request">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="23" y2="14"/><line x1="23" y1="8" x2="17" y2="14"/></svg>
+        <div class="card-icon-label">Termination Request <span>How to withdraw your child's enrollment</span></div>
+      </div>
+      <div class="card-body">
+        <p>Learn how to submit a termination request through the Parent Portal, understand effective end dates, fee implications, and what to expect after submission.</p>
+      </div>
+      <div class="card-footer-bar">
+        <span class="tag tag-parent">Parent</span>
+        <a href="termination-request.html" class="btn-read">
+          Read Guide
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="14" height="14"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </article>
+
+    <!-- Fee Payment — coming soon -->
+    <article class="guide-card" data-keywords="fee payment pay online portal">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        <div class="card-icon-label">Fee Payments <span>Pay fees and view payment history</span></div>
+      </div>
+      <div class="card-body">
+        <p>How to view outstanding fees, select payment periods, pay online, and download payment receipts from the Parent Portal.</p>
+      </div>
+      <div class="card-footer-bar">
+        <span class="tag tag-parent">Parent</span>
+        <span class="btn-soon">Coming Soon</span>
+      </div>
+    </article>
+
+    <!-- Dashboard Overview — coming soon -->
+    <article class="guide-card" data-keywords="dashboard overview portal login account child">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <div class="card-icon-label">Parent Dashboard <span>Overview of your account and children</span></div>
+      </div>
+      <div class="card-body">
+        <p>A tour of the Parent Portal dashboard — viewing your child's subscription status, upcoming fees, and navigating to the right sections.</p>
+      </div>
+      <div class="card-footer-bar">
+        <span class="tag tag-parent">Parent</span>
+        <span class="btn-soon">Coming Soon</span>
+      </div>
+    </article>
+
+    <!-- Payment History — coming soon -->
+    <article class="guide-card" data-keywords="history receipt past payments statement">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <div class="card-icon-label">Payment History <span>View past payments and receipts</span></div>
+      </div>
+      <div class="card-body">
+        <p>How to find all previous payments, filter by date range, and print or save official receipts for your records.</p>
+      </div>
+      <div class="card-footer-bar">
+        <span class="tag tag-parent">Parent</span>
+        <span class="btn-soon">Coming Soon</span>
+      </div>
+    </article>
+
+    <!-- Subscription & Enrollment — coming soon -->
+    <article class="guide-card" data-keywords="subscription enrollment class registration active expired">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        <div class="card-icon-label">Subscription &amp; Enrollment <span>Understanding your child's plan</span></div>
+      </div>
+      <div class="card-body">
+        <p>What your child's subscription means, how to read the active/expired status, and what happens when a subscription nears its end date.</p>
+      </div>
+      <div class="card-footer-bar">
+        <span class="tag tag-parent">Parent</span>
+        <span class="btn-soon">Coming Soon</span>
+      </div>
+    </article>
+
+    <!-- Account & Login — coming soon -->
+    <article class="guide-card" data-keywords="login password reset account access">
+      <div class="card-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+        <div class="card-icon-label">Account &amp; Login <span>Access and manage your account</span></div>
+      </div>
+      <div class="card-body">
+        <p>How to log in to the Parent Portal, reset your password, and manage your account details.</p>
+      </div>
+      <div class="card-footer-bar">
+        <span class="tag tag-parent">Parent</span>
+        <span class="btn-soon">Coming Soon</span>
+      </div>
+    </article>
+
+  </div><!-- /guide-grid -->
+
+  <!-- ── Contact ──────────────────────────────────────────── -->
+  <div class="contact-strip" role="complementary" aria-label="Need more help">
+    <div>
+      <h2>Still need help?</h2>
+      <p>Contact the Schoo administrator or visit the reception during centre hours and our team will assist you.</p>
+    </div>
+    <a href="https://demo.schoo.ae/parent/login" class="btn-read">Go to Parent Portal</a>
+  </div>
+
+</main>
+
+<!-- ════════════════════════════════ FOOTER ════════════════════════════════ -->
+<footer role="contentinfo">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="https://demo.schoo.ae/public/uploads/logo-green.png" alt="Demo School" width="32" height="32" style="filter: brightness(0) invert(1);">
+      <span>Demo School</span>
+    </div>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="index.html">Help Center</a>
+      <a href="termination-request.html">Termination Guide</a>
+      <a href="https://demo.schoo.ae/parent/login">Parent Portal</a>
+    </nav>
+    <div class="footer-copy">
+      &copy; <script>document.write(new Date().getFullYear())</script> Demo School. All rights reserved.
+      &nbsp;·&nbsp; For support, contact the Schoo administrator or visit the reception.
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════ SCRIPTS ═════════════════════════════════ -->
+<script>
+  // ── Live search ────────────────────────────────────────────
+  document.getElementById('guideSearch').addEventListener('input', function () {
+    var q = this.value.trim().toLowerCase();
+    document.querySelectorAll('.guide-card').forEach(function (card) {
+      var text = (card.textContent + ' ' + (card.dataset.keywords || '')).toLowerCase();
+      card.classList.toggle('hidden', q.length > 0 && !text.includes(q));
+    });
+  });
+</script>
+
+</body>
+</html>

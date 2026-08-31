@@ -1,0 +1,60 @@
+# public_html/.htaccess
+
+# --- PHP Error Reporting Directives ---
+# These directives are often best managed via php.ini or Hostinger's UI for clarity and reliability.
+# However, if you must use .htaccess, try these without the <IfModule> wrapper first,
+# as Apache often applies these directives directly to PHP when mod_php is not used via .htaccess.
+# If it still fails, you might need to use Hostinger's specific methods for error logging.
+
+# Attempting to set error reporting without a specific module check,
+# as it's more likely to work across different PHP handlers.
+# Never render PHP errors to visitors on a live site — a stack trace leaks file
+# paths, queries and occasionally personal data. Log them instead.
+php_flag display_errors Off
+php_flag log_errors On
+php_value error_reporting E_ALL
+# Log OUTSIDE the document root. It previously sat in public_html, where only the
+# FilesMatch rule below kept it from being downloadable.
+php_value error_log logs/php_error.log
+# --- End PHP Error Reporting Directives ---
+
+
+# --- Deny direct access to sensitive files ---
+# Deliberately OUTSIDE the mod_rewrite block: if mod_rewrite were ever unavailable
+# these rules would vanish with it, leaving .env and the SQL dumps downloadable.
+# Extended to cover the editor and backup suffixes that live in this directory.
+<FilesMatch "\.(env|htconfig|log|sql|bkp|bak|save|save\.[0-9]+|old|ini|md|dist|lock)$">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^(\.env.*|composer\.(json|lock)|\.DS_Store|.*\.php\.save.*)$">
+    Require all denied
+</FilesMatch>
+
+# Application internals are never served directly — everything routes through index.php.
+RedirectMatch 404 ^/(app|src|vendor|migrations|tools|storage|\.attic|\.git)(/|$)
+
+# --- Rewrite Rules for Routing ---
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # --- Rule to serve static files directly ---
+    # If the request is for an EXISTING file (like CSS, JS, images)
+    # or an EXISTING directory, Apache should serve it directly.
+    # This prevents requests for assets from going to index.php.
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteRule ^ - [L] # Serve the file directly
+
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L] # Serve the directory directly
+
+
+    # --- Rule to route all other requests to index.php ---
+    # If the request IS NOT for an existing file or directory,
+    # then send it to index.php for your PHP router to handle.
+    # This rule should be LAST.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php/$1 [L]
+
+</IfModule>
+# --- End Rewrite Rules ---

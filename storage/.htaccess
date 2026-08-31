@@ -1,0 +1,10 @@
+# Nothing in here is ever served directly.
+#
+# Student photographs live below this directory. They are delivered only through
+# /students/{id}/photo, which checks who is asking: an admin, the teacher of that
+# student's class, or the child's own parent. A file served straight off disk would
+# bypass every one of those checks, so Apache is told to refuse the whole tree.
+#
+# Belt and braces: public_html/.htaccess also 404s /storage via RedirectMatch. Either
+# alone would do; both together survive one of them being edited by mistake.
+Require all denied
