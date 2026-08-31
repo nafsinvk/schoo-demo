@@ -75,7 +75,7 @@
             </div>
         <?php else: ?>
             <!--
-                Home screen: the brand lockup. logo-green.png is a green-on-transparent
+                Home screen: the brand lockup. logo.png is a green-on-transparent
                 wordmark, so it is knocked out to white in CSS to read against this bar —
                 the standard reversed treatment. Sized by height so its 600x97 proportions
                 are kept rather than squashed into a square button.

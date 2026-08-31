@@ -3310,7 +3310,7 @@
     max-width: 100%;
     object-fit: contain;
     object-position: left center;
-    /* logo-green.png is green on transparent and disappears against this bar. This is
+    /* logo.png is green on transparent and disappears against this bar. This is
        the reversed/knockout treatment: flatten to black, then invert to solid white. */
     filter: brightness(0) invert(1);
 }

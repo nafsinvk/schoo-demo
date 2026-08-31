@@ -18,7 +18,7 @@ $cur       = APP_CURRENCY_SYMBOL;
 // Read the logo off disk rather than over HTTP. LOGO_PATH is an absolute URL, which
 // makes dompdf issue a second request back to this same server — harmless on a
 // multi-worker host, a deadlock on a single-threaded one. The URL stays as a fallback.
-$logoFile = dirname(__DIR__, 3) . '/public/uploads/logo-green.png';
+$logoFile = dirname(__DIR__, 3) . '/public/uploads/logo.png';
 $logoSrc  = is_file($logoFile) ? $logoFile : LOGO_PATH;
 ?>
 <!DOCTYPE html>

@@ -21,8 +21,10 @@ error_log.txt
 # Anything uploaded to a running demo is not part of the repository.
 /storage/student_photos/*
 !/storage/student_photos/.gitignore
+# Files uploaded through the running site are not part of the repository, but the
+# shipped brand assets are — without them the deployed site has no logo.
 /public/uploads/*
-!/public/uploads/.gitkeep
+!/public/uploads/logo.png
 
 # ── Never commit a production dump ────────────────────────────────────────
 # demo-data/schoo-demo.sql is the ONLY database file that belongs here, and only

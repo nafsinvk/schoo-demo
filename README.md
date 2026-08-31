@@ -20,6 +20,15 @@ conversation first.
 
 ---
 
+## Deploying
+
+**On Hostinger, use PHP hosting's Git deployment — not the Node/static importer.** If it
+asks for a `package.json` you are in the wrong flow, and "continue as a static website"
+would serve `index.php` and `.env` as downloadable plain text. See **[DEPLOY.md](DEPLOY.md)**
+for the full checklist, including the four things Git deployment does not do for you.
+
+---
+
 ## Quick start
 
 ```bash
