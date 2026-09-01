@@ -20,6 +20,11 @@ export default function PhotoCapture({ classId, studentId, hasPhoto, onChange }:
   const video = useRef<HTMLVideoElement>(null)
   const file = useRef<HTMLInputElement>(null)
   const [stream, setStream] = useState<MediaStream | null>(null)
+  // The video element reports 0x0 until the first frame has been decoded. Capturing
+  // before then draws an empty element, which is where the black square came from.
+  const [ready, setReady] = useState(false)
+  const [facing, setFacing] = useState<'environment' | 'user'>('environment')
+  const [canSwitch, setCanSwitch] = useState(false)
   const [preview, setPreview] = useState<string | null>(null)   // cropped, ready to save
   const [current, setCurrent] = useState<string | null>(null)   // what is stored now
   const [busy, setBusy] = useState(false)
@@ -42,23 +47,55 @@ export default function PhotoCapture({ classId, studentId, hasPhoto, onChange }:
 
   useEffect(() => () => { stream?.getTracks().forEach(t => t.stop()) }, [stream])
 
-  async function openCamera() {
+  /**
+   * Attach the stream once the <video> is actually in the document.
+   *
+   * It cannot be done in openCamera(): the element is only rendered when `stream` is
+   * truthy, so the ref is still null on the line after setStream(). srcObject was never
+   * assigned, the element stayed empty, and the canvas dutifully captured a black square.
+   */
+  useEffect(() => {
+    const v = video.current
+    if (!stream || !v) return
+    v.srcObject = stream
+    setReady(false)
+    v.play().catch(() => {})
+  }, [stream])
+
+  // Offer a front/back switch only when the device actually has more than one camera.
+  useEffect(() => {
+    navigator.mediaDevices?.enumerateDevices?.()
+      .then(ds => setCanSwitch(ds.filter(d => d.kind === 'videoinput').length > 1))
+      .catch(() => {})
+  }, [])
+
+  async function openCamera(want: 'environment' | 'user' = facing) {
     setNote(null)
-    try {
-      const s = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 1280 } },
-        audio: false,
-      })
-      setStream(s)
-      if (video.current) { video.current.srcObject = s; await video.current.play() }
-    } catch {
-      setNote({ tone: 'danger', text: 'The camera is not available. You can choose a photo instead.' })
+    stream?.getTracks().forEach(t => t.stop())
+
+    // A laptop has no rear camera, and an exact facingMode fails outright there rather
+    // than falling back. Ask for a preference, then settle for any camera at all.
+    const attempts: MediaStreamConstraints[] = [
+      { video: { facingMode: { ideal: want }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false },
+      { video: true, audio: false },
+    ]
+
+    for (const constraints of attempts) {
+      try {
+        const s = await navigator.mediaDevices.getUserMedia(constraints)
+        setFacing(want)
+        setStream(s)
+        return
+      } catch { /* try the next one */ }
     }
+
+    setNote({ tone: 'danger', text: 'The camera could not be opened. You can choose a photo instead.' })
   }
 
   function stopCamera() {
     stream?.getTracks().forEach(t => t.stop())
     setStream(null)
+    setReady(false)
   }
 
   /** Centre-crop to a square and downscale to 512, the size the server stores. */
@@ -73,7 +110,12 @@ export default function PhotoCapture({ classId, studentId, hasPhoto, onChange }:
 
   function shoot() {
     const v = video.current
-    if (!v) return
+    // Guard rather than trust `ready`: if the frame really has no dimensions there is
+    // nothing to capture, and saving a black square is worse than asking again.
+    if (!v || !v.videoWidth || !v.videoHeight) {
+      setNote({ tone: 'danger', text: 'The camera is still starting. Try again in a moment.' })
+      return
+    }
     setPreview(squareFrom(v, v.videoWidth, v.videoHeight))
     stopCamera()
   }
@@ -115,7 +157,11 @@ export default function PhotoCapture({ classId, studentId, hasPhoto, onChange }:
 
       <div className="photo-stage">
         {stream ? (
-          <video ref={video} playsInline muted />
+          <video ref={video} playsInline muted autoPlay
+                 onLoadedMetadata={() => setReady(true)}
+                 onCanPlay={() => setReady(true)}
+                 // A front camera that is not mirrored feels wrong to whoever is holding it.
+                 style={facing === 'user' ? { transform: 'scaleX(-1)' } : undefined} />
         ) : preview ? (
           <img src={preview} alt="New photo" />
         ) : current ? (
@@ -126,9 +172,19 @@ export default function PhotoCapture({ classId, studentId, hasPhoto, onChange }:
       </div>
 
       {stream ? (
-        <div className="row" style={{ gap: 8 }}>
-          <button className="btn btn-primary" style={{ flex: 1 }} onClick={shoot}>Take photo</button>
-          <button className="btn btn-quiet" onClick={stopCamera}>Cancel</button>
+        <div className="stack" style={{ gap: 8 }}>
+          <div className="row" style={{ gap: 8 }}>
+            <button className="btn btn-primary" style={{ flex: 1 }} onClick={shoot} disabled={!ready}>
+              {ready ? 'Take photo' : 'Starting the camera…'}
+            </button>
+            <button className="btn btn-quiet" onClick={stopCamera}>Cancel</button>
+          </div>
+          {canSwitch && (
+            <button className="btn btn-quiet"
+                    onClick={() => openCamera(facing === 'environment' ? 'user' : 'environment')}>
+              Switch camera
+            </button>
+          )}
         </div>
       ) : preview ? (
         <div className="row" style={{ gap: 8 }}>
@@ -140,7 +196,7 @@ export default function PhotoCapture({ classId, studentId, hasPhoto, onChange }:
       ) : (
         <div className="stack" style={{ gap: 8 }}>
           {cameraPossible && (
-            <button className="btn btn-primary" onClick={openCamera}>Use the camera</button>
+            <button className="btn btn-primary" onClick={() => openCamera()}>Use the camera</button>
           )}
           <button className="btn btn-quiet" onClick={() => file.current?.click()}>
             Choose a photo
