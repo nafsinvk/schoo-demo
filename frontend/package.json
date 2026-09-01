@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && vite build --config vite.teacher.config.ts && node -e \"require('fs').renameSync('../staff/teacher.html','../staff/index.html')\"",
+    "build": "tsc -b && vite build && vite build --config vite.teacher.config.ts",
     "preview": "vite preview",
     "build:parent": "vite build",
     "build:teacher": "vite build --config vite.teacher.config.ts"
