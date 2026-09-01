@@ -209,6 +209,9 @@ $router->addRoute('PATCH','/api/v1/teacher/classes/{id}/students/{sid}',        
 $router->addRoute('GET',  '/api/v1/teacher/classes/{id}/students/{sid}/attendance',     'Api\\TeacherApiController@studentAttendance');
 $router->addRoute('GET',  '/api/v1/teacher/classes/{id}/students/{sid}/payments',       'Api\\TeacherApiController@studentPayments');
 $router->addRoute('GET',  '/api/v1/teacher/classes/{id}/students/{sid}/reminder',       'Api\\TeacherApiController@reminder');
+$router->addRoute('GET',    '/api/v1/teacher/classes/{id}/students/{sid}/photo', 'Api\\TeacherApiController@photo');
+$router->addRoute('POST',   '/api/v1/teacher/classes/{id}/students/{sid}/photo', 'Api\\TeacherApiController@uploadPhoto');
+$router->addRoute('DELETE', '/api/v1/teacher/classes/{id}/students/{sid}/photo', 'Api\\TeacherApiController@deletePhoto');
 
 // --- PARENT AUTHENTICATION & ONBOARDING ROUTES ---
 $router->addRoute('GET', '/parent/login', 'ParentAuthController@showLoginForm');

@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { api } from './api'
+import { api, tokens } from './api'
 import { money, shortDate, dayMonth } from '../lib/format'
 import { Card, Chip, Loading, Empty, Banner } from '../components/ui'
+import PhotoCapture from './PhotoCapture'
 
 type Profile = {
   id: number; gr_number: string | null; name: string; transport: boolean; bus_stop: string | null
@@ -10,7 +11,7 @@ type Profile = {
   parent_whatsapp: string | null; plan_has_transport: boolean | null
   has_photo: boolean; photo_url: string
 }
-const TABS = ['Profile', 'Attendance', 'Payments'] as const
+const TABS = ['Profile', 'Photo', 'Attendance', 'Payments'] as const
 type Tab = typeof TABS[number]
 
 export default function Student() {
@@ -18,11 +19,25 @@ export default function Student() {
   const [p, setP] = useState<Profile | null>(null)
   const [tab, setTab] = useState<Tab>('Profile')
   const [error, setError] = useState<string | null>(null)
+  const [avatar, setAvatar] = useState<string | null>(null)
 
   useEffect(() => {
     api<{ student: Profile }>(`/classes/${id}/students/${sid}`)
       .then(r => setP(r.student)).catch(e => setError(e.message))
   }, [id, sid])
+
+  // The avatar is fetched rather than linked: photographs live outside the webroot and an
+  // <img> cannot carry a bearer token.
+  useEffect(() => {
+    if (!p?.has_photo) { setAvatar(null); return }
+    let url: string | null = null
+    fetch(`/api/v1/teacher/classes/${id}/students/${sid}/photo`,
+          { headers: { Authorization: `Bearer ${tokens.access}` } })
+      .then(r => r.ok ? r.blob() : null)
+      .then(b => { if (b) { url = URL.createObjectURL(b); setAvatar(url) } })
+      .catch(() => {})
+    return () => { if (url) URL.revokeObjectURL(url) }
+  }, [id, sid, p?.has_photo])
 
   if (error) return <Banner>{error}</Banner>
   if (!p) return <Loading rows={3} />
@@ -33,8 +48,8 @@ export default function Student() {
 
       <Card>
         <div className="row">
-          {p.has_photo
-            ? <img src={p.photo_url} alt="" className="avatar" style={{ objectFit: 'cover' }} />
+          {p.has_photo && avatar
+            ? <img src={avatar} alt="" className="avatar" style={{ objectFit: 'cover' }} />
             : <div className="avatar">{p.name.split(' ').slice(0,2).map(w => w[0]).join('')}</div>}
           <div style={{ flex: 1, minWidth: 0 }}>
             <h3>{p.name}</h3>
@@ -49,6 +64,12 @@ export default function Student() {
       </div>
 
       {tab === 'Profile'    && <Edit classId={id!} student={p} onSaved={setP} />}
+      {tab === 'Photo'      && (
+        <Card>
+          <PhotoCapture classId={id!} studentId={sid!} hasPhoto={p.has_photo}
+                        onChange={has => setP({ ...p, has_photo: has })} />
+        </Card>
+      )}
       {tab === 'Attendance' && <Attendance classId={id!} sid={sid!} />}
       {tab === 'Payments'   && <Payments classId={id!} sid={sid!} />}
     </div>

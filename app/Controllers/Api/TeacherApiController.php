@@ -517,7 +517,10 @@ final class TeacherApiController extends BaseApiController
             // plan. Sent so the UI can disable the toggle rather than let them try and fail.
             'plan_has_transport' => $model->activeSubscriptionHasTransport($studentId),
             'has_photo'      => (new \App\Services\StudentPhotoService($this->db))->hasPhoto($studentId),
-            'photo_url'      => '/student-photo/' . (int) $student['idStudent'],
+            // Served through the API, not as a static file: photos live outside the
+            // webroot and an <img> cannot carry a bearer token, so the client fetches
+            // the bytes and makes a blob URL.
+            'photo_url'      => "/api/v1/teacher/classes/{$classId}/students/{$studentId}/photo",
         ]]);
     }
 
@@ -676,6 +679,84 @@ final class TeacherApiController extends BaseApiController
             'whatsapp_url' => $url,
             'total'        => round((float) $balance['total'], 3),
         ]);
+    }
+
+    // ── photographs ──────────────────────────────────────────────────────────
+
+    /**
+     * The student's photograph, as image bytes.
+     *
+     * Not a redirect to a file: photographs are personal data and live outside the
+     * webroot precisely so they cannot be fetched by anyone who guesses a path. Every
+     * request passes the same class-and-roster checks as the rest of the API.
+     */
+    public function photo(int $classId, int $studentId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+        $this->studentInClass($classId, $studentId);
+
+        $path = (new \App\Services\StudentPhotoService($this->db))->pathFor($studentId);
+        if ($path === null || !is_file($path)) {
+            $this->fail('no_photo', 'No photograph on file.', 404);
+        }
+
+        header('Content-Type: image/jpeg');
+        header('Content-Length: ' . filesize($path));
+        // Private: a shared cache must never hold a child's photograph.
+        header('Cache-Control: private, max-age=300');
+        header('X-Content-Type-Options: nosniff');
+        readfile($path);
+        exit;
+    }
+
+    /**
+     * Store a photograph captured or chosen in the app.
+     *
+     * The client sends a data: URL from a canvas, already cropped square. The service
+     * re-encodes whatever arrives, which is what makes an upload safe: the bytes written
+     * to disk are produced by GD from a decoded image, so a file that is secretly
+     * something else does not survive the round trip.
+     */
+    public function uploadPhoto(int $classId, int $studentId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+        $this->studentInClass($classId, $studentId);
+
+        $data = (string) ($this->body()['image'] ?? '');
+        if (!preg_match('#^data:image/(jpeg|png|webp);base64,#i', $data, $m)) {
+            $this->fail('bad_image', 'That does not look like an image.', 422);
+        }
+
+        $bytes = base64_decode(substr($data, strpos($data, ',') + 1), true);
+        if ($bytes === false || $bytes === '') {
+            $this->fail('bad_image', 'The image could not be read.', 422);
+        }
+        if (strlen($bytes) > 8 * 1024 * 1024) {
+            $this->fail('too_large', 'That image is too large. Please take a new photo.', 422);
+        }
+
+        try {
+            (new \App\Services\StudentPhotoService($this->db))
+                ->store($studentId, $bytes, (int) $this->auth['sub']);
+        } catch (\Throwable $e) {
+            error_log('Teacher photo upload failed: ' . $e->getMessage());
+            $this->fail('store_failed', 'The photo could not be saved. Please try again.', 500);
+        }
+
+        $this->json(['ok' => true, 'message' => 'Photo saved.']);
+    }
+
+    public function deletePhoto(int $classId, int $studentId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+        $this->studentInClass($classId, $studentId);
+
+        (new \App\Services\StudentPhotoService($this->db))->remove($studentId, (int) $this->auth['sub']);
+
+        $this->json(['ok' => true, 'message' => 'Photo removed.']);
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────

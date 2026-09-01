@@ -42,3 +42,20 @@ table.rec tr:last-child td { border-bottom: 0; }
 /* Secondary actions on a class card: two per row on a phone, wrapping as space allows. */
 .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .actions .btn { font-size: .88rem; padding: 9px 8px; }
+
+/* Photo stage: a fixed square so the frame does not jump between the camera, a preview
+   and the stored photo. */
+.photo-stage {
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--surface-sunken);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+}
+.photo-stage > video, .photo-stage > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-empty { color: var(--text-subtle); font-size: .9rem; }
