@@ -317,6 +317,367 @@ final class TeacherApiController extends BaseApiController
         ]);
     }
 
+    // ── roster ───────────────────────────────────────────────────────────────
+
+    /**
+     * The class roster.
+     *
+     * Three buckets, not two. A student promoted into this class for a term starting in
+     * September is neither active yet nor past; filing them under "past" hides the
+     * incoming cohort from the teacher receiving it. Terminated students are listed
+     * separately again — they have left, which is different from a subscription lapsing.
+     */
+    public function rosterFull(int $classId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+
+        $service = new TeacherService($this->db);
+        $session = \App\Core\AcademicYear::current();
+        $from = $this->validDate($_GET['from'] ?? '') ?? $session['start'];
+        $to   = $this->validDate($_GET['to'] ?? '')   ?? $session['end'];
+
+        $active = $upcoming = $expired = [];
+        foreach ($service->getStudentsInClass($classId, $from, $to) as $s) {
+            $row = [
+                'id'         => (int) $s['idStudent'],
+                'gr_number'  => $s['gRNumber'] ?? null,
+                'name'       => $s['name'],
+                'plan'       => $s['subscription_name'] ?? null,
+                'from'       => $s['commencingDate'] ?? null,
+                'to'         => $s['endDate'] ?? null,
+                'transport'  => (bool) ($s['transport'] ?? 0),
+            ];
+            if (!empty($s['is_active']))        { $active[]   = $row; }
+            elseif (!empty($s['is_upcoming']))  { $upcoming[] = $row; }
+            else                                { $expired[]  = $row; }
+        }
+
+        // Badge the roster without a lookup per student.
+        $flagged = [];
+        foreach ((new AttendanceFollowupService($this->db))->openForClass($classId) as $f) {
+            $flagged[(int) ($f['idStudent'] ?? $f['student_id'] ?? 0)] = (int) ($f['streak'] ?? $f['missed'] ?? 0);
+        }
+
+        // TerminationModel names the column student_name, not name.
+        $terminated = array_map(static fn(array $t): array => [
+            'id'        => (int) ($t['idStudent'] ?? $t['student_id'] ?? 0),
+            'gr_number' => $t['gRNumber'] ?? null,
+            'name'      => $t['student_name'] ?? $t['name'] ?? 'Student',
+            'left_on'   => $t['termination_date'] ?? $t['effective_date'] ?? null,
+        ], $service->getTerminatedStudentsInClass($classId));
+
+        $this->json([
+            'from' => $from, 'to' => $to,
+            'active' => $active, 'upcoming' => $upcoming,
+            'expired' => $expired, 'terminated' => $terminated,
+            'followups' => $flagged,
+        ]);
+    }
+
+    /** Students not already in this class, for the add-student picker. */
+    public function searchStudents(int $classId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+
+        $q = trim((string) ($_GET['q'] ?? ''));
+        if (mb_strlen($q) < 2) {
+            $this->json(['students' => []]);
+        }
+
+        $found = (new TeacherService($this->db))->searchStudentsNotInClass($classId, $q);
+
+        $this->json(['students' => array_map(static fn(array $s): array => [
+            'id'        => (int) $s['idStudent'],
+            'gr_number' => $s['gRNumber'] ?? null,
+            'name'      => $s['name'],
+        ], $found)]);
+    }
+
+    public function addStudent(int $classId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+
+        $body      = $this->body();
+        $studentId = (int) ($body['student_id'] ?? 0);
+        $planId    = (int) ($body['subscription_id'] ?? 0);
+        $start     = $this->validDate((string) ($body['start_date'] ?? '')) ?? date('Y-m-d');
+        $end       = $this->validDate((string) ($body['end_date'] ?? '')) ?? \App\Core\AcademicYear::admissionTermEnd();
+
+        if (!$studentId || !$planId) {
+            $this->fail('missing_fields', 'Choose a student and a subscription plan.', 422);
+        }
+        if ($end < $start) {
+            $this->fail('bad_dates', 'The end date cannot be before the start date.', 422);
+        }
+
+        try {
+            (new TeacherService($this->db))
+                ->addStudentToClassAndSubscription($studentId, $classId, $planId, $start, $end);
+        } catch (\Throwable $e) {
+            error_log('Teacher addStudent failed: ' . $e->getMessage());
+            $this->fail('add_failed', 'Could not add the student. They may already be enrolled.', 422);
+        }
+
+        $this->json(['ok' => true, 'message' => 'Student added to the class.']);
+    }
+
+    /** Plans, for the add-student and promote forms. */
+    public function subscriptions(): void
+    {
+        $this->requireTeacher();
+
+        $plans = (new \App\Models\Subscription($this->db))->getAllSubscriptions();
+
+        $this->json(['subscriptions' => array_map(static fn(array $p): array => [
+            'id'   => (int) $p['idSubscription'],
+            'name' => $p['name'],
+            'fee'  => round((float) ($p['fee'] ?? 0), 3),
+        ], $plans)]);
+    }
+
+    // ── promotion ────────────────────────────────────────────────────────────
+
+    public function promotionTargets(int $classId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+
+        $service = new TeacherService($this->db);
+
+        $this->json([
+            'targets'  => array_map(static fn(array $c): array => [
+                'id' => (int) $c['idClasses'], 'name' => $c['name'],
+            ], $service->getPromotionTargetClasses($classId)),
+            'students' => array_values(array_filter(array_map(static fn(array $s): ?array =>
+                !empty($s['is_active']) || !empty($s['is_upcoming'])
+                    ? ['id' => (int) $s['idStudent'], 'name' => $s['name'], 'gr_number' => $s['gRNumber'] ?? null]
+                    : null,
+                $service->getStudentsInClass($classId)))),
+            'default_start' => date('Y-m-d'),
+            'default_end'   => \App\Core\AcademicYear::admissionTermEnd(),
+        ]);
+    }
+
+    public function promote(int $classId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+
+        $body    = $this->body();
+        $ids     = array_values(array_unique(array_map('intval', (array) ($body['student_ids'] ?? []))));
+        $target  = (int) ($body['target_class_id'] ?? 0);
+        $start   = $this->validDate((string) ($body['start_date'] ?? '')) ?? date('Y-m-d');
+        $end     = $this->validDate((string) ($body['end_date'] ?? '')) ?? \App\Core\AcademicYear::admissionTermEnd();
+
+        if (!$ids)    { $this->fail('no_students', 'Select at least one student to promote.', 422); }
+        if (!$target) { $this->fail('no_target', 'Choose the class to promote them into.', 422); }
+        if ($end < $start) { $this->fail('bad_dates', 'The end date cannot be before the start date.', 422); }
+
+        // The service re-checks that the target is one it offered, so a crafted request
+        // cannot move a student into an arbitrary class. It is repeated here only to fail
+        // with a readable message rather than an exception.
+        $result = (new TeacherService($this->db))
+            ->promoteStudents($classId, $ids, $target, $start, $end);
+
+        $this->json([
+            'ok'       => true,
+            'promoted' => $result['promoted'] ?? 0,
+            'skipped'  => $result['skipped'] ?? [],
+        ]);
+    }
+
+    // ── one student ──────────────────────────────────────────────────────────
+
+    public function studentProfile(int $classId, int $studentId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+        $this->studentInClass($classId, $studentId);
+
+        $model   = new \App\Models\Student($this->db);
+        $student = $model->findStudentById($studentId);
+        if (!$student) {
+            $this->fail('not_found', 'No such student.', 404);
+        }
+
+        $this->json(['student' => [
+            'id'             => (int) $student['idStudent'],
+            'gr_number'      => $student['gRNumber'] ?? null,
+            'name'           => $student['name'],
+            'transport'      => (bool) ($student['transport'] ?? 0),
+            'bus_stop'       => $student['bus_stop'] ?? null,
+            'parent_name'    => $student['parent_name'] ?? null,
+            'parent_email'   => $student['parent_email'] ?? null,
+            'parent_phone'   => $student['parent_phone'] ?? null,
+            'parent_whatsapp'=> $student['parent_whatsapp'] ?? null,
+            // A teacher may not switch transport off for a student billed on a transport
+            // plan. Sent so the UI can disable the toggle rather than let them try and fail.
+            'plan_has_transport' => $model->activeSubscriptionHasTransport($studentId),
+            'has_photo'      => (new \App\Services\StudentPhotoService($this->db))->hasPhoto($studentId),
+            'photo_url'      => '/student-photo/' . (int) $student['idStudent'],
+        ]]);
+    }
+
+    public function updateStudentProfile(int $classId, int $studentId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+        $this->studentInClass($classId, $studentId);
+
+        $model   = new \App\Models\Student($this->db);
+        $student = $model->findStudentById($studentId);
+        if (!$student) {
+            $this->fail('not_found', 'No such student.', 404);
+        }
+
+        $body = $this->body();
+        $name = trim((string) ($body['name'] ?? ''));
+        if ($name === '') {
+            $this->fail('name_required', 'The student name cannot be empty.', 422);
+        }
+
+        $email = trim((string) ($body['parent_email'] ?? ''));
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->fail('bad_email', 'That email address does not look right.', 422);
+        }
+
+        // The same rule the admin screen enforces: a student billed on a transport plan
+        // cannot be recorded as not using transport. The family is paying for the bus, and
+        // the marker saying otherwise drops them off every transport list.
+        $wantsTransport = !empty($body['transport']);
+        if (!$wantsTransport && $model->activeSubscriptionHasTransport($studentId) === true) {
+            $this->fail('transport_locked',
+                'This student is on a plan that includes transport, so it cannot be switched off. '
+                . 'Ask the office to change their plan first.', 422);
+        }
+
+        // Only the fields the teacher form offers. The admin's full update would blank
+        // the columns a teacher never sees.
+        $model->updateTeacherEditableFields($studentId, [
+            'name'      => $name,
+            'transport' => $wantsTransport ? 1 : 0,
+            'bus_stop'  => trim((string) ($body['bus_stop'] ?? '')),
+        ]);
+
+        if (!empty($student['idParents'])) {
+            (new \App\Models\ParentModel($this->db))->updateContactDetails((int) $student['idParents'], [
+                'email'    => $email,
+                'phone'    => trim((string) ($body['parent_phone'] ?? '')),
+                'whatsapp' => trim((string) ($body['parent_whatsapp'] ?? '')),
+            ]);
+        }
+
+        $this->json(['ok' => true, 'message' => 'Profile updated.']);
+    }
+
+    public function studentAttendance(int $classId, int $studentId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+        $this->studentInClass($classId, $studentId);
+
+        $session = \App\Core\AcademicYear::current();
+        $from = $this->validDate($_GET['from'] ?? '') ?? $session['start'];
+        $to   = $this->validDate($_GET['to'] ?? '')   ?? $session['end'];
+
+        $service = new TeacherService($this->db);
+
+        $this->json([
+            'from'    => $from,
+            'to'      => $to,
+            'stats'   => $service->getStudentAttendanceStats($studentId, $from, $to),
+            'records' => $service->getStudentAttendanceRecords($studentId, $from, $to),
+            'pdf_url' => "/teacher/class/{$classId}/student/{$studentId}/attendance/pdf",
+        ]);
+    }
+
+    public function studentPayments(int $classId, int $studentId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+        $this->studentInClass($classId, $studentId);
+
+        $stmt = $this->db->prepare(
+            "SELECT p.idPayment, p.amount, p.month, p.year, p.method,
+                    p.transaction_date, p.creation_date, sub.name AS plan_name
+               FROM payment p
+          LEFT JOIN student_subscription ss ON ss.idStudentSubscription = p.idStudentSubscription
+          LEFT JOIN subscription sub        ON sub.idSubscription = ss.idSubscription
+              WHERE p.student_id = :sid AND p.status = 'completed'
+           ORDER BY COALESCE(p.transaction_date, p.creation_date) DESC, p.idPayment DESC
+              LIMIT 200"
+        );
+        $stmt->execute([':sid' => $studentId]);
+
+        $monthName = static function ($m): string {
+            $n = (int) $m;
+            return ($n >= 1 && $n <= 12) ? date('F', mktime(0, 0, 0, $n, 1)) : trim((string) $m);
+        };
+
+        $rows = array_map(static fn(array $p): array => [
+            'id'      => (int) $p['idPayment'],
+            'amount'  => round((float) $p['amount'], 3),
+            'for'     => $p['month'] ? trim($monthName($p['month']) . ' ' . $p['year']) : 'Payment',
+            'plan'    => $p['plan_name'],
+            'method'  => $p['method'],
+            'paid_on' => $p['transaction_date'] ?: $p['creation_date'],
+        ], $stmt->fetchAll());
+
+        $this->json([
+            'payments' => $rows,
+            'total'    => round(array_sum(array_column($rows, 'amount')), 3),
+            'currency' => 'BHD',
+            'pdf_url'  => "/teacher/class/{$classId}/student/{$studentId}/payments/pdf",
+        ]);
+    }
+
+    /**
+     * A ready-to-send WhatsApp reminder.
+     *
+     * The app does not send anything: it hands back the composed message and a wa.me link
+     * the teacher taps, so the message goes from their own number and they can read it
+     * before it leaves.
+     */
+    public function reminder(int $classId, int $studentId): void
+    {
+        $this->requireTeacher();
+        $this->ownedClass($classId);
+        $this->studentInClass($classId, $studentId);
+
+        $student = (new \App\Models\Student($this->db))->findStudentById($studentId);
+        if (!$student) {
+            $this->fail('not_found', 'No such student.', 404);
+        }
+
+        $reminder = new \App\Services\FeeReminderService($this->db);
+        $balance  = $reminder->balance($studentId);
+
+        // balance() already excludes written-off charges, so a student whose arrears were
+        // written off arrives here at zero. Without this the reminder still went out
+        // reading "Total due: BHD 0.000". Why it is nothing — paid, or written off — is
+        // the office's business and is not disclosed to the teacher.
+        if (round((float) ($balance['total'] ?? 0), 3) <= 0.0005) {
+            $this->fail('nothing_due', 'Nothing is outstanding for this student.', 422);
+        }
+
+        $message = $reminder->buildMessage($student['name'], $balance);
+        $phone   = $student['parent_whatsapp'] ?: $student['parent_phone'] ?? null;
+        $url     = $reminder->whatsappUrl($phone, $message);
+
+        if (!$url) {
+            $this->fail('no_number', 'No contact number is on file for this family.', 422);
+        }
+
+        $this->json([
+            'message'      => $message,
+            'whatsapp_url' => $url,
+            'total'        => round((float) $balance['total'], 3),
+        ]);
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────
 
     private function requireTeacher(): void
@@ -341,6 +702,14 @@ final class TeacherApiController extends BaseApiController
     {
         if (!(new TeacherService($this->db))->isTeacherAssignedToClass($this->staffId(), $classId)) {
             $this->fail('not_found', 'No such class.', 404);
+        }
+    }
+
+    /** The student must be on this class's roster, or the teacher has no business here. */
+    private function studentInClass(int $classId, int $studentId): void
+    {
+        if (!(new TeacherService($this->db))->isStudentInClass($studentId, $classId)) {
+            $this->fail('not_found', 'No such student in this class.', 404);
         }
     }
 

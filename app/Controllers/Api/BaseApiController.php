@@ -21,6 +21,11 @@ abstract class BaseApiController
 
     public function __construct()
     {
+        // A warning echoed before the body makes the JSON unparseable — a notice that
+        // would be cosmetic on an HTML page silently breaks every client here. They are
+        // still logged, just never rendered.
+        ini_set('display_errors', '0');
+
         $this->db = Database::getConnection();
         $this->cors();
     }

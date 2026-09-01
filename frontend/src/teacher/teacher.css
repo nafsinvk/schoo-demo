@@ -26,3 +26,19 @@
   margin-bottom: env(safe-area-inset-bottom);
 }
 .save-bar .btn { flex: 0 0 auto; }
+
+/* Records table. Wide content scrolls in its own box; the page never scrolls sideways. */
+.scroll-x { overflow-x: auto; }
+table.rec { width: 100%; border-collapse: collapse; font-size: .92rem; }
+table.rec th {
+  text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em;
+  color: var(--text-muted); font-weight: 600; padding: 10px 14px;
+  background: var(--surface-sunken); border-bottom: 1px solid var(--border-strong); white-space: nowrap;
+}
+table.rec td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+table.rec td.num, table.rec th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+table.rec tr:last-child td { border-bottom: 0; }
+
+/* Secondary actions on a class card: two per row on a phone, wrapping as space allows. */
+.actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.actions .btn { font-size: .88rem; padding: 9px 8px; }

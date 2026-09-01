@@ -7,6 +7,11 @@ import Classes from './Classes'
 import Register from './Register'
 import Followups from './Followups'
 import Fees from './Fees'
+import Roster from './Roster'
+import Student from './Student'
+import AddStudent from './AddStudent'
+import Promote from './Promote'
+import Records from './Records'
 import '../app.css'
 import './teacher.css'
 
@@ -33,6 +38,11 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
               <Route path="/class/:id/register" element={<Register />} />
               <Route path="/class/:id/followups" element={<Followups />} />
               <Route path="/class/:id/fees" element={<Fees />} />
+              <Route path="/class/:id/students" element={<Roster />} />
+              <Route path="/class/:id/student/:sid" element={<Student />} />
+              <Route path="/class/:id/add" element={<AddStudent />} />
+              <Route path="/class/:id/promote" element={<Promote />} />
+              <Route path="/class/:id/records" element={<Records />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </div>

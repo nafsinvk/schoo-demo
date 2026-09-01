@@ -198,6 +198,17 @@ $router->addRoute('GET',  '/api/v1/teacher/classes/{id}/records',           'Api
 $router->addRoute('GET',  '/api/v1/teacher/classes/{id}/followups',         'Api\\TeacherApiController@followups');
 $router->addRoute('POST', '/api/v1/teacher/classes/{id}/students/{sid}/followup', 'Api\\TeacherApiController@closeFollowup');
 $router->addRoute('GET',  '/api/v1/teacher/classes/{id}/pending',           'Api\\TeacherApiController@pending');
+$router->addRoute('GET',  '/api/v1/teacher/subscriptions',                  'Api\\TeacherApiController@subscriptions');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/roster/full',       'Api\\TeacherApiController@rosterFull');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/search',            'Api\\TeacherApiController@searchStudents');
+$router->addRoute('POST', '/api/v1/teacher/classes/{id}/students',          'Api\\TeacherApiController@addStudent');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/promotion',         'Api\\TeacherApiController@promotionTargets');
+$router->addRoute('POST', '/api/v1/teacher/classes/{id}/promotion',         'Api\\TeacherApiController@promote');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/students/{sid}',                'Api\\TeacherApiController@studentProfile');
+$router->addRoute('PATCH','/api/v1/teacher/classes/{id}/students/{sid}',                'Api\\TeacherApiController@updateStudentProfile');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/students/{sid}/attendance',     'Api\\TeacherApiController@studentAttendance');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/students/{sid}/payments',       'Api\\TeacherApiController@studentPayments');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/students/{sid}/reminder',       'Api\\TeacherApiController@reminder');
 
 // --- PARENT AUTHENTICATION & ONBOARDING ROUTES ---
 $router->addRoute('GET', '/parent/login', 'ParentAuthController@showLoginForm');

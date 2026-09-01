@@ -44,9 +44,12 @@ export default function Classes() {
                 {c.marked_today ? 'Update register' : 'Take register'}
               </Link>
 
-              <div className="row" style={{ gap: 8 }}>
-                <Link className="btn btn-quiet" style={{ flex: 1 }} to={`/class/${c.id}/followups`}>Follow-ups</Link>
-                <Link className="btn btn-quiet" style={{ flex: 1 }} to={`/class/${c.id}/fees`}>Fees</Link>
+              <div className="actions">
+                <Link className="btn btn-quiet" to={`/class/${c.id}/students`}>Students</Link>
+                <Link className="btn btn-quiet" to={`/class/${c.id}/records`}>Records</Link>
+                <Link className="btn btn-quiet" to={`/class/${c.id}/followups`}>Follow-ups</Link>
+                <Link className="btn btn-quiet" to={`/class/${c.id}/fees`}>Fees</Link>
+                <Link className="btn btn-quiet" to={`/class/${c.id}/promote`}>Promote</Link>
               </div>
             </div>
           </Card>
