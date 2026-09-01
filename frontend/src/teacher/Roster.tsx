@@ -4,8 +4,8 @@ import { api } from './api'
 import { shortDate } from '../lib/format'
 import { Card, Chip, Loading, Empty, Banner } from '../components/ui'
 
-type Row = { id: number; gr_number: string | null; name: string; plan: string | null
-             from: string | null; to: string | null; transport: boolean }
+type Row = { id: number; gr_number: string | null; name: string; parent: string | null
+             plan: string | null; from: string | null; to: string | null; transport: boolean }
 type Roster = {
   from: string; to: string
   active: Row[]; upcoming: Row[]; expired: Row[]
@@ -74,8 +74,10 @@ export default function Roster() {
                       style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
                   <div className="between">
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 600 }}>{s.name}</div>
-                      <div className="tiny">GR {s.gr_number}{s.plan ? ` · ${s.plan}` : ''}</div>
+                      <div style={{ fontWeight: 600 }}>{s.name || `Student ${s.id}`}</div>
+                      <div className="tiny">
+                        {s.parent ? `${s.parent} · ` : ''}GR {s.gr_number}
+                      </div>
                     </div>
                     <div className="row" style={{ gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                       {missed > 0 && <Chip tone="danger">{missed} missed</Chip>}

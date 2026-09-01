@@ -142,7 +142,7 @@ final class TeacherApiController extends BaseApiController
         $this->json(['students' => array_map(static fn(array $s): array => [
             'id'        => (int) $s['idStudent'],
             'gr_number' => $s['gRNumber'] ?? null,
-            'name'      => $s['name'],
+            'name'      => $s['student_name'] ?? '',
             'transport' => (bool) ($s['transport'] ?? 0),
         ], $students)]);
     }
@@ -232,12 +232,45 @@ final class TeacherApiController extends BaseApiController
         $to   = $this->validDate($_GET['to'] ?? '')   ?? date('Y-m-d');
 
         $service = new TeacherService($this->db);
+        $rows    = $service->getAttendanceRecords($classId, $from, $to);
+
+        // getAttendanceRecords returns one row per mark. A teacher scanning a term wants
+        // a line per student, so fold it here rather than make every client do it — and
+        // keep the marks, so a date can still be looked up.
+        $byStudent = [];
+        foreach ($rows as $r) {
+            $sid = (int) $r['idStudent'];
+            if (!isset($byStudent[$sid])) {
+                $byStudent[$sid] = [
+                    'student_id' => $sid,
+                    'name'       => $r['student_name'] ?? '',
+                    'gr_number'  => $r['gRNumber'] ?? null,
+                    'present'    => 0, 'absent' => 0, 'late' => 0, 'total' => 0,
+                    'marks'      => [],
+                ];
+            }
+            $status = strtolower((string) $r['status']);
+            if (isset($byStudent[$sid][$status])) {
+                $byStudent[$sid][$status]++;
+            }
+            $byStudent[$sid]['total']++;
+            $byStudent[$sid]['marks'][] = ['date' => $r['attendance_date'], 'status' => $status];
+        }
+
+        foreach ($byStudent as &$st) {
+            $st['rate'] = $st['total'] > 0
+                ? (int) round((($st['present'] + $st['late']) / $st['total']) * 100)
+                : null;
+        }
+        unset($st);
+
+        usort($byStudent, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));
 
         $this->json([
             'from'    => $from,
             'to'      => $to,
             'stats'   => $service->getAttendanceStats($classId, $from, $to),
-            'records' => $service->getAttendanceRecords($classId, $from, $to),
+            'records' => array_values($byStudent),
         ]);
     }
 
@@ -300,7 +333,7 @@ final class TeacherApiController extends BaseApiController
             if ($due > 0) {
                 $out[] = [
                     'student_id' => $sid,
-                    'name'       => $s['name'],
+                    'name'       => $s['student_name'] ?? '',
                     'gr_number'  => $s['gRNumber'] ?? null,
                     'months'     => count($rows),
                     'amount_due' => round($due, 3),
@@ -342,10 +375,11 @@ final class TeacherApiController extends BaseApiController
             $row = [
                 'id'         => (int) $s['idStudent'],
                 'gr_number'  => $s['gRNumber'] ?? null,
-                'name'       => $s['name'],
-                'plan'       => $s['subscription_name'] ?? null,
-                'from'       => $s['commencingDate'] ?? null,
-                'to'         => $s['endDate'] ?? null,
+                'name'       => $s['student_name'] ?? '',
+                'parent'     => $s['parent_name'] ?? null,
+                'plan'       => $s['last_subscription_name'] ?? null,
+                'from'       => $s['last_subscription_start'] ?? null,
+                'to'         => $s['last_subscription_end'] ?? null,
                 'transport'  => (bool) ($s['transport'] ?? 0),
             ];
             if (!empty($s['is_active']))        { $active[]   = $row; }
@@ -391,7 +425,7 @@ final class TeacherApiController extends BaseApiController
         $this->json(['students' => array_map(static fn(array $s): array => [
             'id'        => (int) $s['idStudent'],
             'gr_number' => $s['gRNumber'] ?? null,
-            'name'      => $s['name'],
+            'name'      => $s['student_name'] ?? $s['name'] ?? '',
         ], $found)]);
     }
 
@@ -453,7 +487,7 @@ final class TeacherApiController extends BaseApiController
             ], $service->getPromotionTargetClasses($classId)),
             'students' => array_values(array_filter(array_map(static fn(array $s): ?array =>
                 !empty($s['is_active']) || !empty($s['is_upcoming'])
-                    ? ['id' => (int) $s['idStudent'], 'name' => $s['name'], 'gr_number' => $s['gRNumber'] ?? null]
+                    ? ['id' => (int) $s['idStudent'], 'name' => $s['student_name'] ?? '', 'gr_number' => $s['gRNumber'] ?? null]
                     : null,
                 $service->getStudentsInClass($classId)))),
             'default_start' => date('Y-m-d'),

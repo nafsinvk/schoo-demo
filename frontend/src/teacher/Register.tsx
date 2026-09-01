@@ -92,7 +92,7 @@ export default function Register() {
           {shown.map(s => (
             <Card key={s.id} pad={false}>
               <div className="card-pad" style={{ paddingBottom: 10 }}>
-                <strong>{s.name}</strong>
+                <strong>{s.name || `Student ${s.id}`}</strong>
                 <div className="tiny">GR {s.gr_number}</div>
               </div>
               <div className="marks">

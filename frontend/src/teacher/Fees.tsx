@@ -37,7 +37,7 @@ export default function Fees() {
               {d.students.map(s => (
                 <li key={s.student_id} className="between">
                   <div>
-                    <div style={{ fontWeight: 600 }}>{s.name}</div>
+                    <div style={{ fontWeight: 600 }}>{s.name || `Student ${s.student_id}`}</div>
                     <div className="tiny">{s.months} month{s.months === 1 ? '' : 's'} · GR {s.gr_number}</div>
                   </div>
                   <Chip tone="warn">{money(s.amount_due)}</Chip>

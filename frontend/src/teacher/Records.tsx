@@ -41,14 +41,20 @@ export default function Records() {
         <Card pad={false}>
           <div className="scroll-x">
             <table className="rec">
-              <thead><tr><th>Student</th><th>Present</th><th>Late</th><th>Absent</th></tr></thead>
+              <thead>
+                <tr><th>Student</th><th>Present</th><th>Late</th><th>Absent</th><th>Rate</th></tr>
+              </thead>
               <tbody>
-                {d.records.map((r: any, i: number) => (
-                  <tr key={i}>
-                    <td>{r.name ?? r.student_name}</td>
-                    <td className="num">{r.present ?? r.total_present ?? 0}</td>
-                    <td className="num">{r.late ?? r.total_late ?? 0}</td>
-                    <td className="num">{r.absent ?? r.total_absent ?? 0}</td>
+                {d.records.map((r: any) => (
+                  <tr key={r.student_id}>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{r.name || `Student ${r.student_id}`}</div>
+                      <div className="tiny">GR {r.gr_number}</div>
+                    </td>
+                    <td className="num">{r.present}</td>
+                    <td className="num">{r.late}</td>
+                    <td className="num">{r.absent}</td>
+                    <td className="num">{r.rate === null ? '—' : `${r.rate}%`}</td>
                   </tr>
                 ))}
               </tbody>

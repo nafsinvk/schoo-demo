@@ -94,7 +94,7 @@ export default function Promote() {
                 <label className="row" style={{ gap: 12, cursor: 'pointer' }}>
                   <input type="checkbox" checked={picked.has(s.id)} onChange={() => toggle(s.id)} />
                   <span style={{ flex: 1 }}>
-                    <span style={{ fontWeight: 600 }}>{s.name}</span>
+                    <span style={{ fontWeight: 600 }}>{s.name || `Student ${s.id}`}</span>
                     <span className="tiny"> · GR {s.gr_number}</span>
                   </span>
                 </label>
