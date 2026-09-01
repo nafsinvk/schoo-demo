@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+
 /* ============================================================================
    Schoo — design tokens
 
@@ -58,14 +60,19 @@
   --ok:            #0E9F6E;
   --ok-surface:    #E3F7EE;
   --ok-border:     #A8E6CC;
+  /* Fill variants for anything larger than a chip. A bar painted in the chip colour
+     shouts: 40% of a card in saturated red reads as an emergency, not as attendance. */
+  --ok-fill:       #34C08A;
 
   --warn:          #C77700;
   --warn-surface:  #FDF3E2;
   --warn-border:   #F5D5A0;
+  --warn-fill:     #F0B455;
 
   --danger:        #D92D20;
   --danger-surface:#FDECEA;
   --danger-border: #F7C4BE;
+  --danger-fill:   #EF8279;
 
   --info:          #0B79C4;
   --info-surface:  #E5F2FB;
@@ -120,6 +127,9 @@
   --shadow-sm: 0 1px 3px rgba(19, 26, 40, 0.08), 0 1px 2px rgba(19, 26, 40, 0.04);
   --shadow-md: 0 4px 12px rgba(19, 26, 40, 0.08), 0 2px 4px rgba(19, 26, 40, 0.04);
   --shadow-lg: 0 12px 28px rgba(19, 26, 40, 0.12), 0 4px 8px rgba(19, 26, 40, 0.05);
+  /* For the one element per screen that should lift off the page. Tinted with the brand
+     hue rather than black, so it reads as light rather than dirt. */
+  --shadow-brand: 0 14px 34px rgba(43, 84, 232, 0.28);
 
   --sp-1: 4px;
   --sp-2: 8px;
@@ -129,8 +139,25 @@
   --sp-6: 32px;
   --sp-7: 48px;
 
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Plus Jakarta Sans: geometric enough to feel designed, humanist enough to stay
+     legible at 13px in a fee table, which is where this product actually lives. Chosen
+     over Inter deliberately — Inter is the default every admin tool already wears. */
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* One type scale. Sizes outside it are how a product stops looking like a set. */
+  --t-xs:   0.72rem;
+  --t-sm:   0.82rem;
+  --t-base: 0.95rem;
+  --t-lg:   1.08rem;
+  --t-xl:   1.35rem;
+  --t-2xl:  1.75rem;
+  --t-3xl:  2.35rem;
+
+  /* Display figures — money and percentages — are the thing people actually read.
+     Heavier, tighter and tabular so columns align and a total carries weight. */
+  --figure-weight: 800;
+  --figure-tracking: -0.035em;
 
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
   --t-fast: 120ms var(--ease);

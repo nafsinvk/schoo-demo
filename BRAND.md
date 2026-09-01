@@ -78,3 +78,97 @@ Conventions worth keeping:
 
 `tokens.css` redefines the palette under `@media print`: white ground, black text, no
 shadows. A navy sidebar on paper helps nobody and costs a cartridge.
+
+---
+
+# Visual identity
+
+The mark and the palette are above. This is how they are *used* — the decisions that make
+three portals look like one product rather than three projects.
+
+## Typeface
+
+**Plus Jakarta Sans**, one family, weights 400–800.
+
+Chosen over Inter deliberately. Inter is the default every admin tool already wears; Jakarta
+is geometric enough to feel designed and humanist enough to stay legible at 13px in a fee
+table, which is where this product actually lives. It is loaded once from `tokens.css`, so
+swapping it for a client's face is a single line.
+
+| Role | Size token | Weight | Notes |
+|---|---|---|---|
+| Page title | `--t-xl` | 700 | `-0.024em` tracking |
+| Card title | `--t-base` | 700 | |
+| Body | `--t-base` | 400–500 | |
+| Secondary | `--t-sm` | 400 | `--text-muted` |
+| Caption | `--t-xs` | 400 | `--text-subtle` |
+| Label | `--t-xs` | 700 | uppercase, `.09em` |
+| **Figure** | `--t-2xl`/`--t-3xl` | **800** | tabular, `-0.035em` |
+
+Sizes outside `--t-*` are how a product stops looking like a set.
+
+### Figures are the content
+
+Money, percentages and counts are what people open this app to read, so they get their own
+treatment: heaviest weight, tightest tracking, tabular numerals. Tabular matters — a fee
+column in proportional figures does not line up, and a total that does not line up reads
+as a list rather than a sum.
+
+## Colour in practice
+
+The ramp is in `tokens.css`. Two rules govern its use:
+
+**Semantic colour is status, never decoration.** Green means *success*, not *primary
+button*. The accent carries actions; `--ok` / `--warn` / `--danger` carry state. When the
+two mix, a green Save button and a green "paid" chip teach the reader that colour means
+nothing.
+
+**A saturated colour is for a small chip, not a large area.** Anything bigger than a chip
+uses the `-fill` variant. This is not fussiness: painted in chip-red, a 40% absence bar
+read as an emergency rather than as attendance. Same data, different alarm.
+
+| | Small (chips, text) | Large (bars, fills) |
+|---|---|---|
+| Good | `--ok` | `--ok-fill` |
+| Warning | `--warn` | `--warn-fill` |
+| Bad | `--danger` | `--danger-fill` |
+
+## Elevation
+
+Four steps, `--shadow-xs` to `--shadow-lg`, plus `--shadow-brand` for the single element
+per screen that should lift off the page — usually the figure someone came to see.
+
+Shadows are tinted with the brand hue rather than black, which over a cool surface reads as
+light rather than dirt.
+
+**Only interactive cards lift on hover.** A card that moves under the cursor and does
+nothing when clicked is a promise the interface does not keep.
+
+## Layout
+
+- **One markup, two shapes.** Bottom tab bar under 900px, sidebar rail above it, moved
+  entirely by CSS. No duplicated navigation to drift apart.
+- **Content stops at 1120px.** A fee row stretched across 1600px is unreadable; the eye
+  loses the line between name and amount.
+- **Safe-area insets** are respected, so the tab bar clears the home indicator.
+- **Wide content scrolls in its own container.** The page body never scrolls sideways.
+
+## Identity placement
+
+The lockup appears **once per screen**: in the rail on desktop, in the top bar on a phone.
+Two lockups on one screen is a wordmark competing with itself.
+
+## Motion
+
+`--t-fast` (120ms) for state, `--t-base` (200ms) for movement, one easing curve. Everything
+is disabled under `prefers-reduced-motion`.
+
+## Re-skinning for a client
+
+1. Replace the brand ramp in `tokens.css` — nine stops, one hue.
+2. Replace `--font` and its `@import`.
+3. Replace `assets/brand/mark.svg` and re-run the icon export.
+4. Set `APP_NAME` and `APP_INSTITUTION` in `.env`.
+
+Nothing else should need touching. If a colour resists changing, something has a hex value
+where it should have a token — that is a bug, not a customisation.

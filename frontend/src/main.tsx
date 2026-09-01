@@ -15,6 +15,10 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
     <div className="shell">
       {/* Bottom tabs on a phone, a rail on a wide screen — same markup, moved by CSS. */}
       <nav className="tabs" aria-label="Sections">
+        <div className="rail-brand">
+          <img src="/assets/brand/mark.svg" alt="" />
+          <span>Schoo</span>
+        </div>
         <NavLink to="/" end><Icon name="home" />Children</NavLink>
         <NavLink to="/fees"><Icon name="wallet" />Fees</NavLink>
         <NavLink to="/profile"><Icon name="user" />You</NavLink>
