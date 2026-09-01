@@ -4,8 +4,8 @@
   "description": "Admin Management Portal for Schoo",
   "start_url": "/admin/login",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#003d37",
+  "background_color": "#F6F8FC",
+  "theme_color": "#0B1B3F",
   "orientation": "any",
   "icons": [
     {
@@ -38,5 +38,9 @@
   ],
   "scope": "/admin/",
   "prefer_related_applications": false,
-  "categories": ["education", "productivity", "business"]
+  "categories": [
+    "education",
+    "productivity",
+    "business"
+  ]
 }

@@ -4,8 +4,8 @@
   "description": "Student Management System for Schoo",
   "start_url": "/admin/login",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#003d37",
+  "background_color": "#F6F8FC",
+  "theme_color": "#0B1B3F",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -23,28 +23,46 @@
   ],
   "scope": "/",
   "prefer_related_applications": false,
-  "categories": ["education", "productivity"],
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "shortcuts": [
     {
       "name": "Teacher Login",
       "short_name": "Teacher",
       "description": "Login to Teacher Portal",
       "url": "/teacher/login",
-      "icons": [{ "src": "/assets/icons/icon.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/assets/icons/icon.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Parent Login",
       "short_name": "Parent",
       "description": "Login to Parent Portal",
       "url": "/parent/login",
-      "icons": [{ "src": "/assets/icons/icon.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/assets/icons/icon.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Admin Login",
       "short_name": "Admin",
       "description": "Login to Admin Dashboard",
       "url": "/login",
-      "icons": [{ "src": "/assets/icons/icon.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/assets/icons/icon.png",
+          "sizes": "192x192"
+        }
+      ]
     }
   ]
 }

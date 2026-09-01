@@ -4,8 +4,8 @@
   "description": "Parent Portal for Schoo - View fees, payments, and student information",
   "start_url": "/parent/login",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#003d37",
+  "background_color": "#F6F8FC",
+  "theme_color": "#0B1B3F",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -38,5 +38,8 @@
   ],
   "scope": "/parent/",
   "prefer_related_applications": false,
-  "categories": ["education", "lifestyle"]
+  "categories": [
+    "education",
+    "lifestyle"
+  ]
 }

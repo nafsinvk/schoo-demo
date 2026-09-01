@@ -16,7 +16,7 @@
     <div class="row mt-5">
 <div class="col-md-6 offset-md-3">
 <div class="login-container">
-    <img src="/assets/img/logo.png" width="220" alt="<?= htmlspecialchars(APP_INSTITUTION) ?> Parent Portal">
+    <img src="<?= APP_URL; ?>assets/brand/mark.svg" width="220" alt="<?= htmlspecialchars(APP_INSTITUTION) ?> Parent Portal">
     <hr>
         <a class="brand-lockup on-light" href="/" style="justify-content:center;display:flex;margin-bottom:1.5rem">
             <img src="<?= APP_URL; ?>assets/brand/mark.svg" alt="" width="36" height="36">
