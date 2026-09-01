@@ -176,6 +176,7 @@ to your own `~/domains/<domain>/logs/php_error.log`.
 | Blank white page | `vendor/` is absent — step 1 |
 | Styles missing, links 404 | Document root is not `public_html`, or `mod_rewrite` is off |
 | Logo missing on screen and in PDFs | `public/uploads/logo.png` was not deployed |
+| Parent portal shows a PHP fatal about `MPGS_API_URL` | Fixed — the card gateway is optional now. If you see this, the deployment predates that fix: either pull, or set the three `MPGS_*` variables. |
 | *"Database connection error"* — but `mysql` on the command line works fine | The credentials are right and something about how the application reads them is not. Two causes, both common: an **unquoted password containing `#`**, which dotenv truncates at the `#` because it reads the rest as a comment; or `DB_HOST=localhost`, where the client finds the unix socket through `my.cnf` and PDO looks for it at `pdo_mysql.default_socket` instead. Run `php tools/diagnose-db.php` — it prints the driver's own message and tries both hosts. `tools/setup-demo.sh` now quotes the password and picks a host PDO can actually reach. |
 
 Errors are never rendered to visitors, by design — read `logs/php_error.log`.

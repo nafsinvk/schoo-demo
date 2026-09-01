@@ -7,11 +7,25 @@ class MPGSService
     private string $merchantId;
     private string $apiPassword;
 
+    /**
+     * The card gateway is optional. A deployment that does not take card payments —
+     * a demo, a school collecting only cash and bank transfer — has no MPGS credentials,
+     * and reading them unguarded threw a TypeError from the constructor. Because the
+     * controller builds this service up front, that fatal took the whole parent portal
+     * down: the dashboard, the fee list and the payment history, none of which need a
+     * gateway at all.
+     */
     public function __construct()
     {
-        $this->apiUrl = $_ENV['MPGS_API_URL'];
-        $this->merchantId = $_ENV['MPGS_MERCHANT_ID'];
-        $this->apiPassword = $_ENV['MPGS_API_PASSWORD'];
+        $this->apiUrl      = (string) ($_ENV['MPGS_API_URL']      ?? '');
+        $this->merchantId  = (string) ($_ENV['MPGS_MERCHANT_ID']  ?? '');
+        $this->apiPassword = (string) ($_ENV['MPGS_API_PASSWORD'] ?? '');
+    }
+
+    /** Is the gateway configured well enough to be offered? */
+    public function isConfigured(): bool
+    {
+        return $this->apiUrl !== '' && $this->merchantId !== '' && $this->apiPassword !== '';
     }
 
     /**
@@ -26,6 +40,13 @@ class MPGSService
      */
     public function createCheckoutSession(string $orderId, float $amount, string $currency, string $description = ''): array
     {
+        if (!$this->isConfigured()) {
+            throw new \RuntimeException(
+                'Online card payment is not configured on this deployment. '
+                . 'Set MPGS_API_URL, MPGS_MERCHANT_ID and MPGS_API_PASSWORD to enable it.'
+            );
+        }
+
         // The API version (e.g., '100') should be part of the URL
         // It's better to construct this from your .env file
         $url = "{$this->apiUrl}/{$this->merchantId}/session";

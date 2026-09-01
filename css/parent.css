@@ -1,15 +1,19 @@
-/* Root Variables */
+/* Root Variables
+   These are this portal's local names for the shared tokens. The chrome and the
+   primary action must come from the brand ramp: mapped onto --ok the whole parent
+   portal came out green, which reads as a permanent success state and does not match
+   the admin or teacher portals. --success-color is the one that genuinely is --ok. */
 :root {
-  --primary-color: var(--ok);
-  --primary-light: var(--ok);
-  --primary-dark: var(--brand-900);
-  --accent-color: var(--ok);
+  --primary-color: var(--brand-900);
+  --primary-light: var(--brand-700);
+  --primary-dark:  var(--brand-900);
+  --accent-color:  var(--accent);
   --success-color: var(--ok);
-  --danger-color: var(--danger);
+  --danger-color:  var(--danger);
   --warning-color: var(--warn);
-  --light-bg: var(--n-25);
-  --card-shadow: 0 2px 8px rgba(0, 95, 87, 0.1);
-  --card-shadow-hover: 0 4px 16px rgba(0, 95, 87, 0.15);
+  --light-bg:      var(--bg);
+  --card-shadow:       var(--shadow-sm);
+  --card-shadow-hover: var(--shadow-md);
 }
 
 /* Base Styles */
@@ -272,14 +276,14 @@ main.container {
 }
 
 .btn-primary {
-  background-color: var(--primary-color) !important;
+  background: var(--accent) !important;
   color: white !important;
   border: none !important;
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
-  background-color: var(--primary-dark) !important;
+  background: var(--accent) !important;
   color: white !important;
   box-shadow: 0 4px 8px rgba(0, 95, 87, 0.2) !important;
 }

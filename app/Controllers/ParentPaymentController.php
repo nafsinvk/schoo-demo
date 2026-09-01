@@ -319,7 +319,7 @@ class ParentPaymentController
     public function showCheckoutPage()
     {
         $sessionId = filter_input(INPUT_GET, 'session', FILTER_SANITIZE_SPECIAL_CHARS);
-        $merchantId = $_ENV['MPGS_MERCHANT_ID'];
+        $merchantId = (string) ($_ENV['MPGS_MERCHANT_ID'] ?? '');
         if (!$sessionId || !$merchantId) {
             Session::flash('error', 'Could not initialize payment. Please try again.');
             header('Location: /parent/dashboard');

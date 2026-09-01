@@ -54,12 +54,20 @@ a:hover { color: var(--accent-hover); }
   box-shadow: var(--shadow-xs);
 }
 
+/* style.css gave card headers a navy ground with white text. Setting the ground to
+   white here without also setting the text colour left white on white, and every card
+   title on the fee, cash-report and bad-debt screens vanished. Light header with dark
+   text is the standard now — both properties, always together. */
 .card-header {
   background: var(--surface);
+  color: var(--text);
   border-bottom: 1px solid var(--border);
   padding: var(--sp-4) var(--sp-5);
   font-weight: 600;
+  font-size: 1.05rem;
+  border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0;
 }
+.card-header a { color: var(--accent); }
 
 /* The dark page header the app uses above most tables. */
 .card > .card-header.bg-primary,
