@@ -185,6 +185,20 @@ $router->addRoute('GET',   '/api/v1/children/{id}/attendance',       'Api\\Paren
 $router->addRoute('GET',   '/api/v1/children/{id}/timetable',        'Api\\ParentApiController@timetable');
 $router->addRoute('PATCH', '/api/v1/profile',                        'Api\\ParentApiController@updateProfile');
 
+// --- TEACHER API (JWT) ------------------------------------------------------
+$router->addRoute('POST', '/api/v1/teacher/auth/login',   'Api\\TeacherApiController@login');
+$router->addRoute('POST', '/api/v1/teacher/auth/refresh', 'Api\\TeacherApiController@refresh');
+$router->addRoute('GET',  '/api/v1/teacher/me',           'Api\\TeacherApiController@me');
+
+$router->addRoute('GET',  '/api/v1/teacher/classes',                        'Api\\TeacherApiController@classes');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/roster',            'Api\\TeacherApiController@roster');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/attendance',        'Api\\TeacherApiController@sheet');
+$router->addRoute('POST', '/api/v1/teacher/classes/{id}/attendance',        'Api\\TeacherApiController@saveSheet');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/records',           'Api\\TeacherApiController@records');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/followups',         'Api\\TeacherApiController@followups');
+$router->addRoute('POST', '/api/v1/teacher/classes/{id}/students/{sid}/followup', 'Api\\TeacherApiController@closeFollowup');
+$router->addRoute('GET',  '/api/v1/teacher/classes/{id}/pending',           'Api\\TeacherApiController@pending');
+
 // --- PARENT AUTHENTICATION & ONBOARDING ROUTES ---
 $router->addRoute('GET', '/parent/login', 'ParentAuthController@showLoginForm');
 $router->addRoute('POST', '/parent/login', 'ParentAuthController@login');

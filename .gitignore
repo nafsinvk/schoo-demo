@@ -11,6 +11,7 @@ node_modules/
 # cannot build on deploy, so /portal has to arrive ready to serve. Build it locally with
 # `npm --prefix frontend run build` and commit what changes.
 !/portal/
+!/staff/
 
 # ── Local development only ────────────────────────────────────────────────
 /router.php

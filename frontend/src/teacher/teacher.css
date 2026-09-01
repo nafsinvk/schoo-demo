@@ -1,0 +1,28 @@
+/* Teacher-only additions. Colour still comes from tokens.css. */
+
+/* Three targets per student, sized for a thumb on a phone while standing up. 44px is
+   the smallest reliable touch target; these are taller because a mis-tap here writes
+   the wrong thing about a child's day. */
+.marks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border-top: 1px solid var(--border); }
+.mark {
+  border: 0; background: var(--surface); font: inherit; font-weight: 600; font-size: .9rem;
+  padding: 14px 6px; cursor: pointer; color: var(--text-muted);
+  transition: background-color var(--t-fast), color var(--t-fast);
+  min-height: 48px;
+}
+.mark:hover { background: var(--surface-sunken); }
+.mark[aria-pressed="true"] { color: var(--text-inverse); }
+.mark-present[aria-pressed="true"] { background: var(--ok); }
+.mark-late[aria-pressed="true"]    { background: var(--warn); }
+.mark-absent[aria-pressed="true"]  { background: var(--danger); }
+
+/* The register is longer than a screen; saving should never require scrolling to find. */
+.save-bar {
+  position: sticky; bottom: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: var(--sp-3) var(--sp-4);
+  box-shadow: var(--shadow-lg);
+  margin-bottom: env(safe-area-inset-bottom);
+}
+.save-bar .btn { flex: 0 0 auto; }

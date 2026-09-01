@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "build": "tsc -b && vite build && vite build --config vite.teacher.config.ts && node -e \"require('fs').renameSync('../staff/teacher.html','../staff/index.html')\"",
+    "preview": "vite preview",
+    "build:parent": "vite build",
+    "build:teacher": "vite build --config vite.teacher.config.ts"
   },
   "dependencies": {
     "react": "^18.3.1",

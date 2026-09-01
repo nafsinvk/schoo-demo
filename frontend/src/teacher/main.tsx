@@ -1,0 +1,58 @@
+import { StrictMode, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { tokens, auth } from './api'
+import SignIn from './SignIn'
+import Classes from './Classes'
+import Register from './Register'
+import Followups from './Followups'
+import Fees from './Fees'
+import '../app.css'
+import './teacher.css'
+
+function Shell({ onSignOut }: { onSignOut: () => void }) {
+  const nav = useNavigate()
+  return (
+    <div className="shell">
+      <div className="column">
+        <header className="topbar">
+          <img className="mark" src="/assets/brand/mark.svg" alt="" />
+          <h1>Teacher</h1>
+          <span className="spacer" />
+          <button title="Sign out" aria-label="Sign out"
+                  onClick={() => { auth.signOut(); onSignOut(); nav('/') }}>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M10 17v-2H4V9h6V7l5 5zM14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5v-2h5V5h-5z" />
+            </svg>
+          </button>
+        </header>
+        <main className="main" style={{ paddingBottom: 'var(--sp-6)' }}>
+          <div className="wrap">
+            <Routes>
+              <Route path="/" element={<Classes />} />
+              <Route path="/class/:id/register" element={<Register />} />
+              <Route path="/class/:id/followups" element={<Followups />} />
+              <Route path="/class/:id/fees" element={<Fees />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}
+
+function App() {
+  const [signedIn, setSignedIn] = useState(() => Boolean(tokens.access))
+  return signedIn
+    ? <Shell onSignOut={() => setSignedIn(false)} />
+    : <SignIn onDone={() => setSignedIn(true)} />
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter basename="/staff">
+      <App />
+    </BrowserRouter>
+  </StrictMode>,
+)
