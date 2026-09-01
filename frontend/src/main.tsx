@@ -1,0 +1,63 @@
+import { StrictMode, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Routes, Route, NavLink, Navigate } from 'react-router-dom'
+import { tokens } from './lib/api'
+import { Icon } from './components/ui'
+import SignIn from './screens/SignIn'
+import Home from './screens/Home'
+import Fees from './screens/Fees'
+import ChildDetail from './screens/ChildDetail'
+import Profile from './screens/Profile'
+import './app.css'
+
+function Shell({ onSignOut }: { onSignOut: () => void }) {
+  return (
+    <div className="shell">
+      {/* Bottom tabs on a phone, a rail on a wide screen — same markup, moved by CSS. */}
+      <nav className="tabs" aria-label="Sections">
+        <NavLink to="/" end><Icon name="home" />Children</NavLink>
+        <NavLink to="/fees"><Icon name="wallet" />Fees</NavLink>
+        <NavLink to="/profile"><Icon name="user" />You</NavLink>
+      </nav>
+
+      <div className="column">
+        <header className="topbar">
+          <img className="mark" src="/assets/brand/mark.svg" alt="" />
+          <h1>Parent Portal</h1>
+          <span className="spacer" />
+        </header>
+
+        <main className="main">
+          <div className="wrap">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/fees" element={<Fees />} />
+              <Route path="/child/:id" element={<ChildDetail />} />
+              <Route path="/profile" element={<Profile onSignOut={onSignOut} />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </div>
+        </main>
+      </div>
+    </div>
+  )
+}
+
+function App() {
+  // A token in storage is enough to render the shell. If it turns out to be stale the
+  // first API call refreshes it, and only a failed refresh returns here — so a returning
+  // parent does not see the sign-in form flash before their data appears.
+  const [signedIn, setSignedIn] = useState(() => Boolean(tokens.access))
+
+  return signedIn
+    ? <Shell onSignOut={() => setSignedIn(false)} />
+    : <SignIn onDone={() => setSignedIn(true)} />
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter basename="/portal">
+      <App />
+    </BrowserRouter>
+  </StrictMode>,
+)

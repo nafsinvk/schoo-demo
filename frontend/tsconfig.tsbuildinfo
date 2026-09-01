@@ -1,0 +1,1 @@
+{"root":["./src/main.tsx","./src/components/ui.tsx","./src/lib/api.ts","./src/lib/format.ts","./src/screens/childdetail.tsx","./src/screens/fees.tsx","./src/screens/home.tsx","./src/screens/profile.tsx","./src/screens/signin.tsx"],"version":"5.9.3"}

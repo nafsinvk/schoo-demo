@@ -1,0 +1,229 @@
+/* ============================================================================
+   Parent app.
+
+   Colour comes from the server's tokens.css, imported by index.html at runtime,
+   so the app and the admin portal cannot drift and a white-label reskin is still
+   one file. Nothing here defines a hex value.
+   ========================================================================= */
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+/* ── layout ──────────────────────────────────────────────────────────────── */
+
+.shell { display: flex; flex-direction: column; min-height: 100%; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--surface-inverse);
+  color: var(--text-inverse);
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: max(var(--sp-3), env(safe-area-inset-top)) var(--sp-4) var(--sp-3);
+  box-shadow: var(--shadow-sm);
+}
+.topbar h1 { font-size: 1.05rem; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
+.topbar .spacer { flex: 1; }
+.topbar button {
+  background: transparent; border: 0; color: var(--text-inverse);
+  padding: var(--sp-2); border-radius: var(--r-sm); cursor: pointer;
+  display: inline-flex; align-items: center;
+}
+.topbar button:hover { background: rgba(255,255,255,.12); }
+.topbar .mark { width: 26px; height: 26px; border-radius: 6px; }
+
+.main { flex: 1; padding: var(--sp-4); padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+.wrap { max-width: 1080px; margin: 0 auto; width: 100%; }
+
+/* Bottom tabs on a phone. On a wide screen the same links become a rail, so the
+   markup does not change — only where it sits. */
+.tabs {
+  position: fixed; inset: auto 0 0 0; z-index: 20;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs a {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 10px 4px; text-decoration: none;
+  color: var(--text-muted); font-size: .68rem; font-weight: 600;
+  letter-spacing: .02em;
+}
+.tabs a.active { color: var(--accent); }
+.tabs svg { width: 21px; height: 21px; }
+
+@media (min-width: 900px) {
+  .shell { flex-direction: row; }
+  .tabs {
+    position: sticky; inset: 0 auto 0 0; height: 100vh; width: 232px;
+    grid-auto-flow: row; grid-auto-rows: max-content; align-content: start;
+    gap: 4px; padding: var(--sp-4) var(--sp-3);
+    border-top: 0; border-right: 1px solid var(--border);
+  }
+  .tabs a {
+    flex-direction: row; justify-content: flex-start; gap: var(--sp-3);
+    padding: 10px var(--sp-3); border-radius: var(--r-md); font-size: .92rem;
+  }
+  .tabs a.active { background: var(--accent-subtle); }
+  .column { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .main { padding: var(--sp-5); padding-bottom: var(--sp-6); }
+  .topbar { padding: var(--sp-4) var(--sp-5); }
+}
+
+/* ── surfaces ────────────────────────────────────────────────────────────── */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+.card + .card { margin-top: var(--sp-3); }
+.card-pad { padding: var(--sp-4); }
+
+.stack { display: flex; flex-direction: column; gap: var(--sp-3); }
+.row { display: flex; align-items: center; gap: var(--sp-3); }
+.between { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+
+.grid {
+  display: grid; gap: var(--sp-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+
+h2 { font-size: 1.3rem; margin: 0 0 var(--sp-3); letter-spacing: -0.02em; }
+h3 { font-size: 1rem; margin: 0; font-weight: 650; }
+.muted { color: var(--text-muted); font-size: .875rem; }
+.tiny { color: var(--text-subtle); font-size: .78rem; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ── the child card ──────────────────────────────────────────────────────── */
+
+.avatar {
+  width: 44px; height: 44px; border-radius: var(--r-full); flex: none;
+  background: var(--accent-subtle); color: var(--accent);
+  display: grid; place-items: center; font-weight: 700; font-size: .95rem;
+}
+.child-link { text-decoration: none; color: inherit; display: block; }
+.child-link:hover .card { border-color: var(--accent-border); box-shadow: var(--shadow-sm); }
+
+/* ── figures ─────────────────────────────────────────────────────────────── */
+
+.figure { display: flex; flex-direction: column; gap: 2px; }
+.figure .value { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.figure .label { font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); font-weight: 600; }
+
+.hero {
+  background: linear-gradient(135deg, var(--brand-600), var(--brand-800));
+  color: var(--text-inverse);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+}
+.hero .value { font-size: 2rem; }
+.hero .label { color: rgba(255,255,255,.72); }
+
+/* ── chips ───────────────────────────────────────────────────────────────── */
+
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: .72rem; font-weight: 650; padding: 3px 9px;
+  border-radius: var(--r-full); white-space: nowrap;
+}
+.chip-ok      { background: var(--ok-surface);     color: var(--ok); }
+.chip-warn    { background: var(--warn-surface);   color: var(--warn); }
+.chip-danger  { background: var(--danger-surface); color: var(--danger); }
+.chip-neutral { background: var(--surface-sunken); color: var(--text-muted); }
+.chip-accent  { background: var(--accent-subtle);  color: var(--accent); }
+
+/* ── controls ────────────────────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  border: 1px solid transparent; border-radius: var(--r-md);
+  padding: 11px var(--sp-4); font: inherit; font-weight: 600; font-size: .94rem;
+  cursor: pointer; text-decoration: none;
+  transition: background-color var(--t-fast), border-color var(--t-fast);
+}
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: var(--text-on-brand); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-quiet { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+.btn-quiet:hover:not(:disabled) { background: var(--surface-sunken); }
+.btn-block { width: 100%; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: .85rem; font-weight: 600; color: var(--text-muted); }
+.field input {
+  font: inherit; padding: 11px var(--sp-3);
+  border: 1px solid var(--border-strong); border-radius: var(--r-md);
+  background: var(--surface); color: var(--text);
+}
+.field input:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: none; box-shadow: var(--focus-ring); border-radius: var(--r-sm);
+}
+
+/* ── segmented control ───────────────────────────────────────────────────── */
+
+.segments {
+  display: flex; gap: 2px; padding: 3px;
+  background: var(--surface-sunken); border-radius: var(--r-md);
+  overflow-x: auto;
+}
+.segments button {
+  flex: 1; white-space: nowrap; border: 0; background: transparent;
+  font: inherit; font-size: .86rem; font-weight: 600; color: var(--text-muted);
+  padding: 8px var(--sp-3); border-radius: calc(var(--r-md) - 3px); cursor: pointer;
+}
+.segments button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-xs); }
+
+/* ── lists ───────────────────────────────────────────────────────────────── */
+
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border); }
+.list li:last-child { border-bottom: 0; }
+
+/* ── attendance bar ──────────────────────────────────────────────────────── */
+
+.meter { height: 8px; border-radius: var(--r-full); background: var(--surface-sunken); overflow: hidden; display: flex; }
+.meter span { display: block; height: 100%; }
+.meter .present { background: var(--ok); }
+.meter .late    { background: var(--warn); }
+.meter .absent  { background: var(--danger); }
+
+/* ── states ──────────────────────────────────────────────────────────────── */
+
+.empty { text-align: center; padding: var(--sp-6) var(--sp-4); color: var(--text-muted); }
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--n-100) 37%, var(--surface-sunken) 63%);
+  background-size: 400% 100%; animation: shimmer 1.4s ease infinite;
+  border-radius: var(--r-sm);
+}
+@keyframes shimmer { 0% { background-position: 100% 50% } 100% { background-position: 0 50% } }
+
+.banner { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); font-size: .9rem; }
+.banner-danger { background: var(--danger-surface); color: var(--danger); border: 1px solid var(--danger-border); }
+.banner-ok { background: var(--ok-surface); color: var(--ok); border: 1px solid var(--ok-border); }
+
+/* ── sign in ─────────────────────────────────────────────────────────────── */
+
+.signin { min-height: 100%; display: grid; place-items: center; padding: var(--sp-4); }
+.signin .card { width: 100%; max-width: 400px; padding: var(--sp-5); }
+.signin .brand { display: flex; align-items: center; gap: var(--sp-3); justify-content: center; margin-bottom: var(--sp-5); }
+.signin .brand img { width: 40px; height: 40px; border-radius: 9px; }
+.signin .brand span { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

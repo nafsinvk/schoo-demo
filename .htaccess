@@ -33,6 +33,18 @@ php_value error_log logs/php_error.log
 # Application internals are never served directly — everything routes through index.php.
 RedirectMatch 404 ^/(app|src|vendor|migrations|tools|storage|\.attic|\.git)(/|$)
 
+# --- Parent portal (single-page app at /portal) ---
+# The SPA does its own routing, so /portal/anything must return its index.html unless the
+# path is a real file. Without this, refreshing on /app/child/12 is a 404 — the classic
+# way an SPA looks broken only after a reload.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} ^/portal/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ /portal/index.html [L]
+</IfModule>
+
 # --- Rewrite Rules for Routing ---
 <IfModule mod_rewrite.c>
     RewriteEngine On

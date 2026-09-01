@@ -7,6 +7,11 @@
 /vendor/
 node_modules/
 
+# The parent app's built output IS committed. Hostinger shared hosting has no Node and
+# cannot build on deploy, so /portal has to arrive ready to serve. Build it locally with
+# `npm --prefix frontend run build` and commit what changes.
+!/portal/
+
 # ── Local development only ────────────────────────────────────────────────
 /router.php
 /start-local.sh
