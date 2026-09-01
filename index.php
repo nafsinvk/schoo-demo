@@ -168,6 +168,23 @@ $router->addRoute('GET', '/admin/classes/edit/{class_id}', 'ClassController@edit
 $router->addRoute('POST', '/admin/classes/update', 'ClassController@update');
 // public_html/index.php
 
+// --- PARENT API (JWT) -------------------------------------------------------
+// Versioned so a breaking change can ship alongside this one rather than replacing it
+// under the feet of an installed app. Everything here is JSON; nothing renders a view.
+$router->addRoute('POST', '/api/v1/auth/login',    'Api\\ParentAuthApiController@login');
+$router->addRoute('POST', '/api/v1/auth/refresh',  'Api\\ParentAuthApiController@refresh');
+$router->addRoute('POST', '/api/v1/auth/logout',   'Api\\ParentAuthApiController@logout');
+$router->addRoute('POST', '/api/v1/auth/forgot',   'Api\\ParentAuthApiController@forgot');
+$router->addRoute('GET',  '/api/v1/auth/me',       'Api\\ParentAuthApiController@me');
+
+$router->addRoute('GET',   '/api/v1/children',                       'Api\\ParentApiController@children');
+$router->addRoute('GET',   '/api/v1/children/{id}',                  'Api\\ParentApiController@child');
+$router->addRoute('GET',   '/api/v1/children/{id}/fees',             'Api\\ParentApiController@fees');
+$router->addRoute('GET',   '/api/v1/children/{id}/payments',         'Api\\ParentApiController@payments');
+$router->addRoute('GET',   '/api/v1/children/{id}/attendance',       'Api\\ParentApiController@attendance');
+$router->addRoute('GET',   '/api/v1/children/{id}/timetable',        'Api\\ParentApiController@timetable');
+$router->addRoute('PATCH', '/api/v1/profile',                        'Api\\ParentApiController@updateProfile');
+
 // --- PARENT AUTHENTICATION & ONBOARDING ROUTES ---
 $router->addRoute('GET', '/parent/login', 'ParentAuthController@showLoginForm');
 $router->addRoute('POST', '/parent/login', 'ParentAuthController@login');

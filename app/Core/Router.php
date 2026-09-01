@@ -37,7 +37,21 @@ class Router
             }
         }
 
-        // No route found
+        // No route found. An API client parsing JSON should not be handed a page of HTML,
+        // and a preflight should never 404 — the browser reads that as "CORS denied" and
+        // the real request is never sent, which looks like a broken endpoint.
+        if (str_starts_with($uri, '/api/')) {
+            if ($method === 'OPTIONS') {
+                http_response_code(204);
+                exit();
+            }
+            http_response_code(404);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['error' => ['code' => 'no_such_endpoint',
+                'message' => "No endpoint for {$method} {$uri}."]]);
+            exit();
+        }
+
         http_response_code(404);
         echo "404 Not Found";
         exit();

@@ -71,6 +71,15 @@ class Csrf
             return;
         }
 
+        // The JSON API authenticates with a bearer token in the Authorization header,
+        // which a browser never attaches to a cross-origin request on its own. There is
+        // therefore no request to forge: CSRF protection assumes an ambient credential
+        // (a cookie) and this API deliberately has none. Cookie-authenticated routes are
+        // unaffected — this exemption is scoped to /api/.
+        if (str_starts_with($path, '/api/')) {
+            return;
+        }
+
         $supplied = $_POST[self::FIELD_NAME] ?? $_SERVER[self::HEADER_NAME] ?? '';
 
         // JSON bodies (the merge/correct subscription endpoints) send the header instead.
