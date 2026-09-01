@@ -58,17 +58,17 @@ try {
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest-admin.json">
     
-    <link rel="stylesheet" href="<?= APP_URL; ?>css/tokens.css">
+    <link rel="stylesheet" href="<?= asset_url('css/tokens.css') ?>">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?= APP_URL; ?>css/style.css">
+    <link rel="stylesheet" href="<?= asset_url('css/style.css') ?>">
     <?php if (!empty($page_extra_css)): ?>
     <link rel="stylesheet" href="<?= APP_URL . htmlspecialchars($page_extra_css, ENT_QUOTES); ?>">
     <?php endif; ?>
-    <link rel="stylesheet" media="print" href="<?= APP_URL; ?>css/print.css">
-    <link rel="stylesheet" media="print" href="<?= APP_URL; ?>css/receipt-print.css">
+    <link rel="stylesheet" media="print" href="<?= asset_url('css/print.css') ?>">
+    <link rel="stylesheet" media="print" href="<?= asset_url('css/receipt-print.css') ?>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="<?= APP_URL; ?>css/ui.css">
+    <link rel="stylesheet" href="<?= asset_url('css/ui.css') ?>">
 
     <!-- Removed inline style block -->
 </head>

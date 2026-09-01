@@ -45,3 +45,26 @@ define('MAIL_FROM_NAME', ($_ENV['MAIL_FROM_NAME'] ?? '') ?: APP_INSTITUTION); //
 
 define('APP_CURRENCY_SYMBOL', 'BHD '); // Or '€', '£', '₹', etc.
 define('APP_CURRENCY_CODE', 'BHD'); // e.g., 'USD', 'EUR', 'GBP' (optional, for context)
+
+
+/**
+ * A URL for a local asset, versioned by the file's own modification time.
+ *
+ *     <link rel="stylesheet" href="<?= asset_url('css/tokens.css') ?>">
+ *     -> https://demo.schoo.ae/css/tokens.css?v=1756704412
+ *
+ * Two problems this solves at once. Without any version, a deployment that changes CSS
+ * reaches returning visitors as a half-applied redesign, because their browser keeps
+ * serving the copy it already has. With ?v=time(), which one stylesheet was using, the
+ * URL changes on every request and the file is never cached at all.
+ *
+ * mtime changes exactly when the file does, which is the behaviour wanted in both cases.
+ */
+function asset_url(string $path): string
+{
+    $path = ltrim($path, '/');
+    $file = dirname(__DIR__, 2) . '/' . $path;
+    $url  = rtrim(APP_URL, '/') . '/' . $path;
+
+    return is_file($file) ? $url . '?v=' . filemtime($file) : $url;
+}
