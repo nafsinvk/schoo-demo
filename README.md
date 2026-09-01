@@ -53,10 +53,20 @@ Every account in the demo uses the password **`demo1234`**.
 | Portal | Sign in with |
 |---|---|
 | Admin — `/admin/login` | `admin1` (super admin), `admin2`, `admin3` |
-| Teacher — `/teacher/login` | any teacher e-mail from the staff list |
+| Teacher — `/teacher/login` | any teacher e-mail from Staff Management |
 | Parent — `/parent/login` | any parent e-mail from the student list |
 
-Teacher and parent addresses are all `something@example.com`, visible in the admin screens.
+**Every** account works, not a chosen few — all 557 parents and all 44 staff. Whoever is
+being shown around can copy any address off an admin screen and it will sign in. Addresses
+are all `@example.com`.
+
+Three parents with several children and a long payment history, if you want one to hand:
+
+| | Children |
+|---|---|
+| `kareem.bakr202@example.com` | Elias, Maryam and Nadia Bakr |
+| `amir.nasser110@example.com` | Idris, Sami and Sufyan Nasser |
+| `yasmin.haddad447@example.com` | Basma, Lina and Zeina Haddad |
 
 ---
 

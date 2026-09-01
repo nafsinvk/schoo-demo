@@ -345,8 +345,12 @@ step('login table credentials', fn() => $pdo->exec(
 step('staff.password', fn() => $pdo->exec(
     "UPDATE staff SET password = 'demo1234' WHERE password IS NOT NULL AND password <> ''"));
 
+// EVERY parent gets a working password, not only the ones who had set one in production.
+// A demo where 25 of 557 parent addresses work is worse than useless: whoever is being
+// shown around copies an address off the admin screen, it fails, and the portal looks
+// broken rather than empty.
 step('parents.password_hash', function () use ($pdo) {
-    $st = $pdo->prepare("UPDATE parents SET password_hash = :h WHERE password_hash IS NOT NULL AND password_hash <> ''");
+    $st = $pdo->prepare("UPDATE parents SET password_hash = :h");
     $st->execute([':h' => password_hash('demo1234', PASSWORD_DEFAULT)]);
     return $st->rowCount();
 });
@@ -456,7 +460,7 @@ step('passwords set to demo1234', function () use ($pdo) {
     $n  = $pdo->prepare("UPDATE rs_admins SET password_hash = :h, must_change_password = 0");
     $n->execute([':h' => $hash]);
     $m = $n->rowCount();
-    $p = $pdo->prepare("UPDATE parents SET password = :h WHERE password IS NOT NULL AND password <> ''");
+    $p = $pdo->prepare("UPDATE parents SET password = :h");
     $p->execute([':h' => $hash]);
     return $m + $p->rowCount();
 });
