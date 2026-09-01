@@ -72,7 +72,11 @@ export default function AddStudent() {
                   </li>
                 ))}
               </ul>
-            ) : <Empty>Nobody found who is not already in this class.</Empty>
+            ) : (
+              <Empty tone="none" title="No match">
+                Nobody by that name is available to add — they may already be in this class.
+              </Empty>
+            )
           )}
         </div>
       </Card>

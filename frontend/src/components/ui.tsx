@@ -14,8 +14,41 @@ export const Figure = ({ label, value }: { label: string; value: ReactNode }) =>
   <div className="figure"><span className="value num">{value}</span><span className="label">{label}</span></div>
 )
 
-export const Empty = ({ children }: { children: ReactNode }) => (
-  <div className="empty">{children}</div>
+/**
+ * An empty state.
+ *
+ * `tone` is the important part. Half of these are good news — nothing outstanding, nobody
+ * to follow up — and dressing them the same as "nothing here yet" tells a parent who has
+ * paid everything that something is missing. A settled state gets a tick and warm
+ * colour; a genuinely empty one gets a muted mark and, wherever there is one, the next
+ * thing to do.
+ */
+export const Empty = ({ tone = 'empty', title, children, action }: {
+  tone?: 'empty' | 'done' | 'none'
+  title?: string
+  children?: ReactNode
+  action?: ReactNode
+}) => (
+  <div className={`empty empty-${tone}`}>
+    <span className="empty-mark" aria-hidden="true">
+      {tone === 'done' ? (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
+             strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+      ) : tone === 'none' ? (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+             strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.6-3.6" /></svg>
+      ) : (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+             strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
+          <path d="M3.5 10h17M8 3v4M16 3v4" />
+        </svg>
+      )}
+    </span>
+    {title && <p className="empty-title">{title}</p>}
+    {children && <p className="empty-body">{children}</p>}
+    {action && <div className="empty-action">{action}</div>}
+  </div>
 )
 
 export const Loading = ({ rows = 3 }: { rows?: number }) => (

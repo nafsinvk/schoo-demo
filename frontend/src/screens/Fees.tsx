@@ -27,7 +27,10 @@ export default function Fees() {
       </div>
 
       {!owing.length
-        ? <Card><Empty>Nothing outstanding across your children.</Empty></Card>
+        ? <Card><Empty tone="done" title="All paid up"
+                       action={<Link className="btn btn-quiet" to="/">See your children</Link>}>
+            Nothing is outstanding. Receipts stay available under each child's Payments tab.
+          </Empty></Card>
         : owing.map(c => (
             <Link key={c.id} to={`/child/${c.id}`} className="child-link">
               <Card>

@@ -65,7 +65,11 @@ function Fees({ id }: { id: string }) {
   const [d, setD] = useState<{ items: FeeItem[]; total: number } | null>(null)
   useEffect(() => { api<any>(`/children/${id}/fees`).then(setD).catch(() => setD({ items: [], total: 0 })) }, [id])
   if (!d) return <Loading rows={2} />
-  if (!d.items.length) return <Card><Empty>Nothing outstanding. Thank you.</Empty></Card>
+  if (!d.items.length) return (
+    <Card><Empty tone="done" title="Nothing outstanding">
+      This child's fees are settled. Thank you.
+    </Empty></Card>
+  )
 
   return (
     <Card pad={false}>
@@ -97,7 +101,12 @@ function Register({ id }: { id: string }) {
   const [d, setD] = useState<Register | null>(null)
   useEffect(() => { api<Register>(`/children/${id}/attendance`).then(setD).catch(() => setD(null)) }, [id])
   if (!d) return <Loading rows={3} />
-  if (!d.records.length) return <Card><Empty>No attendance has been recorded this year.</Empty></Card>
+  if (!d.records.length) return (
+    <Card><Empty title="No attendance yet">
+      Nothing has been marked for this school year. It appears here as soon as the teacher
+      takes the register.
+    </Empty></Card>
+  )
 
   const tone = (s: string) => s === 'present' ? 'ok' : s === 'late' ? 'warn' : 'danger'
 
@@ -128,7 +137,11 @@ function Timetable({ id }: { id: string }) {
   const [d, setD] = useState<Week | null>(null)
   useEffect(() => { api<Week>(`/children/${id}/timetable`).then(setD).catch(() => setD({ week: [] })) }, [id])
   if (!d) return <Loading rows={2} />
-  if (!d.week.length) return <Card><Empty>No timetable has been published for this class.</Empty></Card>
+  if (!d.week.length) return (
+    <Card><Empty title="No timetable published">
+      The school has not published a timetable for this class yet.
+    </Empty></Card>
+  )
 
   return (
     <div className="stack">
@@ -156,7 +169,12 @@ function Payments({ id }: { id: string }) {
   const [d, setD] = useState<{ payments: Payment[]; total_paid: number } | null>(null)
   useEffect(() => { api<any>(`/children/${id}/payments`).then(setD).catch(() => setD({ payments: [], total_paid: 0 })) }, [id])
   if (!d) return <Loading rows={3} />
-  if (!d.payments.length) return <Card><Empty>No payments recorded yet.</Empty></Card>
+  if (!d.payments.length) return (
+    <Card><Empty title="No payments yet">
+      Payments appear here once the office records them, each with a receipt you can
+      download.
+    </Empty></Card>
+  )
 
   return (
     <div className="stack">

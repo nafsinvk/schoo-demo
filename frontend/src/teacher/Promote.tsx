@@ -54,7 +54,10 @@ export default function Promote() {
       <h2>Promote students</h2>
       {note && <Banner tone={note.tone}>{note.text}</Banner>}
       {!d ? null : !d.targets.length ? (
-        <Card><Empty>There is no class to promote into from here.</Empty></Card>
+        <Card><Empty tone="none" title="Nowhere to promote to">
+          No onward class is set up for this one. The office configures which classes
+          follow which.
+        </Empty></Card>
       ) : (
         <>
           <Card>

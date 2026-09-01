@@ -36,7 +36,9 @@ export default function Records() {
       </Card>
 
       {!d ? <Loading rows={3} /> : !d.records?.length ? (
-        <Card><Empty>No attendance was recorded in this period.</Empty></Card>
+        <Card><Empty tone="none" title="Nothing in this period">
+          No register was taken between these dates. Try widening the range.
+        </Empty></Card>
       ) : (
         <Card pad={false}>
           <div className="scroll-x">

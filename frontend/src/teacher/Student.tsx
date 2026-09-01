@@ -168,7 +168,11 @@ function Attendance({ classId, sid }: { classId: string; sid: string }) {
   const [d, setD] = useState<any>(null)
   useEffect(() => { api<any>(`/classes/${classId}/students/${sid}/attendance`).then(setD).catch(() => setD({ records: [] })) }, [classId, sid])
   if (!d) return <Loading rows={3} />
-  if (!d.records?.length) return <Card><Empty>No attendance recorded for this student.</Empty></Card>
+  if (!d.records?.length) return (
+    <Card><Empty title="No attendance yet">
+      Nothing has been marked for this student this year.
+    </Empty></Card>
+  )
 
   const s = d.stats ?? {}
   const tone = (x: string) => x === 'present' ? 'ok' : x === 'late' ? 'warn' : 'danger'
@@ -199,7 +203,11 @@ function Payments({ classId, sid }: { classId: string; sid: string }) {
   const [d, setD] = useState<any>(null)
   useEffect(() => { api<any>(`/classes/${classId}/students/${sid}/payments`).then(setD).catch(() => setD({ payments: [] })) }, [classId, sid])
   if (!d) return <Loading rows={3} />
-  if (!d.payments?.length) return <Card><Empty>No payments recorded.</Empty></Card>
+  if (!d.payments?.length) return (
+    <Card><Empty title="No payments yet">
+      The office has not recorded any payments for this student.
+    </Empty></Card>
+  )
 
   return (
     <div className="stack">

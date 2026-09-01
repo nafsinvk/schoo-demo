@@ -45,7 +45,10 @@ export default function Followups() {
       {note && <Banner tone={note.tone}>{note.text}</Banner>}
 
       {!list?.length ? (
-        <Card><Empty>Nobody needs following up. Everyone has been attending.</Empty></Card>
+        <Card><Empty tone="done" title="Nobody to follow up">
+          Everyone in this class has been attending. Anyone who misses several classes in a
+          row will appear here.
+        </Empty></Card>
       ) : list.map(f => (
         <Card key={f.student_id}>
           <div className="stack">

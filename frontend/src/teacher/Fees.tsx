@@ -23,7 +23,9 @@ export default function Fees() {
       <h2>Outstanding fees</h2>
 
       {!d.students.length ? (
-        <Card><Empty>Nobody in this class has fees outstanding.</Empty></Card>
+        <Card><Empty tone="done" title="All fees settled">
+          Nobody in this class has anything outstanding.
+        </Empty></Card>
       ) : (
         <>
           <Card>

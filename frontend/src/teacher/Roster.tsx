@@ -51,7 +51,11 @@ export default function Roster() {
       </div>
 
       {bucket === 'left' ? (
-        !d.terminated.length ? <Card><Empty>Nobody has left this class.</Empty></Card> : (
+        !d.terminated.length ? (
+          <Card><Empty tone="done" title="Nobody has left">
+            No student has been withdrawn from this class.
+          </Empty></Card>
+        ) : (
           <Card pad={false}><ul className="list">
             {d.terminated.map(t => (
               <li key={t.id} className="between">
@@ -62,7 +66,18 @@ export default function Roster() {
           </ul></Card>
         )
       ) : !rows.length ? (
-        <Card><Empty>No students in this list.</Empty></Card>
+        <Card>
+          {bucket === 'current' ? (
+            <Empty title="No students yet"
+                   action={<Link className="btn btn-primary" to={`/class/${id}/add`}>Add a student</Link>}>
+              Nobody is enrolled in this class for the selected dates.
+            </Empty>
+          ) : (
+            <Empty tone="none" title="Nothing here">
+              No student's enrolment has ended within these dates.
+            </Empty>
+          )}
+        </Card>
       ) : (
         <Card pad={false}><ul className="list">
           {rows.map(s => {

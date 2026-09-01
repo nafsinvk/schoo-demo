@@ -87,7 +87,13 @@ export default function Register() {
         </div>
       )}
 
-      {!total ? <Card><Empty>No students are enrolled in this class today.</Empty></Card> : (
+      {!total ? (
+        <Card><Empty title="Nobody to mark"
+                     action={<Link className="btn btn-primary" to={`/class/${id}/students`}>Manage students</Link>}>
+          No student is enrolled in this class on this date. Check the date above, or add
+          students to the class.
+        </Empty></Card>
+      ) : (
         <div className="stack" style={{ gap: 8 }}>
           {shown.map(s => (
             <Card key={s.id} pad={false}>
