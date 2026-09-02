@@ -160,6 +160,12 @@ $router->addRoute('POST', '/admin/fees/student/{student_id}/terminate',        '
 $router->addRoute('GET',  '/admin/settings/schedule', 'SchoolSettingsController@schedule');
 $router->addRoute('POST', '/admin/settings/schedule', 'SchoolSettingsController@saveSchedule');
 
+// Subjects per class, and the teacher who usually takes each. The timetable pre-fills
+// its slot teacher from here.
+$router->addRoute('GET',  '/admin/subjects',                    'SubjectController@index');
+$router->addRoute('POST', '/admin/subjects/save',               'SubjectController@save');
+$router->addRoute('GET',  '/admin/subjects/retire/{subject_id}','SubjectController@retire');
+
 $router->addRoute('GET', '/admin/timetable', 'TimetableController@index');
 $router->addRoute('POST', '/admin/timetable/save', 'TimetableController@save');
 

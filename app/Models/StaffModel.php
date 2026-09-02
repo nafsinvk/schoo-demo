@@ -27,7 +27,14 @@ public function getAllStaff(array $filters = []): array
         SELECT 
             s.idStaff, s.name, s.email, s.phone, s.status,
             a.id as admin_id, -- <-- CRITICAL: Select the admin ID
-            GROUP_CONCAT(c.name SEPARATOR ', ') as assigned_classes
+            GROUP_CONCAT(DISTINCT c.name ORDER BY c.name SEPARATOR ', ') as assigned_classes,
+            -- What they actually teach, derived from the timetable rather than stored.
+            -- A separate teacher-subject table would be a second thing to keep in step
+            -- with the timetable, and the two would eventually disagree.
+            (SELECT GROUP_CONCAT(DISTINCT sj.name ORDER BY sj.name SEPARATOR ', ')
+               FROM class_timetable ct
+               JOIN subject sj ON sj.idSubject = ct.idSubject
+              WHERE ct.idStaff = s.idStaff) as teaches
         FROM {$this->table} s
         LEFT JOIN rs_admins a ON s.idStaff = a.staff_id -- Join to check for a login
         LEFT JOIN staff_class sc ON s.idStaff = sc.idStaff

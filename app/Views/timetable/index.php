@@ -153,6 +153,7 @@
                                         <option value="">-- Subject --</option>
                                         <?php foreach ($classSubjects as $sub): ?>
                                             <option value="<?= $sub['idSubject']; ?>"
+                                                data-teacher="<?= (int) ($sub['idStaff'] ?? 0); ?>"
                                                 <?= ($slot['idSubject'] ?? null) == $sub['idSubject'] ? 'selected' : ''; ?>>
                                                 <?= htmlspecialchars($sub['name']); ?>
                                             </option>
@@ -169,7 +170,7 @@
                                            style="<?= $hasCustomSubject ? '' : 'display:none;'; ?>">
 
                                     <!-- Subject Teacher: any active staff member can be assigned -->  
-                                    <select name="timetable[<?= $dayNum; ?>][<?= $period; ?>][staff_id]" class="form-select form-select-sm">
+                                    <select name="timetable[<?= $dayNum; ?>][<?= $period; ?>][staff_id]" class="form-select form-select-sm slot-teacher">
                                         <option value="">-- Subject Teacher --</option>
                                         <?php foreach ($allActiveStaff as $teacher): ?>
                                             <option value="<?= $teacher['idStaff']; ?>"
@@ -233,4 +234,24 @@
             }
         });
     });
+</script>
+<script>
+(function () {
+  /* Choosing a subject fills in the teacher who usually takes it — set once per class on
+     the Subjects screen — so a full week is a subject per cell rather than two.
+     It only fills a cell that is still empty: an override put in for cover is not undone
+     by re-picking the same subject. */
+  document.querySelectorAll('.subject-select').forEach(function (select) {
+    select.addEventListener('change', function () {
+      var cell = select.closest('td');
+      if (!cell) return;
+      var teacher = cell.querySelector('.slot-teacher');
+      if (!teacher || teacher.value) return;
+
+      var opt = select.options[select.selectedIndex];
+      var id  = opt && opt.dataset ? opt.dataset.teacher : '';
+      if (id && id !== '0') teacher.value = id;
+    });
+  });
+})();
 </script>

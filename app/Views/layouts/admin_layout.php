@@ -200,6 +200,10 @@ try {
                        class="<?= str_contains($_SERVER['REQUEST_URI'], '/admin/classes') ? 'active' : ''; ?>"
                        data-desc="batches groups class list manage enroll">
                     <i class="fas fa-chalkboard me-2"></i>Classes</a></li>
+                <li><a href="/admin/subjects"
+                       class="<?= str_contains($_SERVER['REQUEST_URI'], '/admin/subjects') ? 'active' : ''; ?>"
+                       data-desc="subjects teacher assignment lessons curriculum">
+                    <i class="fas fa-book-open me-2"></i>Subjects</a></li>
                 <li><a href="/admin/timetable"
                        class="<?= str_contains($_SERVER['REQUEST_URI'], '/admin/timetable') ? 'active' : ''; ?>"
                        data-desc="schedule timing slots timetable sessions">

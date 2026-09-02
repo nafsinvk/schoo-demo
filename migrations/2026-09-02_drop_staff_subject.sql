@@ -1,0 +1,23 @@
+-- Remove the unused staff_subject table
+--
+-- A many-to-many between staff and subject, created for the question "which subjects does
+-- this teacher teach" and never wired up: zero rows, zero references anywhere in the
+-- codebase, and no foreign key pointing at it.
+--
+-- It is dropped rather than left alone because a plausible-looking empty table is an
+-- invitation. The next person to be asked that question finds it, populates it, and now
+-- there are two answers — one in this table and one in the timetable — which will
+-- eventually disagree.
+--
+-- The answer is derived instead:
+--
+--   SELECT DISTINCT sj.name
+--     FROM class_timetable ct
+--     JOIN subject sj ON sj.idSubject = ct.idSubject
+--    WHERE ct.idStaff = ?
+--
+-- A teacher teaches what they are timetabled to teach. That cannot drift, because there
+-- is nowhere for it to drift to. subject.idStaff remains, as the *usual* teacher a slot
+-- is pre-filled from — a default, not a second source of truth.
+
+DROP TABLE IF EXISTS staff_subject;

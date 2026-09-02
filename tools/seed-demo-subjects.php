@@ -42,17 +42,46 @@ $staffByClass = [];
 foreach ($db->query("SELECT idClasses, idStaff FROM staff_class")->fetchAll(PDO::FETCH_ASSOC) as $r) {
     $staffByClass[(int) $r['idClasses']][] = (int) $r['idStaff'];
 }
-$anyStaff = $db->query("SELECT idStaff FROM staff LIMIT 40")->fetchAll(PDO::FETCH_COLUMN);
+$anyStaff = $db->query(
+    "SELECT idStaff FROM staff WHERE status = 'active' AND termination_date IS NULL ORDER BY idStaff"
+)->fetchAll(PDO::FETCH_COLUMN);
+
+/* A teacher is a subject specialist, not a generalist for one class.
+ *
+ * The first version handed each class its own teachers round-robin across every subject,
+ * so the staff list showed every teacher teaching all eleven — which is not what a school
+ * looks like and demos badly. Instead each subject gets a small pool of specialists, and
+ * a class draws its teacher for that subject from that pool. Two or three subjects each,
+ * across several classes, which is what a real timetable produces. */
+$specialists = [];
+$allSubjectNames = array_values(array_unique(array_merge(PRIMARY, SENIOR)));
+foreach ($allSubjectNames as $i => $subjectName) {
+    $pool = [];
+    for ($k = 0; $k < 3 && $anyStaff; $k++) {
+        $pool[] = $anyStaff[($i * 3 + $k) % count($anyStaff)];
+    }
+    $specialists[$subjectName] = array_values(array_unique($pool));
+}
 
 $db->beginTransaction();
 
-// Retire the old rows rather than deleting: flag = 0 is how this schema hides things.
-$db->exec("UPDATE subject SET flag = 0 WHERE flag = 1");
+/* Reuse a subject that already exists for this class rather than retiring it and
+   inserting a fresh row. Retire-and-insert is right for a live edit — timetable slots
+   point at the old row — but wrong for a seed, which has to be safe to run twice. Three
+   runs of the earlier version left three generations of every subject. */
 $db->exec("DELETE FROM class_timetable");
+
+$existing = [];
+foreach ($db->query("SELECT idSubject, idClasses, name FROM subject")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+    $existing[$r['idClasses'] . '|' . $r['name']] = (int) $r['idSubject'];
+}
 
 $insSubject = $db->prepare(
     "INSERT INTO subject (name, idStaff, idClasses, type, flag, creation_date, update_date)
      VALUES (:n, :st, :c, 1, 1, NOW(), NOW())"
+);
+$updSubject = $db->prepare(
+    "UPDATE subject SET idStaff = :st, flag = 1, update_date = NOW() WHERE idSubject = :id"
 );
 $insSlot = $db->prepare(
     "INSERT INTO class_timetable
@@ -71,13 +100,24 @@ foreach ($classes as $class) {
 
     $subjectIds = [];
     foreach ($list as $i => $subjectName) {
-        $insSubject->execute([
-            ':n'  => $subjectName,
-            ':st' => $staff ? $staff[$i % count($staff)] : null,
-            ':c'  => $cid,
-        ]);
-        $subjectIds[] = ['id' => (int) $db->lastInsertId(), 'name' => $subjectName,
-                         'staff' => $staff ? $staff[$i % count($staff)] : null];
+        // Drawn from that subject's specialists, varied by class so one person does not
+        // hold every Grade's Mathematics.
+        $pool    = $specialists[$subjectName] ?? $staff;
+        $teacher = $pool ? $pool[$cid % count($pool)] : null;
+        $key     = $cid . '|' . $subjectName;
+
+        if (isset($existing[$key])) {
+            $updSubject->execute([':st' => $teacher, ':id' => $existing[$key]]);
+            $id = $existing[$key];
+        } else {
+            $insSubject->execute([':n' => $subjectName, ':st' => $teacher, ':c' => $cid]);
+            // Read on the next line after the INSERT: any statement in between, a plain
+            // SELECT included, resets lastInsertId() to 0.
+            $id = (int) $db->lastInsertId();
+            $existing[$key] = $id;
+        }
+
+        $subjectIds[] = ['id' => $id, 'name' => $subjectName, 'staff' => $teacher];
         $subjectRows++;
     }
 

@@ -49,6 +49,7 @@
                         <th>Email</th>
                         <th>Phone</th>
                         <th>Assigned Classes</th>
+                        <th>Teaches</th>
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
@@ -59,7 +60,12 @@
                             <td><?= htmlspecialchars($staff['name']); ?></td>
                             <td><?= htmlspecialchars($staff['email']?? 'N/A'); ?></td>
                             <td><?= htmlspecialchars($staff['phone']?? 'N/A'); ?></td>
-                            <td><?= htmlspecialchars($staff['assigned_classes'] ?? 'N/A'); ?></td>
+                            <td><?= htmlspecialchars($staff['assigned_classes'] ?? '—'); ?></td>
+                            <td class="small text-muted">
+                                <?php /* Derived from the timetable — never stored, so it
+                                         cannot disagree with what they are timetabled for. */ ?>
+                                <?= htmlspecialchars($staff['teaches'] ?? '') ?: '<span class="text-muted">Not timetabled</span>'; ?>
+                            </td>
                             <td>
                                 <?php if ($staff['status'] == 'active'): ?>
                                     <span class="badge bg-success"><?= htmlspecialchars($staff['status'] ?? 'Error!'); ?></span>
