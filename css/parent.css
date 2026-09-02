@@ -4,7 +4,7 @@
    portal came out green, which reads as a permanent success state and does not match
    the admin or teacher portals. --success-color is the one that genuinely is --ok. */
 :root {
-  --primary-color: var(--brand-900);
+  /* --primary-color lives in tokens.css; redeclaring it here shadowed it. */
   --primary-light: var(--brand-700);
   --primary-dark:  var(--brand-900);
   --accent-color:  var(--accent);

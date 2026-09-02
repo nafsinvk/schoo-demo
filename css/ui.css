@@ -58,10 +58,15 @@ a:hover { color: var(--accent-hover); }
    white here without also setting the text colour left white on white, and every card
    title on the fee, cash-report and bad-debt screens vanished. Light header with dark
    text is the standard now — both properties, always together. */
+/* :first-child to match the specificity of Bootstrap's own rule, which sets a 9px
+   radius and leaves a sliver of the 16px card showing at each top corner. */
+.card > .card-header:first-child { border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0; }
+
 .card-header {
   background: var(--surface);
   color: var(--text);
   border-bottom: 1px solid var(--border);
+
   padding: var(--sp-4) var(--sp-5);
   font-weight: 600;
   font-size: 1.05rem;

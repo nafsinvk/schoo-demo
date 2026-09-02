@@ -19,10 +19,9 @@ html, body, #root { height: 100%; }
 
 body {
   margin: 0;
-  /* White on a phone, where the column is the whole screen: canvas showing below a short
-     page reads as the content having run out rather than as the ground. Canvas returns
-     at the width where the column stops filling the viewport. */
-  background: var(--white);
+  /* Canvas is the ground the app sits on, at every width. The app itself is a white
+     panel over it — see .shell. */
+  background: var(--canvas);
   color: var(--text);
   /* The stack lives on body so every element inherits it, including anything the
      component styles do not name. */
@@ -35,17 +34,30 @@ body {
 
 /* ── layout ──────────────────────────────────────────────────────────────── */
 
-/* The content column is white all the way down. Canvas is the ground the app sits on —
-   it shows either side of the column on a wide screen, and inside the discs, the search
-   field and the tints. A short page must not leave a seam where the white runs out. */
-.shell { display: flex; flex-direction: column; min-height: 100%; background: var(--white); }
+/* The app is a white panel on the canvas ground, inset by a hairline of it on every
+   side. min-height rather than height so a short page still fills the panel — canvas
+   showing below the content would read as the app having run out rather than as ground.
+   The top bar is inside the panel, so the panel clips its corners. */
+.shell {
+  display: flex; flex-direction: column;
+  min-height: calc(100% - 16px);
+  margin: 8px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
 @media (min-width: 900px) {
-  body { background: var(--bg); }
-  .shell { background: var(--bg); }
+  .shell {
+    min-height: calc(100% - 32px);
+    margin: 16px auto;
+    max-width: 1400px;
+  }
 }
 
 .topbar {
   position: sticky; top: 0; z-index: 20;
+  flex: none;
   background: var(--surface-inverse);
   color: var(--text-inverse);
   display: flex; align-items: center; gap: 11px;
@@ -87,8 +99,11 @@ body {
 
 /* Bottom tabs on a phone. On a wide screen the same links become a rail, so the
    markup does not change — only where it sits. */
+/* Inset left and right to the panel, but run to the very bottom of the viewport. Sitting
+   8px up would leave a strip where the panel — which extends past the fold while the page
+   scrolls — shows its content underneath the bar. */
 .tabs {
-  position: fixed; inset: auto 0 0 0; z-index: 20;
+  position: fixed; inset: auto 8px 0 8px; z-index: 20;
   background: var(--surface);
   border-top: 1px solid var(--border);
   display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
@@ -106,7 +121,8 @@ body {
   .shell { flex-direction: row; }
 
   .tabs {
-    position: sticky; inset: 0 auto 0 0; height: 100vh; width: 248px;
+    position: sticky; inset: 0 auto 0 0; height: auto; width: 248px;
+    border-radius: 0; align-self: stretch;
     grid-auto-flow: row; grid-auto-rows: max-content; align-content: start;
     gap: 2px; padding: var(--sp-4) var(--sp-3);
     border-top: 0; border-right: 1px solid var(--border);
@@ -480,9 +496,11 @@ h3 {
 /* The register is longer than a screen; saving should never require scrolling to find.
    This and the toast are the only things allowed to float. */
 /* The only element in the product with a shadow. It floats over a scrolling list, so it
-   needs to read as above the page rather than part of it. */
+   needs to read as above the page rather than part of it. Inset to the panel like the
+   tab bar, for the same reason. */
 .actionbar {
-  position: fixed; inset: auto 0 0 0; z-index: 30;
+  position: fixed; inset: auto 8px 8px 8px; z-index: 30;
+  border-radius: 0 0 calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px);
   box-shadow: var(--shadow-bar);
   display: flex; align-items: center; gap: var(--sp-3);
   background: var(--surface); border-top: 1px solid var(--border);
@@ -490,7 +508,7 @@ h3 {
 }
 /* Room for it, so the last row of a list is never trapped underneath. */
 .has-actionbar { padding-bottom: 92px; }
-@media (min-width: 900px) { .actionbar { left: 248px; } }
+@media (min-width: 900px) { .actionbar { left: calc(248px + 8px); } }
 .actionbar .hint { flex: 1; font-size: var(--t-xs); color: var(--text-muted); line-height: 1.3; font-weight: 500; }
 .actionbar .btn { flex: none; width: auto; padding: 0 22px; }
 

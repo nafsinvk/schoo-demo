@@ -1,25 +1,14 @@
 /* public_html/assets/css/style.css */
 
-/* --- Color Palette --- */
-:root {
-    --primary-color: var(--brand-900); /* Dark Teal */
-    --primary-hover-color: var(--n-850); /* Darker shade for primary hover */
-
-    --secondary-color: var(--ok); /* Teal - Your specified secondary color */
-    --secondary-hover-color: var(--ok); /* Darker shade for secondary hover */
-
-    --background-light: var(--n-25);
-    --text-dark: var(--n-700);
-    --text-light: var(--n-0); /* For text on dark backgrounds */
-
-    --sidebar-bg: var(--primary-color);
-    --sidebar-hover-bg: var(--primary-hover-color);
-    --bs-primary-rgb: 20, 101, 63;
-}
+/* The palette used to be redeclared here, after tokens.css, so this file quietly won
+   every one of them: --background-light resolved to white instead of the canvas ground,
+   --bs-primary-rgb still held a green from an earlier identity, and the body font-family
+   below overrode Archivo with Segoe UI. Every token it declared already exists in
+   tokens.css; that file is the only place colour is defined. */
 
 /* --- General Body and Layout --- */
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: var(--font);
     background-color: var(--background-light);
     color: var(--text-dark);
     display: flex;
