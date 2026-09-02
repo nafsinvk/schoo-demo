@@ -46,3 +46,6 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# TypeScript incremental build cache — rewritten on every build.
+*.tsbuildinfo
