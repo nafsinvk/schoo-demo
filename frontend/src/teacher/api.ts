@@ -14,8 +14,8 @@ export type Klass = {
   marked_at: string | null
   /** When the class meets. days uses the schema's 1 = Monday … 7 = Sunday. */
   starts: string | null; ends: string | null; days: number[]
-  /** Outstanding fees for the class, when the payload carries it. */
-  fees_due?: number
+  /** The last day a register was taken, and when the current term ends. */
+  last_taken: string | null; term_ends: string | null
 }
 export type SheetRow = {
   id: number; gr_number: string | null; name: string

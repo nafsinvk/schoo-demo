@@ -70,7 +70,10 @@ export default function Followups() {
               <Avatar name={f.name} state={f.missed >= 3 ? 'absent' : 'late'} />
               <div className="body">
                 <div className="name">{f.name}</div>
-                <div className="sub">
+                {/* The reason is why the row exists, so it carries more weight than the
+                    guardian's name under it — set identically they read as one block and
+                    the teacher has to parse both to find the one that matters. */}
+                <div className="reason">
                   Absent <span className="num">{f.missed}</span> session{f.missed === 1 ? '' : 's'} running
                   {f.from && f.to && <> · <span className="num">{shortDate(f.from)}–{shortDate(f.to)}</span></>}
                 </div>

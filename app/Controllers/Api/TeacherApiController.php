@@ -139,12 +139,34 @@ final class TeacherApiController extends BaseApiController
             $tt->execute([':c' => $classId]);
             $slot = $tt->fetch() ?: [];
 
+            // The last day a register was taken, for the Records row. One indexed MAX
+            // per class — unlike the fee total, this is cheap enough to sit here.
+            $last = $this->db->prepare(
+                "SELECT MAX(attendance_date) FROM attendance WHERE idClass = :c"
+            );
+            $last->execute([':c' => $classId]);
+            $lastTaken = $last->fetchColumn() ?: null;
+
+            // When the current term ends, for the Promote row: the latest end date among
+            // the subscriptions of students currently in this class.
+            $term = $this->db->prepare(
+                "SELECT MAX(ss.endDate)
+                   FROM student_class sc
+                   JOIN student_subscription ss
+                     ON ss.idStudentSubscription = sc.idStudentSubscription AND ss.flag = 1
+                  WHERE sc.idClasses = :c AND ss.endDate >= CURDATE()"
+            );
+            $term->execute([':c' => $classId]);
+            $termEnds = $term->fetchColumn() ?: null;
+
             $out[] = [
                 'id'             => $classId,
                 'name'           => $c['name'],
                 'students'       => count($sheet),
                 'marked_today'   => $marked,
                 'marked_at'      => $markedAt,
+                'last_taken'     => $lastTaken,
+                'term_ends'      => $termEnds,
                 'starts'         => $slot['starts'] ?? null,
                 'ends'           => $slot['ends'] ?? null,
                 'days'           => isset($slot['days']) && $slot['days'] !== null

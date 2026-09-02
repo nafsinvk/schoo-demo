@@ -74,5 +74,26 @@ export const sentenceCase = (s: string | null | undefined): string => {
   return lower.charAt(0).toUpperCase() + lower.slice(1)
 }
 
+/** "30 Jun" — a term end, short enough for a list row. */
+export const dayShortMonth = (iso: string | null): string => {
+  const d = parse(iso)
+  return d ? `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}` : ''
+}
+
+/**
+ * "Tuesday" if it was within the last week, otherwise the date.
+ *
+ * A weekday name is only meaningful while it is unambiguous — "Tuesday" for something
+ * three weeks ago tells a teacher nothing about which Tuesday.
+ */
+export const recentDay = (iso: string | null): string => {
+  const d = parse(iso)
+  if (!d) return ''
+  const days = Math.floor((Date.now() - d.getTime()) / 864e5)
+  if (days === 0) return 'Today'
+  if (days === 1) return 'Yesterday'
+  return days < 7 ? DAYS[d.getDay()] : shortDate(iso)
+}
+
 export const initials = (name: string): string =>
   name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() ?? '').join('')

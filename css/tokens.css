@@ -1,4 +1,38 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..700;1,62..125,400..700&display=swap');
+/* Archivo, self-hosted.
+ *
+ * It was loaded by @import from Google Fonts and it never actually arrived: an @import
+ * inside a stylesheet is fetched only after that stylesheet parses, and the woff2 from
+ * fonts.gstatic.com was blocked outright — five of the six faces stayed `unloaded` and
+ * the product rendered in Helvetica while reporting "Archivo" as its computed family.
+ *
+ * Self-hosting removes the third-party round trip and the failure mode with it. The
+ * variable file carries both axes: weight 400–700 and width 62–125, which the width
+ * convention in this design depends on. font-display: swap so text is never invisible.
+ */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('/public/fonts/archivo-latin.woff2') format('woff2-variations'),
+       url('/public/fonts/archivo-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+                 U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+                 U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 700;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('/public/fonts/archivo-latin-ext.woff2') format('woff2-variations'),
+       url('/public/fonts/archivo-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+                 U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+                 U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 /* ============================================================================
    Schoo — design tokens
@@ -53,15 +87,15 @@
      interchangeable. */
   --present:        var(--blue-600);
   --present-tint:   var(--blue-100);
-  --present-text:   var(--blue-600);
+  /* Words on the blue tint, 8.67:1. --blue-600 would pass at 5.69 but reads as a link
+     rather than a state when set as a sentence. */
+  --present-text:   #1B2FA6;
 
   --late:           var(--amber-600);
   --late-tint:      var(--amber-100);
-  /* Words on the amber tint take navy, not amber. --amber-600 on --amber-100 is
-     3.36:1 — below the 4.5 floor this product holds itself to — so amber carries the
-     ground and the dot, and the sentence stays legible. Staying inside the palette
-     rather than inventing a darker amber. */
-  --late-text:      var(--navy-900);
+  /* Words on the amber tint, 5.91:1. --amber-600 itself is only 3.36:1 there, so a
+     warning sentence needs this darker stop; --amber-600 stays the fill and the dot. */
+  --late-text:      #7E5210;
 
   --absent:         var(--red-600);
   --absent-tint:    var(--red-100);

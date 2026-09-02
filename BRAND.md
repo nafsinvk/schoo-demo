@@ -110,7 +110,15 @@ is thirty borders the eye has to climb over.
 
 ## Typeface
 
-**Archivo**, loaded with its width axis (`wdth 62..125`).
+**Archivo**, self-hosted, with its width axis (`wdth 62..125`).
+
+Self-hosted deliberately. It was loaded by `@import` from Google Fonts and never actually
+arrived: an `@import` inside a stylesheet is fetched only after that stylesheet parses,
+and the woff2 was blocked outright — five of six faces stayed `unloaded` and the product
+rendered in Helvetica while reporting "Archivo" as its computed family. `document.fonts`
+reporting a family name is not evidence the face loaded; measuring a string at two widths
+is. The files are in `public/fonts`, declared with `@font-face` in `tokens.css`, and
+preloaded from each app's HTML.
 
 The width is the point. This product is mostly names, batch titles and money in narrow
 columns, and being able to *condense* a heading rather than shrink it keeps a long batch

@@ -24,6 +24,8 @@ body {
      at the width where the column stops filling the viewport. */
   background: var(--white);
   color: var(--text);
+  /* The stack lives on body so every element inherits it, including anything the
+     component styles do not name. */
   font-family: var(--font);
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
@@ -70,9 +72,12 @@ body {
 /* Content sits on white, not on the canvas. Canvas is the ground the app sits on — it
    shows either side of the column on a wide screen, and behind the discs and the search
    field. Putting the rows on it too would leave nothing for a hairline to divide. */
+/* No top padding: the first block on each screen owns its own distance from the navy
+   bar (.hero and .head both set 22px). Adding a gutter here as well stacked the two and
+   put 40px of dead space above every screen. */
 .main {
   flex: 1; background: var(--white);
-  padding: var(--sp-4); padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  padding: 0 var(--sp-4) calc(72px + env(safe-area-inset-bottom));
 }
 @media (min-width: 900px) {
   .main { background: var(--bg); }
@@ -129,7 +134,7 @@ body {
   }
 
   .column { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .main { padding: var(--sp-5) var(--sp-6); padding-bottom: var(--sp-7); }
+  .main { padding: 0 var(--sp-6) var(--sp-7); }
   .wrap { max-width: 1120px; }
   .topbar { padding: var(--sp-4) var(--sp-6); }
   /* The rail already carries the identity on desktop; two lockups on one screen is
@@ -184,8 +189,8 @@ h3 {
 .tiny  { color: var(--text-muted); font-size: var(--t-xs); }
 
 /* The page heading block: title, then a line of context under it. */
-.head { padding: 9px 0 var(--sp-4); }
-.head p { font-size: var(--t-sm); color: var(--text-muted); margin: 5px 0 0; line-height: 1.4; }
+.head { padding: 22px 0 18px; }
+.head p { font-size: var(--t-md); color: var(--text-muted); margin: 14px 0 0; line-height: 1.4; }
 .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); }
 
 /* A back link that reads as a way out rather than a button. */
@@ -210,17 +215,21 @@ h3 {
    accent label, the figure set large and condensed in ink, and a hairline closing the
    block. A coloured box would be the loudest thing on a screen whose whole point is
    that only the primary action is filled. */
-.hero { padding: var(--sp-5) 0 var(--sp-4); border-bottom: 1px solid var(--border-soft); }
-.figure { display: flex; flex-direction: column; gap: 3px; }
-.figure .label {
-  font-size: var(--t-md); font-weight: 600; color: var(--accent);
+/* Today. The rule under it is what separates "today" from "this class"; without it the
+   two blocks read as one loose pile. */
+.hero {
+  padding: 22px 0 14px;
+  border-bottom: 1px solid var(--line-soft);
+  margin-bottom: 18px;
 }
+.figure { display: flex; flex-direction: column; gap: 4px; }
+.figure .label { font-size: var(--t-sm); font-weight: 600; color: var(--accent); }
 .figure .value {
   font-size: var(--t-2xl); font-weight: var(--figure-weight);
   font-stretch: var(--figure-stretch); letter-spacing: var(--figure-tracking);
   line-height: 1.05; font-variant-numeric: tabular-nums;
 }
-.hero .value { font-size: var(--t-2xl); letter-spacing: -0.02em; }
+.hero .value { font-size: var(--t-2xl); letter-spacing: -0.022em; }
 .hero p { color: var(--text-muted); }
 
 /* ── status block ────────────────────────────────────────────────────────── */
@@ -230,16 +239,17 @@ h3 {
 .status {
   display: flex; align-items: center; gap: 9px;
   padding: 13px 14px; border-radius: var(--r-md);
-  font-size: var(--t-md); font-weight: 500; line-height: 1.35;
+  font-size: var(--t-md); font-weight: 500; line-height: 1.35; gap: 9px;
   background: var(--late-tint); color: var(--late-text);
 }
-/* The dot carries the state colour so the sentence can stay navy and legible —
-   amber-600 as text on amber-100 is 3.36:1. */
-.status .dot { width: 8px; height: 8px; border-radius: var(--r-full); background: var(--late); flex: none; }
+/* currentColor, so the dot is always the same ink as the sentence beside it and a new
+   state needs one declaration rather than two. */
+.status .dot {
+  width: 8px; height: 8px; border-radius: var(--r-full);
+  background: currentColor; flex: none; margin-right: 1px;
+}
 .status-done { background: var(--present-tint); color: var(--present-text); }
-.status-done .dot { background: var(--present); }
 .status-flag { background: var(--absent-tint); color: var(--absent-text); }
-.status-flag .dot { background: var(--absent); }
 
 /* ── chips ───────────────────────────────────────────────────────────────── */
 
@@ -292,9 +302,13 @@ h3 {
 .btn-block { width: 100%; }
 
 /* A class on the home list: name, meta, status, action, then its rows. */
-.classblock { padding-top: var(--sp-5); }
-.classblock h2 { margin: 0 0 3px; }
-.classblock .meta { margin: 0 0 var(--sp-4); font-size: var(--t-md); color: var(--text-muted); }
+/* One rhythm: 22 between major blocks, 14 from a heading to its own subtitle. */
+.classblock + .classblock { margin-top: 22px; }
+.classblock h2 { margin: 0 0 4px; }
+.classblock .meta {
+  margin: 0 0 14px; font-size: var(--t-md); color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
 .classblock .btn-primary { margin-top: 14px; }
 .classblock .rowlist { margin-top: 22px; }
 
@@ -366,7 +380,13 @@ h3 {
   font-size: var(--t-base); font-weight: 600;
   letter-spacing: -0.006em; line-height: 1.25;
 }
-.srow .sub { font-size: var(--t-xs); color: var(--text-muted); margin-top: 2px; }
+.srow .sub { font-size: var(--t-sm); color: var(--text-muted); margin-top: 2px; }
+/* The line that says why a row is here. One step up from .sub so the two do not read as
+   a single block of grey. */
+.srow .reason {
+  font-size: var(--t-md); color: var(--text-secondary); font-weight: 500;
+  margin-top: 3px; font-variant-numeric: tabular-nums;
+}
 .srow .end { margin-left: auto; text-align: right; flex: none; }
 
 .disc {
@@ -405,9 +425,12 @@ h3 {
   font: inherit;
 }
 .linkrow .name { font-size: var(--t-base); font-weight: 500; }
-.linkrow .val { margin-left: auto; font-size: var(--t-sm); color: var(--text-muted); font-weight: 500; }
-.linkrow .val.flag { color: var(--absent); font-weight: 600; }
-.linkrow .chev { color: var(--text-subtle); font-size: var(--t-base); margin-left: 2px; }
+.linkrow .val {
+  margin-left: auto; font-size: var(--t-md); font-weight: 500; color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.linkrow .val.flag { color: var(--red-600); font-weight: 600; }
+.linkrow .chev { color: var(--slate-300); font-size: 15px; margin-left: 10px; line-height: 1; }
 .linkrow:hover { background: var(--n-25); }
 
 .list { list-style: none; margin: 0; padding: 0; }

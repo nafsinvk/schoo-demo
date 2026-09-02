@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { api, type Klass } from './api'
 import { Loading, Empty, Banner } from '../components/ui'
 import { Rail, RailCard, RailStat } from '../components/Rail'
-import { sentenceCase, timeOfDay, weekday, MONTHS, DAYS_SHORT } from '../lib/format'
+import { money, sentenceCase, timeOfDay, weekday, recentDay, dayShortMonth,
+         MONTHS, DAYS_SHORT } from '../lib/format'
 
 /** A row that navigates and carries its own current value. */
 const LinkRow = ({ to, name, value, flag }: {
@@ -25,19 +26,42 @@ function meets(c: Klass): string | null {
     const [h, m] = s.split(':').map(Number)
     return `${h % 12 || 12}:${String(m).padStart(2, '0')}`
   }
-  // The schema counts 1 = Monday through 7 = Sunday.
-  const names = (c.days ?? []).map(d => DAYS_SHORT[d % 7])
+  // One suffix on the end rather than two: "4:00–7:00pm" is unambiguous and short, and
+  // without it an evening batch stored as 16:00 reads as four in the morning.
+  const half = Number(c.ends!.split(':')[0]) < 12 ? 'am' : 'pm'
+  // The schema counts 1 = Monday through 7 = Sunday; DAYS_SHORT is Sunday-first, which
+  // is also the order the week is read in here, so sort by that index rather than by the
+  // raw column — otherwise a Sunday class lists last.
+  const names = (c.days ?? []).map(d => d % 7).sort((a, b) => a - b).map(i => DAYS_SHORT[i])
   const when = names.length === 0 ? ''
     : names.length === 1 ? names[0]
     : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
-  return `${t(c.starts)}–${t(c.ends)}${when ? `, ${when}` : ''}`
+  return `${t(c.starts)}–${t(c.ends)}${half}${when ? `, ${when}` : ''}`
 }
 
 export default function Classes() {
   const [d, setD] = useState<{ classes: Klass[]; date: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const [fees, setFees] = useState<Record<number, number>>({})
+
   useEffect(() => { api<any>('/classes').then(setD).catch(e => setError(e.message)) }, [])
+
+  /* Outstanding fees are fetched per class after the screen is already on the page.
+     The figure is one fee-engine call per student — /classes answers in 14ms and one
+     class's fee list takes about a second — so folding it into the first payload would
+     make the most-loaded screen in the app unusable. This way the page paints
+     immediately and each Fees row fills in when its own total arrives. */
+  useEffect(() => {
+    if (!d) return
+    let dead = false
+    d.classes.filter(c => c.students > 0).forEach(c => {
+      api<{ total: number }>(`/classes/${c.id}/pending`)
+        .then(r => { if (!dead) setFees(f => ({ ...f, [c.id]: r.total })) })
+        .catch(() => { /* a missing total just leaves the cell empty */ })
+    })
+    return () => { dead = true }
+  }, [d])
 
   if (error) return <Banner>{error}</Banner>
   if (!d) return <Loading rows={3} />
@@ -104,25 +128,25 @@ export default function Classes() {
                   filled button on the screen and everything else is a row. */}
               {c.students > 0 && (
                 <Link className="btn btn-primary btn-block" to={`/class/${c.id}/register`}>
-                  {c.marked_today ? 'Update register' : 'Take register'}
+                  {c.fully_marked ? "Edit today's register" : 'Take register'}
                 </Link>
               )}
 
               <div className="rowlist">
                 <LinkRow to={`/class/${c.id}/students`} name="Students"
                          value={`${c.students} current`} />
-                <LinkRow to={`/class/${c.id}/records`} name="Records" />
+                <LinkRow to={`/class/${c.id}/records`} name="Records"
+                         value={c.last_taken ? `Last taken ${recentDay(c.last_taken)}` : undefined} />
                 <LinkRow to={`/class/${c.id}/followups`} name="Follow-ups"
                          value={c.followup_count ? `${c.followup_count} waiting` : 'None waiting'}
                          flag={c.followup_count > 0} />
-                {/* No figure on this row, deliberately. The outstanding total is one
-                    PendingService call per student: /classes answers in 11ms, and one
-                    class's fee list takes 1.02s. Putting the figure here would make the
-                    most-loaded screen in the app roughly 250x slower. It needs a stored
-                    balance or a set-based rewrite, not a loop — see the note in the
-                    handover. */}
-                <LinkRow to={`/class/${c.id}/fees`} name="Fees" />
-                <LinkRow to={`/class/${c.id}/promote`} name="Promote" />
+                {/* Empty until its own request lands — an empty cell rather than a
+                    placeholder, so nothing on screen is ever a guess. */}
+                <LinkRow to={`/class/${c.id}/fees`} name="Fees"
+                         value={fees[c.id] ? `${money(fees[c.id])} due` : undefined}
+                         flag={!!fees[c.id]} />
+                <LinkRow to={`/class/${c.id}/promote`} name="Promote"
+                         value={c.term_ends ? `Ends ${dayShortMonth(c.term_ends)}` : undefined} />
               </div>
             </section>
           )
