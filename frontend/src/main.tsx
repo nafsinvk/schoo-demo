@@ -9,6 +9,14 @@ import Home from './screens/Home'
 import Fees from './screens/Fees'
 import ChildDetail from './screens/ChildDetail'
 import Profile from './screens/Profile'
+// The design tokens, bundled rather than linked.
+//
+// They used to be a plain <link> to /css/tokens.css while the app's own CSS was
+// content-hashed. The host serves that file with a seven-day cache, so a returning
+// browser paired brand-new component CSS with a week-old token file: any token added
+// since their last visit resolved to nothing, and the rules using it silently did
+// nothing. Bundling makes the two travel together under one hash.
+import '../../css/tokens.css'
 import './app.css'
 
 function Shell({ onSignOut }: { onSignOut: () => void }) {
