@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Child } from '../lib/api'
-import { money } from '../lib/format'
+import { money, sentenceCase } from '../lib/format'
 import { Card, Chip, Loading, Empty, Banner } from '../components/ui'
 
 /** Every child's balance on one screen, so a parent can see the family total at a glance. */
@@ -37,7 +37,7 @@ export default function Fees() {
                 <div className="between">
                   <div>
                     <h3>{c.name}</h3>
-                    <p className="tiny" style={{ margin: '2px 0 0' }}>{c.class ?? '—'}</p>
+                    <p className="tiny" style={{ margin: '2px 0 0' }}>{sentenceCase(c.class ?? '') || '—'}</p>
                   </div>
                   <Chip tone="warn">{money(c.amount_due)}</Chip>
                 </div>

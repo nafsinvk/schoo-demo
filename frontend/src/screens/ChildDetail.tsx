@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api, type Attendance } from '../lib/api'
 import { Avatar } from '../components/Avatar'
-import { money, shortDate, dayMonth } from '../lib/format'
+import { money, shortDate, dayMonth, sentenceCase } from '../lib/format'
 import { Card, Chip, Loading, Empty, AttendanceBar, Banner } from '../components/ui'
 
 type Child = {
@@ -80,7 +80,7 @@ function Fees({ id }: { id: string }) {
           <li key={i} className="between">
             <div>
               <div style={{ fontWeight: 600 }}>{f.description}</div>
-              <div className="tiny">{f.plan}</div>
+              <div className="tiny">{sentenceCase(f.plan ?? '')}</div>
             </div>
             <div className="row" style={{ gap: 8 }}>
               {/* An advance is a month paid ahead, not an arrear. Saying so stops a

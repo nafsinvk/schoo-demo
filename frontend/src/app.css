@@ -84,12 +84,13 @@ body {
 /* Content sits on white, not on the canvas. Canvas is the ground the app sits on — it
    shows either side of the column on a wide screen, and behind the discs and the search
    field. Putting the rows on it too would leave nothing for a hairline to divide. */
-/* No top padding: the first block on each screen owns its own distance from the navy
-   bar (.hero and .head both set 22px). Adding a gutter here as well stacked the two and
-   put 40px of dead space above every screen. */
+/* The 22px below the navy bar lives here, once, so it applies whatever a screen happens
+   to open with. Letting each first block own it looked fine on the screens that start
+   with .hero or .head and left the rest — a bare <h2> on Fees or Your details — sitting
+   flush against the bar. */
 .main {
   flex: 1; background: var(--white);
-  padding: 0 var(--sp-4) calc(72px + env(safe-area-inset-bottom));
+  padding: 22px var(--sp-4) calc(72px + env(safe-area-inset-bottom));
 }
 @media (min-width: 900px) {
   .main { background: var(--bg); }
@@ -150,7 +151,7 @@ body {
   }
 
   .column { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .main { padding: 0 var(--sp-6) var(--sp-7); }
+  .main { padding: 22px var(--sp-6) var(--sp-7); }
   .wrap { max-width: 1120px; }
   .topbar { padding: var(--sp-4) var(--sp-6); }
   /* The rail already carries the identity on desktop; two lockups on one screen is
@@ -205,7 +206,7 @@ h3 {
 .tiny  { color: var(--text-muted); font-size: var(--t-xs); }
 
 /* The page heading block: title, then a line of context under it. */
-.head { padding: 22px 0 18px; }
+.head { padding: 0 0 18px; }
 .head p { font-size: var(--t-md); color: var(--text-muted); margin: 14px 0 0; line-height: 1.4; }
 .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); }
 
@@ -213,7 +214,7 @@ h3 {
 .back {
   display: inline-flex; align-items: center; gap: 7px;
   font-size: var(--t-sm); font-weight: 500; color: var(--text-muted);
-  background: none; border: 0; padding: var(--sp-4) 0 2px; cursor: pointer;
+  background: none; border: 0; padding: 0 0 2px; cursor: pointer;
   text-decoration: none; font-family: inherit;
 }
 .back:hover { color: var(--text); }
@@ -234,7 +235,7 @@ h3 {
 /* Today. The rule under it is what separates "today" from "this class"; without it the
    two blocks read as one loose pile. */
 .hero {
-  padding: 22px 0 14px;
+  padding: 0 0 14px;
   border-bottom: 1px solid var(--line-soft);
   margin-bottom: 18px;
 }
