@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api, type Attendance } from '../lib/api'
-import { money, shortDate, dayMonth, initials } from '../lib/format'
+import { Avatar } from '../components/Avatar'
+import { money, shortDate, dayMonth } from '../lib/format'
 import { Card, Chip, Loading, Empty, AttendanceBar, Banner } from '../components/ui'
 
 type Child = {
   id: number; gr_number: string; name: string; gender: string | null
   dob: string | null; transport: boolean; bus_stop: string | null; attendance: Attendance
+  has_photo: boolean
 }
 type FeeItem = { description: string; plan: string | null; amount: number; is_advance: boolean }
 type Payment = { id: number; amount: number; for: string; method: string; paid_on: string; receipt_url: string }
@@ -36,7 +38,7 @@ export default function ChildDetail() {
       <Card>
         <div className="stack">
           <div className="row">
-            <div className="avatar">{initials(child.name)}</div>
+            <Avatar name={child.name} hasPhoto={child.has_photo} src={`/children/${child.id}/photo`} size={44} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <h3>{child.name}</h3>
               <p className="tiny" style={{ margin: '2px 0 0' }}>GR {child.gr_number}</p>

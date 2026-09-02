@@ -78,7 +78,7 @@
     .login-container .form-control:focus,
     .form-container .form-control:focus {
         border-color: var(--primary-color);
-        box-shadow: 0 0 0 0.2rem rgba(20, 101, 63, 0.15);
+        box-shadow: 0 0 0 0.2rem rgba(42, 70, 224, 0.15);
     }
     
     /* Submit Button */
@@ -151,13 +151,13 @@
     /* Navbar Toggle Button */
     .navbar-toggler {
         padding: 10px 14px;
-        border: 2px solid rgba(20, 101, 63, 0.3);
+        border: 2px solid rgba(42, 70, 224, 0.3);
         border-radius: 8px;
         background-color: transparent;
     }
     
     .navbar-toggler:focus {
-        box-shadow: 0 0 0 0.25rem rgba(20, 101, 63, 0.2);
+        box-shadow: 0 0 0 0.25rem rgba(42, 70, 224, 0.2);
         border-color: var(--primary-color);
         outline: none;
     }
@@ -393,7 +393,7 @@
         overflow: visible;
         position: relative;
         border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(20, 101, 63,0.15);
+        box-shadow: 0 2px 8px rgba(42, 70, 224,0.15);
         isolation: isolate; /* Create stacking context */
     }
     
@@ -432,7 +432,7 @@
         border-radius: 0 0 12px 12px !important;
         border-top: 2px solid rgba(255, 255, 255, 0.25);
         padding: 12px 20px;
-        background-color: rgba(20, 101, 63, 0.88);
+        background-color: rgba(42, 70, 224, 0.88);
         font-size: 0.9rem;
         text-align: center;
         display: flex;
@@ -457,7 +457,7 @@
     }
     
     .btn-group .dropdown-toggle-split:hover {
-        background-color: rgba(20, 101, 63, 0.98);
+        background-color: rgba(42, 70, 224, 0.98);
     }
     
     .btn-group .dropdown-toggle-split:focus {
@@ -562,7 +562,7 @@
         border-radius: 12px;
         background-color: var(--secondary-color);
         border: none;
-        box-shadow: 0 2px 8px rgba(46, 123, 87,0.2);
+        box-shadow: 0 2px 8px rgba(42, 70, 224,0.2);
         text-align: left;
         display: flex;
         align-items: center;
@@ -575,7 +575,7 @@
     .list-group-item .btn-secondary:hover,
     .class-actions .btn-secondary:hover {
         background-color: var(--secondary-hover-color);
-        box-shadow: 0 4px 14px rgba(46, 123, 87,0.3);
+        box-shadow: 0 4px 14px rgba(42, 70, 224,0.3);
         transform: translateY(-1px);
     }
     
@@ -734,7 +734,7 @@
 
 .date-input-group input[type="date"]:focus {
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 0.2rem rgba(20, 101, 63, 0.15);
+    box-shadow: 0 0 0 0.2rem rgba(42, 70, 224, 0.15);
     outline: none;
 }
 
@@ -1057,7 +1057,7 @@
     
     .attendance-remarks .form-control:focus {
         border-color: var(--primary-color);
-        box-shadow: 0 0 0 0.2rem rgba(20, 101, 63, 0.15);
+        box-shadow: 0 0 0 0.2rem rgba(42, 70, 224, 0.15);
     }
     
     /* Save Button */
@@ -1079,7 +1079,7 @@
         font-size: 1.1rem;
         font-weight: 700;
         border-radius: 10px;
-        box-shadow: 0 4px 12px rgba(20, 101, 63, 0.3);
+        box-shadow: 0 4px 12px rgba(42, 70, 224, 0.3);
     }
     
     .attendance-save-btn:active {
@@ -1685,7 +1685,7 @@
     .add-student-form .form-control:focus,
     .add-student-form .form-select:focus {
         border-color: var(--primary-color);
-        box-shadow: 0 0 0 0.2rem rgba(20, 101, 63, 0.15);
+        box-shadow: 0 0 0 0.2rem rgba(42, 70, 224, 0.15);
     }
     
     .add-student-form .btn-success {
@@ -1767,7 +1767,6 @@
         font-size: 0.85rem;
         font-weight: 600;
         color: var(--primary-color);
-        text-transform: uppercase;
         letter-spacing: 0.5px;
     }
     
@@ -2100,7 +2099,6 @@
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--n-500);
-    text-transform: uppercase;
     letter-spacing: 0.3px;
 }
 
@@ -2577,7 +2575,7 @@
     
     .mobile-row .attendance-remarks .form-control:focus {
         border-color: var(--primary-color);
-        box-shadow: 0 0 0 0.2rem rgba(20, 101, 63, 0.15);
+        box-shadow: 0 0 0 0.2rem rgba(42, 70, 224, 0.15);
     }
 }
 
@@ -3444,7 +3442,7 @@
     font-size: 1rem;
 }
 
-.date-step:active { background: rgba(20, 101, 63, .08); }
+.date-step:active { background: rgba(42, 70, 224, .08); }
 .date-step.is-disabled { opacity: .25; pointer-events: none; }
 
 .date-strip-label {

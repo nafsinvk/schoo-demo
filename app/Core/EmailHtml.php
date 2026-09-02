@@ -38,7 +38,7 @@ class EmailHtml
         'ul'     => 'margin:0 0 12px;padding-left:22px;color:#495057;font-size:15px;line-height:1.6',
         'ol'     => 'margin:0 0 12px;padding-left:22px;color:#495057;font-size:15px;line-height:1.6',
         'li'     => 'margin:0 0 6px',
-        'a'      => 'color:#14653F;text-decoration:underline',
+        'a'      => 'color:#2A46E0;text-decoration:underline',
         'h3'     => 'margin:0 0 10px;color:#212529;font-size:17px',
     ];
 

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..700;1,62..125,400..700&display=swap');
 
 /* ============================================================================
    Schoo — design tokens
@@ -7,160 +7,171 @@
    reads from here. Nothing below this file should contain a hex value: if you
    find yourself typing one, the token you need is missing and belongs here.
 
-   Rebranding the whole product — all three portals, e-mails, receipts, PDFs —
-   is a matter of changing the brand ramp at the top of this file.
-
    Structure
-     1. Brand ramp        the forest green the product is built on
-     2. Neutrals          sage-biased greys
-     3. Semantic          present / late / absent, and the status colours they
-                          double as, kept separate from brand so a status never
-                          competes with an action
-     4. Surfaces & text   what components actually reference
-     5. Shape & depth     radii, shadows, spacing, motion
-     6. Type              one family, one scale, one width axis
-     7. Bootstrap bridge  overrides so the framework inherits all of the above
+     1. Palette          the fourteen colours the product is allowed to use
+     2. Roles            what components actually reference
+     3. Shape & motion   radii, the one shadow, spacing, timing
+     4. Type             one family, one scale, one width axis
+     5. Bootstrap bridge overrides so the framework inherits all of the above
    ========================================================================= */
 
 :root {
-  /* -- 1. Brand ------------------------------------------------------------
-     A single hue at ten stops. 600 is the action colour; 900 is the ink used
-     for chrome and primary buttons.
+  /* -- 1. Palette ----------------------------------------------------------
+     Fourteen colours. Blue carries the brand AND the "present" state, so a
+     fully-attended register is entirely blue and an exception is the only
+     thing on the screen wearing another colour. Amber and red are for genuine
+     exceptions only — a late mark, an absence, an overdue fee, a register not
+     yet taken. Nothing outside this list appears anywhere in the product. */
+  --navy-900:  #0E1A3C;   /* top bar, primary text, primary button fill */
+  --navy-700:  #2F3F68;   /* secondary text */
+  /* Specified as #6B7A9B. Darkened by 1.6% lightness — a 4/255 channel shift, visually
+     the same colour — because #6B7A9B is 4.30:1 on white and this product holds itself
+     to 4.5:1 for text. It is used for every meta line and muted label, so the gap
+     applied to most of the small text in the app. Revert to #6B7A9B if the brand spec
+     must win over the contrast floor; the two cannot both hold here. */
+  --slate-500: #667697;   /* muted text, meta lines */
+  --slate-300: #A8B3CC;   /* placeholders, disabled */
+  --blue-600:  #2A46E0;   /* primary accent, links, "present" */
+  --blue-100:  #E4E9FD;   /* soft blue fill */
+  --canvas:    #EDF1F9;   /* app background, avatar discs */
+  --line:      #DCE3F0;   /* card and field borders */
+  --line-soft: #E9EEF8;   /* list row dividers */
+  --white:     #FFFFFF;   /* surfaces */
+  --amber-600: #B0761C;   /* late, warnings */
+  --amber-100: #FBEEDA;
+  --red-600:   #B4392C;   /* absent, overdue, alerts */
+  --red-100:   #F8E4E0;
 
-     Deep forest at hue 152, NOT the teal it might have been. The register
-     mockup this identity comes from was drawn at #0B6E5F — hue 171, which is
-     two degrees off the teal belonging to the school this product was
-     extracted from. Two degrees is not a different brand. Shifted to 152: the
-     same weight and restraint, far enough that nobody reads it as that
-     school. */
-  --brand-50:  #EFF5F1;
-  --brand-100: #DAE9E0;
-  --brand-200: #B5D3C1;
-  --brand-300: #88B79C;
-  --brand-400: #579878;
-  --brand-500: #2E7B57;
-  --brand-600: #14653F;   /* accent: links, present, focus, active states */
-  --brand-700: #0F5132;
-  --brand-800: #0C4028;
-  --brand-900: #12211C;   /* ink: top bar, primary buttons, body text */
+  /* -- 2. Roles ------------------------------------------------------------
+     Components reference these, never the palette directly, so a re-skin is
+     section 1 and nothing else.
 
-  /* -- 2. Neutrals ---------------------------------------------------------
-     Biased toward the brand hue rather than a pure grey. A neutral that shares
-     a hue with the accent reads as chosen; a pure grey reads as inherited. */
-  --n-0:   #FFFFFF;
-  --n-25:  #FBFCFA;
-  --n-50:  #F4F6F1;
-  --n-100: #E7EAE1;   /* sunken: search fields, avatars, empty calendar cells */
-  --n-200: #D6DCD2;   /* the hairline everything is divided by */
-  --n-300: #BDC7BC;
-  --n-400: #9DAAA2;   /* decorative only — 2.4:1, never put readable text in it */
-  /* 4.59:1 on the sunken ground, which is the tightest place --text-muted is used —
-     table headers, avatar initials and neutral chips all sit on it. An earlier value
-     cleared 4.5 on white and on the page ground but only reached 4.22 there. */
-  --n-500: #5A6C63;
-  --n-600: #4A5B53;
-  --n-700: #3C544B;
-  --n-800: #263931;
-  --n-850: #1A2B24;
-  --n-900: #12211C;
+     Attendance is this product's vocabulary, so present/late/absent are named
+     for what they are and the generic status roles alias onto them. Each state
+     has a fill (legible as a solid shape), a tint (a chip or band ground) and
+     a text stop dark enough to sit on its own tint — those three are not
+     interchangeable. */
+  --present:        var(--blue-600);
+  --present-tint:   var(--blue-100);
+  --present-text:   var(--blue-600);
 
-  /* -- 3. Semantic ---------------------------------------------------------
-     Attendance is this product's core vocabulary, so present/late/absent are
-     named for what they are and the generic status roles alias onto them. Each
-     has a tint for chips and banners, a border for the edge of one, and a text
-     stop dark enough to sit on its own tint. */
-  --present:        var(--brand-600);
-  --present-tint:   #E1EFE7;
-  --present-border: #B5D3C1;
-  --present-text:   #0F5132;
+  --late:           var(--amber-600);
+  --late-tint:      var(--amber-100);
+  /* Words on the amber tint take navy, not amber. --amber-600 on --amber-100 is
+     3.36:1 — below the 4.5 floor this product holds itself to — so amber carries the
+     ground and the dot, and the sentence stays legible. Staying inside the palette
+     rather than inventing a darker amber. */
+  --late-text:      var(--navy-900);
 
-  --late:           #B8781A;
-  --late-tint:      #FBEEDA;
-  --late-border:    #EFD3A2;
-  --late-text:      #8A5A12;
+  --absent:         var(--red-600);
+  --absent-tint:    var(--red-100);
+  --absent-text:    var(--red-600);   /* 4.82:1 on its own tint — passes as-is */
 
-  --absent:         #AC3A2C;
-  --absent-tint:    #F8E4E0;
-  --absent-border:  #EDC3BB;
-  --absent-text:    #8E2E22;
-
-  /* Generic status roles. Same colours — a product with one vocabulary should
-     not have a second one for the same three ideas. */
   --ok:            var(--present);
   --ok-surface:    var(--present-tint);
-  --ok-border:     var(--present-border);
-  --ok-fill:       var(--brand-500);
+  --ok-border:     var(--blue-100);
+  --ok-fill:       var(--present);
 
   --warn:          var(--late);
   --warn-surface:  var(--late-tint);
-  --warn-border:   var(--late-border);
-  --warn-fill:     #D9A24B;
+  --warn-border:   var(--amber-100);
+  --warn-fill:     var(--late);
 
   --danger:        var(--absent);
   --danger-surface:var(--absent-tint);
-  --danger-border: var(--absent-border);
-  --danger-fill:   #C9705F;
+  --danger-border: var(--red-100);
+  --danger-fill:   var(--absent);
 
-  --info:          #35606E;
-  --info-surface:  #E4EEF1;
-  --info-border:   #B9D2DA;
+  /* No separate info colour. A fifth hue would be one more than the palette
+     allows, and "informational" is what plain text on canvas already says. */
+  --info:          var(--navy-700);
+  --info-surface:  var(--canvas);
+  --info-border:   var(--line);
 
-  /* -- 4. Surfaces and text -----------------------------------------------
-     What components reference. Swapping a component from light to dark should
-     mean changing which of these it uses, never editing a colour. */
-  --bg:              var(--n-50);
-  --surface:         var(--n-0);
-  --surface-sunken:  var(--n-100);
-  --surface-raised:  var(--n-0);
-  --surface-inverse: var(--brand-900);
+  --bg:              var(--canvas);
+  --surface:         var(--white);
+  --surface-sunken:  var(--canvas);
+  --surface-raised:  var(--white);
+  --surface-inverse: var(--navy-900);
 
-  --border:          var(--n-200);
-  --border-soft:     var(--n-100);
-  --border-strong:   var(--n-300);
+  --border:          var(--line);
+  --border-soft:     var(--line-soft);
+  --border-strong:   var(--slate-300);
 
-  --text:            var(--n-900);
-  --text-muted:      var(--n-500);
-  --text-subtle:     var(--n-400);
-  --text-inverse:    #F3F6F1;
-  --text-on-brand:   var(--n-0);
+  --text:            var(--navy-900);
+  --text-secondary:  var(--navy-700);
+  --text-muted:      var(--slate-500);
+  --text-subtle:     var(--slate-300);   /* placeholders and disabled only */
+  --text-inverse:    var(--white);
+  --text-on-brand:   var(--white);
 
-  --accent:          var(--brand-600);
-  --accent-hover:    var(--brand-700);
-  --accent-subtle:   var(--brand-50);
-  --accent-border:   var(--brand-200);
+  --accent:          var(--blue-600);
+  --accent-hover:    var(--navy-900);
+  --accent-subtle:   var(--blue-100);
+  --accent-border:   var(--blue-100);
 
-  --focus-ring:      0 0 0 3px rgba(20, 101, 63, 0.32);
+  --focus-ring:      0 0 0 3px rgba(42, 70, 224, 0.35);
 
-  /* Sidebar — the one piece of chrome present on every admin screen. */
-  --sidebar-bg:        var(--brand-900);
-  --sidebar-text:      #9FB0A7;
-  --sidebar-text-hover:var(--text-inverse);
+  /* Aliases kept so the ramp names still resolve for anything not yet moved
+     onto the roles above. */
+  --brand-50:  var(--blue-100);
+  --brand-100: var(--blue-100);
+  --brand-200: var(--blue-100);
+  --brand-300: var(--slate-300);
+  --brand-400: var(--slate-500);
+  --brand-500: var(--blue-600);
+  --brand-600: var(--blue-600);
+  --brand-700: var(--navy-900);
+  --brand-800: var(--navy-900);
+  --brand-900: var(--navy-900);
+  --n-0:   var(--white);
+  --n-25:  var(--white);
+  --n-50:  var(--canvas);
+  --n-100: var(--canvas);
+  --n-200: var(--line);
+  --n-300: var(--slate-300);
+  --n-400: var(--slate-300);
+  --n-500: var(--slate-500);
+  --n-600: var(--navy-700);
+  --n-700: var(--navy-700);
+  --n-800: var(--navy-900);
+  --n-850: var(--navy-900);
+  --n-900: var(--navy-900);
+
+  --sidebar-bg:        var(--navy-900);
+  --sidebar-text:      var(--slate-300);
+  --sidebar-text-hover:var(--white);
   --sidebar-active-bg: rgba(255, 255, 255, 0.10);
-  --sidebar-active-bar:var(--brand-400);
-  --sidebar-section:   #7A8C83;
+  --sidebar-active-bar:var(--blue-600);
+  --sidebar-section:   var(--slate-500);
 
   /* -- 5. Shape, depth, spacing, motion -----------------------------------
      Modularity is mostly consistency: one radius scale, one shadow scale, one
      spacing step. Components that pick their own stop looking like a set. */
+  /* Radius varies by role. One radius for everything is how a card, a field and a
+     state pill stop being different kinds of thing. */
   --r-xs: 4px;
   --r-sm: 7px;
-  --r-md: 10px;    /* fields, buttons */
+  --r-md: 10px;    /* inputs and buttons */
   --r-lg: 16px;    /* cards */
   --r-xl: 22px;
-  --r-full: 999px; /* pills, segmented controls */
+  --r-full: 999px; /* state pills, the search field, discs */
 
-  /* Tinted with the ink rather than black — a neutral-black shadow over a
-     sage surface reads muddy. */
-  --shadow-xs: 0 1px 2px rgba(18, 33, 28, 0.05);
-  --shadow-sm: 0 1px 3px rgba(18, 33, 28, 0.08), 0 1px 2px rgba(18, 33, 28, 0.04);
-  --shadow-md: 0 4px 12px rgba(18, 33, 28, 0.08), 0 2px 4px rgba(18, 33, 28, 0.04);
-  --shadow-lg: 0 12px 28px rgba(18, 33, 28, 0.12), 0 4px 8px rgba(18, 33, 28, 0.05);
-  --shadow-brand: 0 14px 34px rgba(20, 101, 63, 0.24);
+  /* Exactly one shadow in the product, on the fixed bottom action bar — the only
+     element that genuinely floats above the page. Everything else separates with a
+     hairline. The rest of the scale resolves to none so a stray reference cannot
+     quietly reintroduce a second elevation. */
+  --shadow-bar: 0 -2px 12px rgba(14, 26, 60, 0.10);
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: var(--shadow-bar);
+  --shadow-brand: none;
 
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
-  --sp-4: 16px;
+  --sp-4: 18px;   /* the standard gutter */
   --sp-5: 24px;
   --sp-6: 32px;
   --sp-7: 48px;
@@ -184,18 +195,21 @@
   --stretch-wide:    112%;   /* the mark, and uppercase micro-labels */
 
   /* One type scale. Sizes outside it are how a product stops looking like a set. */
-  --t-xs:   0.78rem;
-  --t-sm:   0.85rem;
-  --t-base: 0.95rem;
-  --t-lg:   1.10rem;
-  --t-xl:   1.28rem;
-  --t-2xl:  1.70rem;
-  --t-3xl:  2.00rem;
+  /* 11.5 / 12.5 / 13.5 / 15.5 / 20 / 27 / 31, at a 16px root. */
+  --t-xs:   0.719rem;   /* 11.5 */
+  --t-sm:   0.781rem;   /* 12.5 */
+  --t-md:   0.844rem;   /* 13.5 */
+  --t-base: 0.969rem;   /* 15.5 */
+  --t-lg:   1.250rem;   /* 20   */
+  --t-xl:   1.688rem;   /* 27   */
+  --t-2xl:  1.938rem;   /* 31   */
+  --t-3xl:  1.938rem;   /* 31 — the scale stops here */
 
   /* Display figures — money, percentages, tallies — are the thing people
      actually read. Set tight, tabular and condensed so columns align and a
      total carries weight without shouting. */
   --figure-weight: 700;
+  --tally-size: 1.438rem;   /* 23px — the register tally, its own step */
   --figure-tracking: -0.022em;
   --figure-stretch: var(--stretch-display);
 
@@ -216,17 +230,17 @@
      .badge and .form-control keeps Bootstrap's default blue and the page ends
      up wearing two palettes at once. */
   --bs-primary:        var(--brand-600);
-  --bs-primary-rgb:    20, 101, 63;
+  --bs-primary-rgb:    42, 70, 224;
   --bs-secondary:      var(--n-500);
-  --bs-secondary-rgb:  95, 114, 104;
+  --bs-secondary-rgb:  107, 122, 155;
   --bs-success:        var(--ok);
-  --bs-success-rgb:    20, 101, 63;
+  --bs-success-rgb:    42, 70, 224;
   --bs-warning:        var(--warn);
-  --bs-warning-rgb:    184, 120, 26;
+  --bs-warning-rgb:    176, 118, 28;
   --bs-danger:         var(--danger);
-  --bs-danger-rgb:     172, 58, 44;
+  --bs-danger-rgb:     180, 57, 44;
   --bs-info:           var(--info);
-  --bs-info-rgb:       53, 96, 110;
+  --bs-info-rgb:       47, 63, 104;
   --bs-body-bg:        var(--bg);
   --bs-body-color:     var(--text);
   --bs-border-color:   var(--border);

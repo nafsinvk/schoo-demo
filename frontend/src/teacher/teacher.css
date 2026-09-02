@@ -6,8 +6,7 @@
 .scroll-x { overflow-x: auto; }
 table.rec { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
 table.rec th {
-  text-align: left; font-size: var(--t-xs); font-weight: 600;
-  font-stretch: var(--stretch-wide); letter-spacing: .06em; text-transform: uppercase;
+  text-align: left; font-size: var(--t-sm); font-weight: 600;
   color: var(--text-muted); padding: 10px 14px;
   border-bottom: 1px solid var(--border); white-space: nowrap;
 }
@@ -24,9 +23,10 @@ table.rec tr:last-child td { border-bottom: 0; }
 .sumbar .t { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--t-base); font-weight: 500; }
 .sumbar .t .pct { margin-left: auto; font-size: var(--t-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
 .sumbar .track { height: 6px; border-radius: 3px; background: var(--surface-sunken); margin-top: 9px; overflow: hidden; }
-.sumbar .fill { height: 100%; border-radius: 3px; background: var(--present); }
-.sumbar.low .fill { background: var(--absent); }
-.sumbar.low .pct { color: var(--absent); }
+.sumbar .fill { height: 100%; border-radius: 3px; background: var(--blue-600); }
+/* Under 75% turns red — the threshold the school acts on. */
+.sumbar.low .fill { background: var(--red-600); }
+.sumbar.low .pct { color: var(--red-600); }
 
 /* Selection rows for promotion. */
 .check {
@@ -37,10 +37,10 @@ table.rec tr:last-child td { border-bottom: 0; }
 }
 .check .box {
   width: 23px; height: 23px; border-radius: 7px; flex: none;
-  border: 1.8px solid var(--border-strong); display: grid; place-items: center;
-  color: transparent; font-size: 13px; font-weight: 700;
+  border: 1.8px solid var(--slate-300); display: grid; place-items: center;
+  color: transparent; font-size: 13px; font-weight: 700; line-height: 1;
 }
-.check[aria-checked="true"] .box { background: var(--present); border-color: var(--present); color: var(--n-0); }
+.check[aria-checked="true"] .box { background: var(--blue-600); border-color: var(--blue-600); color: var(--white); }
 .check .nm { font-size: var(--t-base); font-weight: 500; }
 .check .gr { margin-left: auto; font-size: var(--t-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 

@@ -29,6 +29,7 @@ final class ParentApiController extends BaseApiController
 
         $stmt = $this->db->prepare(
             "SELECT s.idStudent, s.gRNumber, s.name, s.gender, s.dob_date, s.transport,
+                    (s.photo_file IS NOT NULL AND s.photo_file <> '') AS has_photo,
                     c.name AS class_name, c.idClasses,
                     sub.name AS plan_name, ss.fee_snapshot,
                     ss.commencingDate, ss.endDate,
@@ -62,6 +63,7 @@ final class ParentApiController extends BaseApiController
             $familyDue += $due;
             $children[] = [
                 'id'          => (int) $r['idStudent'],
+                'has_photo'   => (bool) $r['has_photo'],
                 'gr_number'   => $r['gRNumber'],
                 'name'        => $r['name'],
                 'class'       => $r['class_name'],
@@ -76,7 +78,7 @@ final class ParentApiController extends BaseApiController
         $this->json([
             'children'  => $children,
             'total_due' => round($familyDue, 3),
-            'currency'  => 'BHD',
+            'currency'  => 'BD',
         ]);
     }
 
@@ -87,6 +89,7 @@ final class ParentApiController extends BaseApiController
 
         $this->json(['child' => [
             'id'         => (int) $s['idStudent'],
+            'has_photo'  => !empty($s['photo_file']),
             'gr_number'  => $s['gRNumber'],
             'name'       => $s['name'],
             'gender'     => $s['gender'],
@@ -127,7 +130,7 @@ final class ParentApiController extends BaseApiController
             ];
         }
 
-        $this->json(['items' => $items, 'total' => round($total, 3), 'currency' => 'BHD']);
+        $this->json(['items' => $items, 'total' => round($total, 3), 'currency' => 'BD']);
     }
 
     public function payments(int $id): void
@@ -172,7 +175,7 @@ final class ParentApiController extends BaseApiController
         $this->json([
             'payments' => $payments,
             'total_paid' => round(array_sum(array_column($payments, 'amount')), 3),
-            'currency' => 'BHD',
+            'currency' => 'BD',
         ]);
     }
 
@@ -338,5 +341,31 @@ final class ParentApiController extends BaseApiController
         $d = \DateTime::createFromFormat('Y-m-d', $value);
 
         return ($d && $d->format('Y-m-d') === $value) ? $value : null;
+    }
+
+    /**
+     * A child's photograph.
+     *
+     * Same rules as the teacher endpoint: the file lives outside the document root and
+     * only ever reaches a browser through here, after ownedStudent() has confirmed this
+     * parent is entitled to see this particular child. Private caching, because a shared
+     * cache must never hold a photograph of a child.
+     */
+    public function photo(int $studentId): void
+    {
+        $this->requireParent();
+        $this->ownedStudent($studentId);
+
+        $path = (new \App\Services\StudentPhotoService($this->db))->pathFor($studentId);
+        if ($path === null || !is_file($path)) {
+            $this->fail('no_photo', 'No photograph on file.', 404);
+        }
+
+        header('Content-Type: image/jpeg');
+        header('Content-Length: ' . filesize($path));
+        header('Cache-Control: private, max-age=300');
+        header('X-Content-Type-Options: nosniff');
+        readfile($path);
+        exit;
     }
 }

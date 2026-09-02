@@ -19,7 +19,10 @@ html, body, #root { height: 100%; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  /* White on a phone, where the column is the whole screen: canvas showing below a short
+     page reads as the content having run out rather than as the ground. Canvas returns
+     at the width where the column stops filling the viewport. */
+  background: var(--white);
   color: var(--text);
   font-family: var(--font);
   font-synthesis-weight: none;
@@ -30,7 +33,14 @@ body {
 
 /* ── layout ──────────────────────────────────────────────────────────────── */
 
-.shell { display: flex; flex-direction: column; min-height: 100%; }
+/* The content column is white all the way down. Canvas is the ground the app sits on —
+   it shows either side of the column on a wide screen, and inside the discs, the search
+   field and the tints. A short page must not leave a seam where the white runs out. */
+.shell { display: flex; flex-direction: column; min-height: 100%; background: var(--white); }
+@media (min-width: 900px) {
+  body { background: var(--bg); }
+  .shell { background: var(--bg); }
+}
 
 .topbar {
   position: sticky; top: 0; z-index: 20;
@@ -57,7 +67,17 @@ body {
 .topbar button:hover { color: var(--text-inverse); }
 .topbar .mark { width: 26px; height: 26px; border-radius: 8px; flex: none; }
 
-.main { flex: 1; padding: var(--sp-4); padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+/* Content sits on white, not on the canvas. Canvas is the ground the app sits on — it
+   shows either side of the column on a wide screen, and behind the discs and the search
+   field. Putting the rows on it too would leave nothing for a hairline to divide. */
+.main {
+  flex: 1; background: var(--white);
+  padding: var(--sp-4); padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+@media (min-width: 900px) {
+  .main { background: var(--bg); }
+  .main > .wrap { background: var(--white); border-radius: var(--r-lg); padding: var(--sp-5); }
+}
 .wrap { max-width: 1080px; margin: 0 auto; width: 100%; }
 
 /* Bottom tabs on a phone. On a wide screen the same links become a rail, so the
@@ -149,8 +169,8 @@ body {
 
 h1, h2, h3 { margin: 0; }
 h1 {
-  font-size: var(--t-2xl); font-weight: 700; line-height: 1.1;
-  font-stretch: var(--stretch-heading); letter-spacing: -0.018em;
+  font-size: var(--t-xl); font-weight: 700; line-height: 1.12;
+  font-stretch: var(--stretch-heading); letter-spacing: -0.02em;
 }
 h2 {
   font-size: var(--t-xl); margin: 0 0 var(--sp-3); font-weight: 700;
@@ -193,15 +213,14 @@ h3 {
 .hero { padding: var(--sp-5) 0 var(--sp-4); border-bottom: 1px solid var(--border-soft); }
 .figure { display: flex; flex-direction: column; gap: 3px; }
 .figure .label {
-  font-size: var(--t-xs); font-weight: 600; color: var(--accent);
-  font-stretch: var(--stretch-wide); letter-spacing: .06em;
+  font-size: var(--t-md); font-weight: 600; color: var(--accent);
 }
 .figure .value {
   font-size: var(--t-2xl); font-weight: var(--figure-weight);
   font-stretch: var(--figure-stretch); letter-spacing: var(--figure-tracking);
   line-height: 1.05; font-variant-numeric: tabular-nums;
 }
-.hero .value { font-size: var(--t-3xl); }
+.hero .value { font-size: var(--t-2xl); letter-spacing: -0.02em; }
 .hero p { color: var(--text-muted); }
 
 /* ── status block ────────────────────────────────────────────────────────── */
@@ -211,12 +230,16 @@ h3 {
 .status {
   display: flex; align-items: center; gap: 9px;
   padding: 13px 14px; border-radius: var(--r-md);
-  font-size: var(--t-sm); font-weight: 500; line-height: 1.35;
+  font-size: var(--t-md); font-weight: 500; line-height: 1.35;
   background: var(--late-tint); color: var(--late-text);
 }
-.status .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+/* The dot carries the state colour so the sentence can stay navy and legible —
+   amber-600 as text on amber-100 is 3.36:1. */
+.status .dot { width: 8px; height: 8px; border-radius: var(--r-full); background: var(--late); flex: none; }
 .status-done { background: var(--present-tint); color: var(--present-text); }
+.status-done .dot { background: var(--present); }
 .status-flag { background: var(--absent-tint); color: var(--absent-text); }
+.status-flag .dot { background: var(--absent); }
 
 /* ── chips ───────────────────────────────────────────────────────────────── */
 
@@ -259,7 +282,26 @@ h3 {
   background: none; border: 0; padding: 0; min-height: 0;
   color: var(--accent); font-weight: 600; font-size: var(--t-sm);
 }
+/* A quiet, rounded action. Used for the register's two bulk tools, which sit between a
+   primary button and a plain link in weight. */
+.btn-pill {
+  background: var(--white); border: 1.5px solid var(--line); color: var(--text);
+  border-radius: var(--r-full); font-weight: 500; min-height: 42px;
+}
+.btn-pill:disabled { color: var(--slate-300); border-color: var(--line-soft); }
 .btn-block { width: 100%; }
+
+/* A class on the home list: name, meta, status, action, then its rows. */
+.classblock { padding-top: var(--sp-5); }
+.classblock h2 { margin: 0 0 3px; }
+.classblock .meta { margin: 0 0 var(--sp-4); font-size: var(--t-md); color: var(--text-muted); }
+.classblock .btn-primary { margin-top: 14px; }
+.classblock .rowlist { margin-top: 22px; }
+
+/* A phone number, dialled straight from a follow-up row. */
+.callrow { display: flex; align-items: center; gap: var(--sp-3); margin-top: 10px; }
+.callrow .phone { font-size: var(--t-md); color: var(--text-muted); }
+.callrow .btn { margin-left: auto; }
 
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--sp-3); }
 .field label { font-size: var(--t-xs); font-weight: 600; color: var(--text-muted); }
@@ -300,8 +342,10 @@ h3 {
 .segments::-webkit-scrollbar { display: none; }
 .segments button {
   border: 0; background: none; white-space: nowrap; cursor: pointer;
-  font: inherit; font-size: var(--t-sm); font-weight: 500; color: var(--text-muted);
-  padding: 0 0 11px; border-bottom: 2.5px solid transparent; margin-bottom: -1px;
+  font: inherit; font-size: var(--t-md); font-weight: 500; color: var(--text-muted);
+  /* 40px minimum, like every other target — a tab is as tappable as a button. */
+  min-height: 40px; padding: 0 0 11px;
+  border-bottom: 2.5px solid transparent; margin-bottom: -1px;
 }
 .segments button[aria-selected="true"] {
   color: var(--text); font-weight: 600; border-bottom-color: var(--text);
@@ -326,14 +370,25 @@ h3 {
 .srow .end { margin-left: auto; text-align: right; flex: none; }
 
 .disc {
-  width: 38px; height: 38px; border-radius: 50%; flex: none;
-  background: var(--surface-sunken); color: var(--text-muted);
-  display: grid; place-items: center;
-  font-size: var(--t-xs); font-weight: 600;
+  width: 38px; height: 38px; border-radius: var(--r-full); flex: none;
+  background: var(--canvas);
+  /* Secondary, not muted: --slate-500 on the canvas disc is 4.03:1, and these initials
+     are how a teacher identifies a child who has no photograph. */
+  color: var(--text-secondary);
+  display: grid; place-items: center; overflow: hidden;
+  font-size: var(--t-sm); font-weight: 600; line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
-.disc-present { background: var(--present); color: var(--n-0); }
-.disc-late    { background: var(--late);    color: var(--n-0); }
-.disc-absent  { background: var(--absent);  color: var(--n-0); }
+.disc img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.disc-photo { background: var(--canvas); }
+
+/* A marked row fills its disc and shows a glyph. The glyph is the point: the state must
+   never be carried by colour alone, so ✓ / ! / — read the same to someone who cannot
+   tell the fills apart. */
+.disc-present, .disc-late, .disc-absent { color: var(--white); font-size: var(--t-base); font-weight: 700; }
+.disc-present { background: var(--present); }
+.disc-late    { background: var(--late); }
+.disc-absent  { background: var(--absent); }
 /* The parent app's larger avatar, same idea. */
 .avatar {
   width: 44px; height: 44px; border-radius: 50%; flex: none;
@@ -364,16 +419,17 @@ h3 {
 /* Three targets per student, sized for a thumb on a phone while standing up. Pills
    rather than a filled block: unmarked, this row should be quiet — it is the marked
    state that earns colour. */
+/* Three segments spanning the full width of the row. Unmarked, the row stays quiet —
+   it is the marked state that earns colour. */
 .marks { display: flex; gap: 6px; margin-top: 11px; }
 .mark {
   flex: 1; min-height: 40px; border-radius: var(--r-full);
-  border: 1.5px solid var(--border); background: var(--surface);
-  font: inherit; font-size: var(--t-sm); font-weight: 500; color: var(--text-muted);
+  border: 1.5px solid var(--line); background: var(--white);
+  font: inherit; font-size: var(--t-md); font-weight: 500; color: var(--text-muted);
   cursor: pointer;
   transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
 }
-.mark:hover { border-color: var(--border-strong); }
-.mark[aria-pressed="true"] { border-color: transparent; font-weight: 600; color: var(--n-0); }
+.mark[aria-pressed="true"] { border-color: transparent; font-weight: 600; color: var(--white); }
 .mark-present[aria-pressed="true"] { background: var(--present); }
 .mark-late[aria-pressed="true"]    { background: var(--late); }
 .mark-absent[aria-pressed="true"]  { background: var(--absent); }
@@ -386,7 +442,7 @@ h3 {
 .tally > div { flex: 1; padding: 12px 6px; text-align: center; border-right: 1px solid var(--border-soft); }
 .tally > div:last-child { border-right: 0; }
 .tally b {
-  display: block; font-size: var(--t-xl); font-weight: 700; line-height: 1;
+  display: block; font-size: var(--tally-size); font-weight: 700; line-height: 1;
   font-stretch: var(--figure-stretch); font-variant-numeric: tabular-nums;
 }
 .tally span { display: block; font-size: var(--t-xs); color: var(--text-muted); margin-top: 5px; font-weight: 500; }
@@ -394,18 +450,24 @@ h3 {
 .tally .n-late b    { color: var(--late); }
 .tally .n-absent b  { color: var(--absent); }
 .tally .n-unmarked b { color: var(--text-muted); }
+.tally span { color: var(--text-muted); }
 
 /* ── the action bar ──────────────────────────────────────────────────────── */
 
 /* The register is longer than a screen; saving should never require scrolling to find.
    This and the toast are the only things allowed to float. */
+/* The only element in the product with a shadow. It floats over a scrolling list, so it
+   needs to read as above the page rather than part of it. */
 .actionbar {
-  position: sticky; bottom: 0; z-index: 10;
+  position: fixed; inset: auto 0 0 0; z-index: 30;
+  box-shadow: var(--shadow-bar);
   display: flex; align-items: center; gap: var(--sp-3);
   background: var(--surface); border-top: 1px solid var(--border);
   padding: 12px var(--sp-4) calc(14px + env(safe-area-inset-bottom));
-  margin: var(--sp-4) calc(var(--sp-4) * -1) 0;
 }
+/* Room for it, so the last row of a list is never trapped underneath. */
+.has-actionbar { padding-bottom: 92px; }
+@media (min-width: 900px) { .actionbar { left: 248px; } }
 .actionbar .hint { flex: 1; font-size: var(--t-xs); color: var(--text-muted); line-height: 1.3; font-weight: 500; }
 .actionbar .btn { flex: none; width: auto; padding: 0 22px; }
 
@@ -442,7 +504,12 @@ h3 {
   font-size: var(--t-xs); color: var(--text-muted); font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.calgrid .cell.full { background: var(--present); color: var(--n-0); }
+.calhead {
+  text-align: center; font-size: var(--t-xs); font-weight: 600;
+  color: var(--text-muted); padding-bottom: 2px;
+}
+.calgrid .cell.weekend { background: transparent; box-shadow: inset 0 0 0 1px var(--line-soft); }
+.calgrid .cell.full { background: var(--present); color: var(--white); }
 .calgrid .cell.part { background: var(--present-tint); color: var(--present-text); }
 .calgrid .cell.off  { background: transparent; opacity: .5; }
 .calgrid .cell.today { box-shadow: inset 0 0 0 2px var(--text); }
@@ -480,12 +547,10 @@ h3 {
   font-size: var(--t-sm); color: var(--text-muted); line-height: 1.5;
 }
 
-.skeleton {
-  background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--n-50) 37%, var(--surface-sunken) 63%);
-  background-size: 400% 100%; animation: shimmer 1.4s ease infinite;
-  border-radius: var(--r-sm);
-}
-@keyframes shimmer { 0% { background-position: 100% 50% } 100% { background-position: 0 50% } }
+/* A placeholder block, not a shimmer. Motion belongs to things a person did — a
+   shimmering skeleton animates on every page load, which is the one place this product
+   deliberately stays still. */
+.skeleton { background: var(--canvas); border-radius: var(--r-md); }
 
 .banner { padding: 13px 14px; border-radius: var(--r-md); font-size: var(--t-sm); font-weight: 500; }
 .banner-danger { background: var(--absent-tint); color: var(--absent-text); }
@@ -499,7 +564,8 @@ h3 {
   padding: 14px 16px; border-radius: var(--r-md);
   font-size: var(--t-sm); font-weight: 500;
   display: flex; align-items: center; gap: 10px;
-  box-shadow: var(--shadow-lg);
+  /* No shadow. The action bar is the only element in the product that carries one, and
+     a navy toast on white already separates itself. */
   transform: translateY(14px); opacity: 0; pointer-events: none;
   transition: transform var(--motion-base), opacity var(--motion-base);
 }
@@ -554,10 +620,7 @@ h3 {
   padding: var(--sp-4);
   display: flex; flex-direction: column; gap: var(--sp-3);
 }
-.rail-title {
-  margin: 0; font-size: var(--t-xs); font-weight: 600; color: var(--text-muted);
-  font-stretch: var(--stretch-wide); letter-spacing: .06em; text-transform: uppercase;
-}
+.rail-title { margin: 0; font-size: var(--t-md); font-weight: 600; color: var(--text-muted); }
 .rail-stat { display: flex; flex-direction: column; gap: 6px; }
 .rail-label { font-size: var(--t-sm); color: var(--text-muted); }
 .rail-value {

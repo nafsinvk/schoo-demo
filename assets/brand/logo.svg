@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 64" role="img" aria-label="Schoo">
   <title>Schoo</title>
-  <rect width="64" height="64" rx="16" fill="#14653F"/>
-  <g fill="none" stroke="#F3F6F1" stroke-width="6.5" stroke-linecap="round">
+  <rect width="64" height="64" rx="16" fill="#2A46E0"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round">
     <circle cx="22" cy="32" r="11"/>
     <path d="M 36 22.4 A 11 11 0 1 1 36 41.6"/>
   </g>

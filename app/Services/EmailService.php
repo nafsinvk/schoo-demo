@@ -74,7 +74,7 @@ class EmailService
 
         $body = "
 <div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;border:1px solid #dee2e6;border-radius:8px;overflow:hidden'>
-  <div style='background:#14653F;padding:24px 32px'>
+  <div style='background:#2A46E0;padding:24px 32px'>
     <h2 style='color:#fff;margin:0'>{$appName}</h2>
   </div>
   <div style='padding:32px'>
@@ -126,7 +126,7 @@ class EmailService
 
         $body = "
 <div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;border:1px solid #dee2e6;border-radius:8px;overflow:hidden'>
-  <div style='background:#14653F;padding:24px 32px'>
+  <div style='background:#2A46E0;padding:24px 32px'>
     <h2 style='color:#fff;margin:0'>{$appName}</h2>
   </div>
   <div style='padding:32px'>
@@ -135,7 +135,7 @@ class EmailService
        Choose your password using the button below to get started.</p>
     <p style='text-align:center;margin:28px 0'>
       <a href='{$setPasswordLink}'
-         style='background:#14653F;color:#fff;text-decoration:none;padding:14px 32px;border-radius:6px;font-size:16px;display:inline-block'>
+         style='background:#2A46E0;color:#fff;text-decoration:none;padding:14px 32px;border-radius:6px;font-size:16px;display:inline-block'>
         Set your password
       </a>
     </p>
@@ -176,7 +176,7 @@ class EmailService
 
         $body = "
 <div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;border:1px solid #dee2e6;border-radius:8px;overflow:hidden'>
-  <div style='background:#14653F;padding:24px 32px'>
+  <div style='background:#2A46E0;padding:24px 32px'>
     <h2 style='color:#fff;margin:0'>{$appName}</h2>
   </div>
   <div style='padding:32px'>
@@ -207,7 +207,7 @@ class EmailService
         $appName  = defined('APP_NAME') ? APP_NAME : 'Admin Portal';
         $loginUrl = defined('APP_URL')  ? rtrim(APP_URL, '/') . '/admin/login' : '/admin/login';
 
-        $headerBg    = $isGranted ? '#14653F'  : '#6c757d';
+        $headerBg    = $isGranted ? '#2A46E0'  : '#6c757d';
         $accentColor = $isGranted ? '#198754'  : '#dc3545';
         $action      = $isGranted ? 'Granted'  : 'Revoked';
         $subject     = "{$appName} \u2013 Super-Admin Privilege {$action}";
@@ -223,7 +223,7 @@ class EmailService
                 '&#128274; All existing admin permissions are retained.',
             ];
             $note = 'Your login details have <strong>not changed</strong>. Use your existing username and password to log&nbsp;in.';
-            $noteColor = '#0f5132';
+            $noteColor = '#0E1A3C';
             $noteBg    = '#d1e7dd';
             $noteBorder= '#a3cfbb';
         } else {
@@ -300,7 +300,7 @@ class EmailService
 
         $body = "
 <div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;border:1px solid #dee2e6;border-radius:8px;overflow:hidden'>
-  <div style='background:#14653F;padding:24px 32px'>
+  <div style='background:#2A46E0;padding:24px 32px'>
     <h2 style='color:#fff;margin:0'>{$appName}</h2>
   </div>
   <div style='padding:32px'>
@@ -348,7 +348,7 @@ class EmailService
 
         $body = "
 <div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;border:1px solid #dee2e6;border-radius:8px;overflow:hidden'>
-  <div style='background:#14653F;padding:24px 32px'>
+  <div style='background:#2A46E0;padding:24px 32px'>
     <h2 style='color:#fff;margin:0'>{$appName}</h2>
   </div>
   <div style='padding:32px'>
@@ -361,7 +361,7 @@ class EmailService
       <p style='margin:8px 0 0'>Please settle any outstanding fees at your earliest convenience.</p>
     </div>
     <div style='text-align:center;margin:24px 0'>
-      <a href='" . htmlspecialchars($portalLink) . "' style='background:#14653F;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block'>Pay via Parent Portal</a>
+      <a href='" . htmlspecialchars($portalLink) . "' style='background:#2A46E0;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block'>Pay via Parent Portal</a>
     </div>
     <p style='color:#6c757d;font-size:13px'>You may also use the Quick Pay option on our website to settle dues without logging in.</p>
   </div>
@@ -387,7 +387,7 @@ class EmailService
 
         $body = "
 <div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;border:1px solid #dee2e6;border-radius:8px;overflow:hidden'>
-  <div style='background:#14653F;padding:24px 32px'>
+  <div style='background:#2A46E0;padding:24px 32px'>
     <h2 style='color:#fff;margin:0'>{$appName}</h2>
   </div>
   <div style='padding:32px'>
@@ -496,7 +496,7 @@ class EmailService
 
         return "
 <div style='font-family:Arial,sans-serif;max-width:560px;margin:auto;border:1px solid #dee2e6;border-radius:8px;overflow:hidden'>
-  <div style='background:#14653F;padding:24px 32px'>
+  <div style='background:#2A46E0;padding:24px 32px'>
     <h2 style='color:#fff;margin:0'>{$appName}</h2>
   </div>
   <div style='padding:32px'>
@@ -506,7 +506,7 @@ class EmailService
       <p style='margin:8px 0 0'>We kindly request you to settle any outstanding fees. You may visit us in person or use the payment portal below.</p>
     </div>
     <div style='text-align:center;margin:24px 0'>
-      <a href='" . htmlspecialchars($portalLink) . "' style='background:#14653F;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block'>Pay via Parent Portal</a>
+      <a href='" . htmlspecialchars($portalLink) . "' style='background:#2A46E0;color:#fff;padding:12px 28px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block'>Pay via Parent Portal</a>
     </div>
     <p style='color:#6c757d;font-size:13px'>You may also use the Quick Pay option on our website without logging in.</p>
   </div>

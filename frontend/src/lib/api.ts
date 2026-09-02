@@ -22,6 +22,7 @@ export type Attendance = {
 export type Child = {
   id: number; gr_number: string; name: string; class: string | null; plan: string | null
   enrolled: boolean; transport: boolean; amount_due: number; attendance: Attendance
+  has_photo: boolean
 }
 
 export const tokens = {
@@ -91,6 +92,20 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
     )
   }
   return data as T
+}
+
+/**
+ * An authenticated request that returns the raw Response.
+ *
+ * api<T>() parses JSON, so it cannot fetch a photograph. This is the same auth, without
+ * the parse — used by <Avatar> to pull an image the browser could not request itself,
+ * because an <img> tag sends no Authorization header.
+ */
+export async function apiBlob(path: string): Promise<Response> {
+  const headers = new Headers()
+  const t = tokens.access
+  if (t) headers.set('Authorization', `Bearer ${t}`)
+  return fetch(`/api/v1${path}`, { headers })
 }
 
 export const auth = {

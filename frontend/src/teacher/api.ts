@@ -10,14 +10,22 @@ const REFRESH = 'schoo.t.refresh'
 export type Klass = {
   id: number; name: string; students: number
   marked_today: number; fully_marked: boolean; followup_count: number
+  /** When today's register was last written, so home can say "taken at 7:34". */
+  marked_at: string | null
+  /** When the class meets. days uses the schema's 1 = Monday … 7 = Sunday. */
+  starts: string | null; ends: string | null; days: number[]
+  /** Outstanding fees for the class, when the payload carries it. */
+  fees_due?: number
 }
 export type SheetRow = {
   id: number; gr_number: string | null; name: string
   status: 'present' | 'absent' | 'late' | null; remark: string | null
+  has_photo: boolean
 }
 export type Followup = {
   student_id: number; name: string; gr_number: string | null
   missed: number; from: string | null; to: string | null
+  guardian: string | null; phone: string | null; has_photo: boolean
 }
 
 export const tokens = {
@@ -75,6 +83,20 @@ export async function api<T>(path: string, init: RequestInit = {}, retry = true)
       data?.error?.message ?? 'Something went wrong.', res.status)
   }
   return data as T
+}
+
+/**
+ * An authenticated request that returns the raw Response.
+ *
+ * api<T>() parses JSON, so it cannot fetch a photograph. This is the same auth, without
+ * the parse — used by <Avatar> to pull an image the browser could not request itself,
+ * because an <img> tag sends no Authorization header.
+ */
+export async function apiBlob(path: string): Promise<Response> {
+  const headers = new Headers()
+  const t = tokens.access
+  if (t) headers.set('Authorization', `Bearer ${t}`)
+  return fetch(`/api/v1/teacher${path}`, { headers })
 }
 
 export const auth = {

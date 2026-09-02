@@ -7,7 +7,7 @@
     <title><?= defined('APP_NAME') ? APP_NAME : 'Parent Portal'; ?></title>
     
     <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#14653F">
+    <meta name="theme-color" content="#2A46E0">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars(APP_SHORT_NAME) ?>">

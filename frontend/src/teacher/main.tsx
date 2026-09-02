@@ -1,7 +1,8 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
-import { tokens, auth } from './api'
+import { tokens, auth, apiBlob } from './api'
+import { setPhotoFetcher } from '../components/Avatar'
 import SignIn from './SignIn'
 import Classes from './Classes'
 import Register from './Register'
@@ -58,6 +59,9 @@ function App() {
     ? <Shell onSignOut={() => setSignedIn(false)} />
     : <SignIn onDone={() => setSignedIn(true)} />
 }
+
+// <Avatar> needs this app's auth to pull a photograph; registered once, at start-up.
+setPhotoFetcher(apiBlob)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

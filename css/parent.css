@@ -232,7 +232,6 @@ main.container {
 .accordion-body strong {
   color: var(--primary-color);
   font-weight: 600;
-  text-transform: uppercase;
   font-size: 0.875rem;
   letter-spacing: 0.5px;
 }

@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from './api'
-import { shortDate, initials } from '../lib/format'
+import { shortDate } from '../lib/format'
 import { Chip, Loading, Empty, Banner } from '../components/ui'
+import { Avatar } from '../components/Avatar'
 
 type Row = { id: number; gr_number: string | null; name: string; parent: string | null
-             plan: string | null; from: string | null; to: string | null; transport: boolean }
+             plan: string | null; from: string | null; to: string | null; transport: boolean
+             has_photo: boolean }
 type Roster = {
   from: string; to: string
   active: Row[]; upcoming: Row[]; expired: Row[]
@@ -65,7 +67,8 @@ export default function Roster() {
 
       {searchable && (
         <div className="searchbox" style={{ margin: '16px 0' }}>
-          <input type="search" placeholder="Search name or GR number"
+          <input type="search" aria-label="Search students by name or GR number"
+                 placeholder="Search name or GR number"
                  value={query} onChange={e => setQuery(e.target.value)} />
         </div>
       )}
@@ -79,7 +82,7 @@ export default function Roster() {
           <div className="rowlist" style={{ marginTop: 16 }}>
             {d.terminated.map(t => (
               <div className="srow" key={t.id}>
-                <div className="disc">{initials(t.name || '?')}</div>
+                <Avatar name={t.name} />
                 <div className="body"><div className="name">{t.name}</div></div>
                 <div className="end tiny">Left {shortDate(t.left_on)}</div>
               </div>
@@ -107,7 +110,8 @@ export default function Roster() {
             return (
               <Link className="srow" key={s.id} to={`/class/${id}/student/${s.id}`}
                     style={{ textDecoration: 'none', color: 'inherit' }}>
-                <div className="disc">{initials(s.name || '?')}</div>
+                <Avatar name={s.name} hasPhoto={s.has_photo}
+                        src={`/classes/${id}/students/${s.id}/photo`} />
                 <div className="body">
                   <div className="name">{s.name || `Student ${s.id}`}</div>
                   <div className="sub">

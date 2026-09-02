@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from './api'
 import { Loading, Empty, Banner } from '../components/ui'
+import { isWeekend, MONTHS, DAYS_SHORT } from '../lib/format'
 
 type Mark = { date: string; status: string }
 type Rec = {
@@ -13,8 +14,7 @@ type Rec = {
 /** One day of the class's history, folded across every student marked that day. */
 type Day = { taken: boolean; complete: boolean }
 
-const MONTH = (y: number, m: number) =>
-  new Date(y, m, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
+const MONTH = (y: number, m: number) => `${MONTHS[m]} ${y}`
 
 /**
  * Class attendance over a date range.
@@ -77,7 +77,7 @@ export default function Records() {
   const sessions = days.size
 
   return (
-    <div className="stack" style={{ gap: 0 }}>
+    <div className="stack has-actionbar" style={{ gap: 0 }}>
       <Link to="/" className="back">← My classes</Link>
       <div className="head">
         <h1>Records</h1>
@@ -108,9 +108,17 @@ export default function Records() {
               <div className="tiny" style={{ marginBottom: 9 }}>
                 {mo.label} · {mo.taken} register{mo.taken === 1 ? '' : 's'} taken
               </div>
-              <div className="calgrid">
+              {/* Sunday first, because the teaching week is Sunday to Thursday. */}
+              <div className="calgrid" role="grid" aria-label={mo.label}>
+                {DAYS_SHORT.map(d => (
+                  <span key={d} className="calhead" aria-hidden="true">{d[0]}</span>
+                ))}
                 {mo.cells.map((iso, i) => {
                   if (!iso) return <span key={`p${i}`} className="cell off" />
+                  // Friday and Saturday are the weekend: no register is expected, so the
+                  // cell is left empty rather than shown as a day nobody turned up.
+                  if (isWeekend(new Date(iso + 'T00:00').getDay()))
+                    return <span key={iso} className="cell weekend" aria-hidden="true" />
                   const day = days.get(iso)
                   /* A day in this month with no register keeps the default sunken cell —
                      which is what the legend promises. `off` is only for the blanks
@@ -130,9 +138,10 @@ export default function Records() {
           ))}
 
           <div className="legend">
-            <span><i style={{ background: 'var(--present)' }} />Full attendance</span>
-            <span><i style={{ background: 'var(--present-tint)' }} />Someone missing</span>
-            <span><i style={{ background: 'var(--surface-sunken)' }} />No register</span>
+            <span><i style={{ background: 'var(--blue-600)' }} />Full attendance</span>
+            <span><i style={{ background: 'var(--blue-100)' }} />Someone missing</span>
+            <span><i style={{ background: 'var(--canvas)' }} />No register</span>
+            <span><i style={{ background: 'transparent', boxShadow: 'inset 0 0 0 1px var(--line)' }} />Weekend</span>
           </div>
 
           <div style={{ marginTop: 26 }}>

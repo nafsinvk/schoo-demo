@@ -143,6 +143,7 @@
                 <table class="table table-striped table-hover">
                     <thead>
                         <tr>
+                            <th></th>
                             <th>GR Number</th>
                             <th>Student Name</th>
                             <th>Parent Name</th>
@@ -160,6 +161,27 @@
                     <tbody>
                         <?php foreach ($students as $student): ?>
                             <tr>
+                                <td class="avatar-cell">
+                                    <?php
+                                    // The photograph is served by StudentPhotoController,
+                                    // which checks entitlement; it is never a public URL.
+                                    // $withPhotos means the page only requests images that
+                                    // exist, rather than one 404 per student.
+                                    $sid = (int) ($student['idStudent'] ?? 0);
+                                    $nm  = trim((string) ($student['student_name'] ?? ''));
+                                    $ini = '';
+                                    foreach (array_slice(preg_split('/\s+/', $nm), 0, 2) as $w) {
+                                        $ini .= mb_strtoupper(mb_substr($w, 0, 1));
+                                    }
+                                    ?>
+                                    <?php if (isset($withPhotos[$sid])): ?>
+                                        <span class="disc disc-photo">
+                                            <img src="/students/<?= $sid ?>/photo" alt="" loading="lazy">
+                                        </span>
+                                    <?php else: ?>
+                                        <span class="disc"><?= htmlspecialchars($ini ?: '?') ?></span>
+                                    <?php endif; ?>
+                                </td>
                                 <td><?= htmlspecialchars($student['gr_number'] ?? 'N/A') ?></td>
                                 <td><?= htmlspecialchars($student['student_name'] ?? 'N/A') ?></td>
                                 <td><?= htmlspecialchars($student['parent_name'] ?? 'N/A') ?></td>

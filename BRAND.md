@@ -7,14 +7,14 @@ system joins — home and classroom, parent and teacher.
 
 | File | Use |
 |---|---|
-| `assets/brand/mark.svg` | Forest tile, pale rings. **Light backgrounds** — sign-in card, desktop rail, favicon |
-| `assets/brand/mark-inverse.svg` | Pale tile, forest rings. **Dark backgrounds** — the ink top bar |
+| `assets/brand/mark.svg` | Blue tile, white rings. **Light backgrounds** — sign-in card, desktop rail, favicon |
+| `assets/brand/mark-inverse.svg` | White tile, blue rings. **Dark backgrounds** — the navy top bar |
 | `assets/brand/logo.svg` | Mark plus wordmark. The wordmark uses `currentColor`, so one file serves a dark rail and a white card |
 | `public/uploads/logo.png` | Raster export, for PDFs — dompdf does not render SVG reliably |
 
 Drawn as strokes rather than filled shapes so the counters stay open when it is scaled
-down; a filled version closes into a blob by about 20px. Flat, never a gradient: this
-identity allows two filled shapes per screen and the mark should not be a third.
+down; a filled version closes into a blob by about 20px. Flat, never a gradient: this identity allows two filled shapes per screen and the mark
+should not be a third.
 
 Two variants rather than one filter. Never apply a knockout (`brightness(0) invert(1)`) —
 it flattens the rings into a solid square. Pick the variant that suits the ground.
@@ -139,12 +139,13 @@ so columns align and a total carries weight without shouting.
 
 ## Colour in practice
 
-The palette is a deep forest green at hue 152, on a sage-biased neutral ramp.
+Fourteen colours, listed in section 1 of `tokens.css`. Nothing outside them appears
+anywhere in the product.
 
-**On the hue.** The design this identity was drawn from used `#0B6E5F` — hue 171, which
-is two degrees off the teal belonging to the school this product was extracted from. Two
-degrees is not a different brand. It was shifted to 152: same weight, same restraint, far
-enough that nobody reads it as that school.
+Blue carries the brand **and** the "present" state, so a fully-attended register is
+entirely blue and an exception is the only thing on screen wearing another colour. Amber
+and red appear only for genuine exceptions — a late mark, an absence, an overdue fee, a
+register not yet taken.
 
 **Attendance is the vocabulary.** `--present` / `--late` / `--absent` are named for what
 they are, and the generic `--ok` / `--warn` / `--danger` roles alias onto them. A product
@@ -158,12 +159,14 @@ with one vocabulary should not have a second one for the same three ideas.
 | `--late-tint` | the ground of a chip or band | a warning banner |
 | `--late-text` | **words on that tint** | the text inside that banner |
 
-Setting `--late` as words on `--late-tint` gives 3.2:1. The `-text` stops exist for
-exactly that pairing and clear 4.5:1.
+Setting `--amber-600` as words on `--amber-100` gives 3.36:1, below the 4.5 floor this
+product holds itself to. So a warning band takes navy text with an amber dot: the state
+still reads, and the sentence stays legible. `--red-600` on `--red-100` is 4.82:1 and
+needs no such treatment.
 
-**Ink, not accent, is the primary action.** The accent is a *state* colour here — present,
-active, a link. A green Save button beside a green Present button makes the two read as
-the same kind of thing, so the filled action button is `--brand-900`.
+**Navy, not blue, is the primary action.** The accent is also a *state* colour here —
+present, active, a link. A blue Save button beside a blue Present segment makes the two
+read as the same kind of thing, so the filled action button is `--navy-900`.
 
 `--text-subtle` is 2.4:1 and is decorative only. Never put anything readable in it.
 
@@ -175,7 +178,14 @@ shadow at all.
 
 ## Layout
 
+- Content sits on white; `--canvas` is the ground the app sits on and the fill inside
+  discs, search fields and tints.
 - Rows over cards for any list of people.
+- Radius varies by role: 16px cards, 10px inputs and buttons, 999px pills and discs.
+- Exactly one shadow in the product, on the fixed bottom action bar.
+- Sentence case everywhere. No ALL-CAPS labels — `sentenceCase()` in `lib/format.ts`
+  handles the class names the database stores shouting.
+- Dates are DD/MM/YYYY, the week runs Sunday to Thursday, currency is written BD.
 - One primary action per screen, full width, filled.
 - Secondary actions are rows with their current value on the right, or outlined buttons.
 - The action bar is sticky, because a register is longer than a screen.
@@ -202,9 +212,9 @@ type scale, and `--t-base` was declared as a size and then again as a duration �
 
 ## Re-skinning for a client
 
-1. Change the brand ramp at the top of `css/tokens.css`. Keep the ten stops
-   monotonic in luminance and check `--text-muted` against `--surface-sunken`, which is
-   the tightest pairing in the product.
+1. Change the fourteen palette entries at the top of `css/tokens.css`. Check every text
+   colour against white AND against `--canvas`, which is the disc and search-field
+   ground and the tightest pairing in the product.
 2. Swap `assets/brand/mark.svg` and `mark-inverse.svg`.
 3. Regenerate `assets/icons/*` from the mark
    (`magick -background none -density 1200 mark.svg -resize NxN out.png`).

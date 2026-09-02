@@ -191,6 +191,10 @@ $router->addRoute('POST', '/api/v1/teacher/auth/refresh', 'Api\\TeacherApiContro
 $router->addRoute('GET',  '/api/v1/teacher/me',           'Api\\TeacherApiController@me');
 
 $router->addRoute('GET',  '/api/v1/teacher/classes',                        'Api\\TeacherApiController@classes');
+// A child's photograph, for the parent app. Authenticated like every other endpoint
+// here; the file is never reachable by URL alone.
+$router->addRoute('GET',  '/api/v1/children/{id}/photo', 'Api\\ParentApiController@photo');
+
 $router->addRoute('GET',  '/api/v1/teacher/classes/{id}/roster',            'Api\\TeacherApiController@roster');
 $router->addRoute('GET',  '/api/v1/teacher/classes/{id}/attendance',        'Api\\TeacherApiController@sheet');
 $router->addRoute('POST', '/api/v1/teacher/classes/{id}/attendance',        'Api\\TeacherApiController@saveSheet');

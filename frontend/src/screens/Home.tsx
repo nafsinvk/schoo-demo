@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Child } from '../lib/api'
-import { money, initials } from '../lib/format'
+import { money, sentenceCase } from '../lib/format'
 import { Card, Chip, Loading, Empty, AttendanceBar, Banner } from '../components/ui'
+import { Avatar } from '../components/Avatar'
 import { Rail, RailCard, RailStat } from '../components/Rail'
 
 type Payload = { children: Child[]; total_due: number; currency: string }
@@ -58,11 +59,12 @@ export default function Home() {
               <Card>
                 <div className="stack">
                   <div className="row">
-                    <div className="avatar">{initials(c.name)}</div>
+                    <Avatar name={c.name} hasPhoto={c.has_photo}
+                          src={`/children/${c.id}/photo`} size={44} />
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <h3>{c.name}</h3>
                       <p className="tiny" style={{ margin: '2px 0 0' }}>
-                        {c.class ?? 'Not in a class'} · GR {c.gr_number}
+                        {sentenceCase(c.class ?? '') || 'Not in a class'} · <span className="num">GR {c.gr_number}</span>
                       </p>
                     </div>
                   </div>

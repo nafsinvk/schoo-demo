@@ -119,11 +119,37 @@ final class TeacherApiController extends BaseApiController
                 }
             }
 
+            // When today's register was last written. "Register taken at 7:34 this
+            // morning" is a materially different message from "register taken" — it
+            // tells a teacher whether the mark they are looking at is theirs.
+            $stamp = $this->db->prepare(
+                "SELECT MAX(COALESCE(updated_at, created_at)) FROM attendance
+                  WHERE idClass = :c AND attendance_date = :d"
+            );
+            $stamp->execute([':c' => $classId, ':d' => $today]);
+            $markedAt = $stamp->fetchColumn() ?: null;
+
+            // When the class actually meets, for the meta line under its name. Days use
+            // the schema's own convention, 1 = Monday through 7 = Sunday.
+            $tt = $this->db->prepare(
+                "SELECT MIN(start_time) AS starts, MAX(end_time) AS ends,
+                        GROUP_CONCAT(DISTINCT day_of_week ORDER BY day_of_week) AS days
+                   FROM class_timetable WHERE idClass = :c"
+            );
+            $tt->execute([':c' => $classId]);
+            $slot = $tt->fetch() ?: [];
+
             $out[] = [
                 'id'             => $classId,
                 'name'           => $c['name'],
                 'students'       => count($sheet),
                 'marked_today'   => $marked,
+                'marked_at'      => $markedAt,
+                'starts'         => $slot['starts'] ?? null,
+                'ends'           => $slot['ends'] ?? null,
+                'days'           => isset($slot['days']) && $slot['days'] !== null
+                    ? array_map('intval', explode(',', (string) $slot['days']))
+                    : [],
                 'fully_marked'   => $sheet !== [] && $marked === count($sheet),
                 'followup_count' => count($followups->openForClass($classId)),
             ];
@@ -155,7 +181,8 @@ final class TeacherApiController extends BaseApiController
         $this->ownedClass($classId);
 
         $date = $this->validDate($_GET['date'] ?? '') ?? date('Y-m-d');
-        $rows = (new TeacherService($this->db))->getAttendanceSheet($classId, $date);
+        $rows   = (new TeacherService($this->db))->getAttendanceSheet($classId, $date);
+        $photos = $this->withPhotos(array_column($rows, 'idStudent'));
 
         $this->json([
             'date'     => $date,
@@ -167,6 +194,7 @@ final class TeacherApiController extends BaseApiController
                 'name'      => $r['name'],
                 'status'    => $r['status'] ? strtolower($r['status']) : null,
                 'remark'    => $r['remarks'] ?? null,
+                'has_photo' => in_array((int) $r['idStudent'], $photos, true),
             ], $rows),
         ]);
     }
@@ -283,15 +311,29 @@ final class TeacherApiController extends BaseApiController
         $this->ownedClass($classId);
 
         $open = (new AttendanceFollowupService($this->db))->openForClass($classId);
+        $ids  = array_map(static fn(array $f): int
+            => (int) ($f['idStudent'] ?? $f['student_id'] ?? 0), $open);
+        $guardians = $this->guardians($ids);
+        $photos    = $this->withPhotos($ids);
 
-        $this->json(['followups' => array_map(static fn(array $f): array => [
-            'student_id' => (int) ($f['idStudent'] ?? $f['student_id'] ?? 0),
-            'name'       => $f['student_name'] ?? $f['name'] ?? 'Student',
-            'gr_number'  => $f['gRNumber'] ?? null,
-            'missed'     => (int) ($f['streak'] ?? $f['missed'] ?? 0),
-            'from'       => $f['first_absence'] ?? null,
-            'to'         => $f['last_absence'] ?? null,
-        ], $open)]);
+        // array_values, because openForClass() returns rows keyed by student id and
+        // array_map preserves those keys — json_encode then emits an object, not an
+        // array, and the client's .map() throws. Any class that actually had a follow-up
+        // hit this; only an empty list rendered.
+        $this->json(['followups' => array_values(array_map(function (array $f) use ($guardians, $photos): array {
+            $sid = (int) ($f['idStudent'] ?? $f['student_id'] ?? 0);
+            return [
+                'student_id' => $sid,
+                'name'       => $f['student_name'] ?? $f['name'] ?? 'Student',
+                'gr_number'  => $f['gRNumber'] ?? null,
+                'missed'     => (int) ($f['streak'] ?? $f['missed'] ?? 0),
+                'from'       => $f['first_absence'] ?? null,
+                'to'         => $f['last_absence'] ?? null,
+                'guardian'   => $guardians[$sid]['name'] ?? null,
+                'phone'      => $guardians[$sid]['phone'] ?? null,
+                'has_photo'  => in_array($sid, $photos, true),
+            ];
+        }, $open))]);
     }
 
     public function closeFollowup(int $classId, int $studentId): void
@@ -344,10 +386,21 @@ final class TeacherApiController extends BaseApiController
 
         usort($out, static fn(array $a, array $b): int => $b['amount_due'] <=> $a['amount_due']);
 
+        $ids       = array_column($out, 'student_id');
+        $guardians = $this->guardians($ids);
+        $photos    = $this->withPhotos($ids);
+        foreach ($out as &$row) {
+            $row['guardian']  = $guardians[$row['student_id']]['name'] ?? null;
+            $row['phone']     = $guardians[$row['student_id']]['phone'] ?? null;
+            $row['has_photo'] = in_array($row['student_id'], $photos, true);
+        }
+        unset($row);
+
         $this->json([
             'students' => $out,
             'total'    => round(array_sum(array_column($out, 'amount_due')), 3),
-            'currency' => 'BHD',
+            // Written the way it is written locally, not the ISO code.
+            'currency' => 'BD',
         ]);
     }
 
@@ -371,10 +424,14 @@ final class TeacherApiController extends BaseApiController
         $from = $this->validDate($_GET['from'] ?? '') ?? $session['start'];
         $to   = $this->validDate($_GET['to'] ?? '')   ?? $session['end'];
 
+        $roster = $service->getStudentsInClass($classId, $from, $to);
+        $photos = $this->withPhotos(array_column($roster, 'idStudent'));
+
         $active = $upcoming = $expired = [];
-        foreach ($service->getStudentsInClass($classId, $from, $to) as $s) {
+        foreach ($roster as $s) {
             $row = [
                 'id'         => (int) $s['idStudent'],
+                'has_photo'  => in_array((int) $s['idStudent'], $photos, true),
                 'gr_number'  => $s['gRNumber'] ?? null,
                 'name'       => $s['student_name'] ?? '',
                 'parent'     => $s['parent_name'] ?? null,
@@ -819,6 +876,68 @@ final class TeacherApiController extends BaseApiController
         if (!(new TeacherService($this->db))->isTeacherAssignedToClass($this->staffId(), $classId)) {
             $this->fail('not_found', 'No such class.', 404);
         }
+    }
+
+    /**
+     * Guardian name and phone for a set of students, keyed by student id.
+     *
+     * The follow-up screen exists so a teacher can contact a family; a row without a
+     * number on it sends them back to the office to look one up.
+     *
+     * @param  int[] $ids
+     * @return array<int, array{name: ?string, phone: ?string}>
+     */
+    private function guardians(array $ids): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $ids)));
+        if (!$ids) {
+            return [];
+        }
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $this->db->prepare(
+            "SELECT s.idStudent, p.name AS parent_name, p.phone, p.whatsapp
+               FROM student s
+               LEFT JOIN parents p ON p.idParents = s.idParents
+              WHERE s.idStudent IN ({$in})"
+        );
+        $stmt->execute($ids);
+
+        $out = [];
+        foreach ($stmt->fetchAll() as $r) {
+            $out[(int) $r['idStudent']] = [
+                'name'  => $r['parent_name'] ?: null,
+                'phone' => $r['phone'] ?: ($r['whatsapp'] ?: null),
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * The subset of these students who have a photograph on file.
+     *
+     * One query for a whole roster rather than a StudentPhotoService call per row: a
+     * thirty-student register would otherwise do thirty round trips to render avatars.
+     * Only the ids come back — the photograph itself is still fetched one at a time,
+     * through the authenticated endpoint.
+     *
+     * @param  int[] $ids
+     * @return int[] ids that have a photo
+     */
+    private function withPhotos(array $ids): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $ids)));
+        if (!$ids) {
+            return [];
+        }
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        $stmt = $this->db->prepare(
+            "SELECT idStudent FROM student
+              WHERE idStudent IN ({$in}) AND photo_file IS NOT NULL AND photo_file <> ''"
+        );
+        $stmt->execute($ids);
+
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
     }
 
     /**

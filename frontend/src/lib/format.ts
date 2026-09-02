@@ -1,19 +1,77 @@
-/** Money and dates, formatted once so every screen agrees. */
+/* Money, dates and names, formatted once so every screen agrees.
+   The school is in Bahrain: dates are DD/MM/YYYY and the week runs Sunday to Thursday. */
 
-export const money = (amount: number, currency = 'BHD'): string =>
+/** Bahraini dinar, to three places. Written BD, the way it is written locally. */
+export const money = (amount: number, currency = 'BD'): string =>
   `${currency} ${amount.toFixed(3)}`
 
-export const shortDate = (iso: string | null): string => {
-  if (!iso) return '—'
-  const d = new Date(iso.replace(' ', 'T'))
-  return isNaN(d.getTime()) ? '—'
-    : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+const parse = (iso: string | null): Date | null => {
+  if (!iso) return null
+  const d = new Date(iso.length <= 10 ? iso + 'T00:00' : iso.replace(' ', 'T'))
+  return isNaN(d.getTime()) ? null : d
 }
 
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/** DD/MM/YYYY. Written out rather than left to the browser's locale, which would
+    render 02/09 as September 2nd for a viewer in the US. */
+export const shortDate = (iso: string | null): string => {
+  const d = parse(iso)
+  return d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : '—'
+}
+
+/** "2 September 2026" — for a heading, where the long form reads better. */
+export const longDate = (iso: string | null): string => {
+  const d = parse(iso)
+  return d ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : '—'
+}
+
+/** "Wed 2 Sep" */
 export const dayMonth = (iso: string): string => {
-  const d = new Date(iso.replace(' ', 'T'))
-  return isNaN(d.getTime()) ? iso
-    : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+  const d = parse(iso)
+  return d ? `${DAYS_SHORT[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}` : iso
+}
+
+export const weekday = (iso: string): string => {
+  const d = parse(iso)
+  return d ? DAYS[d.getDay()] : ''
+}
+
+/** "7:34 this morning" / "2:10 this afternoon" — how a person says a time. */
+export const timeOfDay = (iso: string | null): string | null => {
+  const d = parse(iso)
+  if (!d) return null
+  const h = d.getHours()
+  const part = h < 12 ? 'this morning' : h < 17 ? 'this afternoon' : 'this evening'
+  return `${h % 12 || 12}:${pad(d.getMinutes())} ${part}`
+}
+
+export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December']
+export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+export const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+/** Friday and Saturday. The teaching week is Sunday to Thursday. */
+export const isWeekend = (day: number): boolean => day === 5 || day === 6
+
+/**
+ * Sentence case, for names the database stores shouting.
+ *
+ * Class names arrive as "5TH GRADE EVENING BATCH" because that is how they were typed
+ * into the office system years ago, and ALL-CAPS in an interface reads as an alarm. This
+ * lowercases and re-capitalises the first letter only.
+ *
+ * It deliberately does NOT title-case: "5Th Grade Evening Batch" is worse than either.
+ * A genuine acronym inside a name — a "CRE" class — comes out lowercased, which is the
+ * known cost. Text that is already mixed case is left alone, so it only ever touches the
+ * strings that are actually shouting.
+ */
+export const sentenceCase = (s: string | null | undefined): string => {
+  if (!s) return ''
+  const t = s.trim()
+  if (t !== t.toUpperCase()) return t          // already has case — leave it
+  const lower = t.toLowerCase()
+  return lower.charAt(0).toUpperCase() + lower.slice(1)
 }
 
 export const initials = (name: string): string =>

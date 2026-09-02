@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from './api'
-import { money, initials } from '../lib/format'
+import { money } from '../lib/format'
 import { Loading, Empty, Banner } from '../components/ui'
+import { Avatar } from '../components/Avatar'
 
-type Row = { student_id: number; name: string; gr_number: string | null; months: number; amount_due: number }
+type Row = { student_id: number; name: string; gr_number: string | null; months: number
+             amount_due: number; guardian: string | null; phone: string | null; has_photo: boolean }
 
 /** Read-only. A teacher needs to know who is behind; collecting is the office's job. */
 export default function Fees() {
@@ -44,11 +46,16 @@ export default function Fees() {
           <div className="rowlist" style={{ marginTop: 18 }}>
             {d.students.map(s => (
               <div className="srow" key={s.student_id}>
-                <div className="disc">{initials(s.name || '?')}</div>
+                <Avatar name={s.name} hasPhoto={s.has_photo}
+                        src={`/classes/${id}/students/${s.student_id}/photo`} />
                 <div className="body">
                   <div className="name">{s.name || `Student ${s.student_id}`}</div>
                   <div className="sub">
-                    {s.months} month{s.months === 1 ? '' : 's'} · <span className="num">GR {s.gr_number ?? '—'}</span>
+                    {s.guardian ? `${s.guardian} · ` : ''}
+                    <span className="num">GR {s.gr_number ?? '—'}</span>
+                  </div>
+                  <div className="sub num">
+                    {s.months} month{s.months === 1 ? '' : 's'} outstanding
                   </div>
                 </div>
                 <div className="end">

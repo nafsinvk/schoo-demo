@@ -135,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 label: 'Active Students',
                 data: activeStudentsData.map(item => item.count),
                 borderColor: 'var(--primary-color)', // Use primary color
-                backgroundColor: 'rgba(20, 101, 63, 0.2)', // Primary color with transparency
+                backgroundColor: 'rgba(42, 70, 224, 0.2)', // Primary color with transparency
                 fill: true,
                 tension: 0.1
             }]

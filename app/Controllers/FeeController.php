@@ -140,7 +140,23 @@ class FeeController
         // Get all courses for filter dropdown
         $courses = $this->courseModel->getAllCourses();
 
+        // Which of these students have a photograph, in one query rather than letting
+        // the page fire an image request per row and fall back on the 404s.
+        $ids = array_values(array_unique(array_filter(array_map(
+            static fn(array $r): int => (int) ($r['idStudent'] ?? 0), $students))));
+        $withPhotos = [];
+        if ($ids) {
+            $in   = implode(',', array_fill(0, count($ids), '?'));
+            $stmt = Database::getConnection()->prepare(
+                "SELECT idStudent FROM student
+                  WHERE idStudent IN ({$in}) AND photo_file IS NOT NULL AND photo_file <> ''"
+            );
+            $stmt->execute($ids);
+            $withPhotos = array_flip(array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN)));
+        }
+
         View::render('fee/active_students', [
+            'withPhotos' => $withPhotos,
             'students' => $students,
             'subscriptions' => $subscriptions,
             'classes' => $classes,

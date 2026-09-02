@@ -1,29 +1,26 @@
 import { useEffect, useState, useMemo } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useNavigate } from 'react-router-dom'
 import { api, type SheetRow } from './api'
 import { Banner, Loading, Empty, Toast } from '../components/ui'
-import { initials } from '../lib/format'
+import { Avatar } from '../components/Avatar'
+import { sentenceCase, weekday, longDate } from '../lib/format'
 
 type Sheet = { date: string; class: string; editable: boolean; students: SheetRow[] }
 type Status = 'present' | 'absent' | 'late'
 const STATES: Status[] = ['present', 'late', 'absent']
 
-const weekday = (iso: string) =>
-  new Date(iso + 'T00:00').toLocaleDateString(undefined, { weekday: 'long' })
-const longDate = (iso: string) =>
-  new Date(iso + 'T00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-
 /**
- * Marking the register — the thing teachers open the app for, usually standing up, on a
+ * Marking the register — what teachers open the app for, usually standing up, on a
  * phone, with a class in front of them.
  *
- * Design consequences: three big targets per student rather than a dropdown; "everyone
- * present" first, because that is the common case and it turns thirty taps into one plus
- * corrections; a running tally so the teacher can see what is left without scrolling the
- * list; and a save button that is pinned, because the register is longer than a screen.
+ * Design consequences: three big targets per student rather than a dropdown; everyone
+ * present first, because that is the common case and turns thirty taps into one plus
+ * corrections; a live tally so the teacher knows what is left without scrolling; and a
+ * fixed save bar whose hint counts down while marking and summarises once done.
  */
 export default function Register() {
   const { id } = useParams()
+  const nav = useNavigate()
   const [sheet, setSheet] = useState<Sheet | null>(null)
   const [marks, setMarks] = useState<Record<number, Status>>({})
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
@@ -58,47 +55,50 @@ export default function Register() {
   const total = sheet?.students.length ?? 0
   const count = (st: Status) => Object.values(marks).filter(v => v === st).length
   const done = Object.keys(marks).length
+  const left = total - done
 
   async function save() {
     setBusy(true); setError(null)
     try {
-      const r = await api<{ saved: number }>(`/classes/${id}/attendance`, {
+      await api<{ saved: number }>(`/classes/${id}/attendance`, {
         method: 'POST', body: JSON.stringify({ date, marks }),
       })
-      setSaved(`Register saved for ${r.saved} student${r.saved === 1 ? '' : 's'}`)
+      setSaved('Register saved')
+      // Back to the list, where the class now reads "Register taken at …".
+      setTimeout(() => nav('/'), 900)
     } catch (e: any) {
-      setError(e.message)
-    } finally { setBusy(false) }
+      setError(e.message); setBusy(false)
+    }
   }
 
   if (!sheet && !error) return <Loading rows={4} />
 
   return (
-    <div className="stack" style={{ gap: 0 }}>
+    <div className="stack has-actionbar" style={{ gap: 0 }}>
       <Link to="/" className="back">← My classes</Link>
 
       <div className="head">
         <h1>{weekday(date)} register</h1>
-        <p>{sheet?.class || 'This class'} · {longDate(date)}</p>
+        <p>{sentenceCase(sheet?.class || '') || 'This class'} · {longDate(date)}</p>
       </div>
 
       {error && <Banner tone="danger">{error}</Banner>}
 
-      {/* The tally is above the list on purpose: a teacher checking whether they are
-          finished should not have to scroll thirty rows to find out. */}
+      {/* Above the list on purpose: a teacher checking whether they are finished should
+          not have to scroll thirty rows to find out. */}
       <div className="tally">
         <div className="n-present"><b className="num">{count('present')}</b><span>Present</span></div>
         <div className="n-late"><b className="num">{count('late')}</b><span>Late</span></div>
         <div className="n-absent"><b className="num">{count('absent')}</b><span>Absent</span></div>
-        <div className="n-unmarked"><b className="num">{total - done}</b><span>Not marked</span></div>
+        <div className="n-unmarked"><b className="num">{left}</b><span>Not marked</span></div>
       </div>
 
       <div className="row" style={{ margin: '14px 0 4px' }}>
-        <button className="btn btn-quiet" style={{ flex: 1 }}
+        <button className="btn btn-pill" style={{ flex: 1 }}
                 onClick={() => setMarks(Object.fromEntries(sheet!.students.map(s => [s.id, 'present'])))}>
           Everyone present
         </button>
-        <button className="btn btn-quiet" style={{ flex: 1 }}
+        <button className="btn btn-pill" style={{ flex: 1 }}
                 onClick={() => setMarks({})} disabled={!done}>
           Clear marks
         </button>
@@ -106,13 +106,15 @@ export default function Register() {
 
       <div className="field" style={{ marginTop: 14 }}>
         <label htmlFor="d">Register date</label>
-        <input id="d" type="date" value={date} max={new Date().toISOString().slice(0, 10)}
+        <input id="d" type="date" className="num" value={date}
+               max={new Date().toISOString().slice(0, 10)}
                onChange={e => setDate(e.target.value)} />
       </div>
 
       {total > 8 && (
         <div className="searchbox" style={{ marginBottom: 16 }}>
-          <input type="search" placeholder="Search name or GR number"
+          <input type="search" aria-label="Search this register by name or GR number"
+                 placeholder="Search name or GR number"
                  value={query} onChange={e => setQuery(e.target.value)} />
         </div>
       )}
@@ -124,24 +126,21 @@ export default function Register() {
           students to the class.
         </Empty>
       ) : !shown.length ? (
-        <Empty tone="none" title="No match">
-          Nobody in this class matches “{query}”.
-        </Empty>
+        <Empty tone="none" title="No match">Nobody in this class matches “{query}”.</Empty>
       ) : (
         <div className="rowlist">
           {shown.map(s => {
             const st = marks[s.id]
             return (
               <div className="srow" key={s.id}>
-                {/* The disc carries the mark, so a teacher scanning back up the list can
-                    see who is done without reading three buttons per row. */}
-                <div className={`disc${st ? ` disc-${st}` : ''}`}>
-                  {st ? st[0].toUpperCase() : initials(s.name || '?')}
-                </div>
+                {/* The disc carries the mark once made, so a teacher scanning back up the
+                    list sees who is done without reading three buttons per row. */}
+                <Avatar name={s.name} state={st} hasPhoto={s.has_photo}
+                        src={`/classes/${id}/students/${s.id}/photo`} />
                 <div className="body">
                   <div className="name">{s.name || `Student ${s.id}`}</div>
                   <div className="sub num">GR {s.gr_number ?? '—'}</div>
-                  <div className="marks">
+                  <div className="marks" role="group" aria-label={`Attendance for ${s.name}`}>
                     {STATES.map(v => (
                       <button key={v} className={`mark mark-${v}`}
                               aria-pressed={st === v}
@@ -161,9 +160,11 @@ export default function Register() {
       {total > 0 && (
         <div className="actionbar">
           <span className="hint num">
-            {done === total ? 'All marked' : `${total - done} of ${total} still to mark`}
+            {left > 0
+              ? `${left} student${left === 1 ? '' : 's'} still to mark`
+              : `${count('present')} present · ${count('late')} late · ${count('absent')} absent`}
           </span>
-          <button className="btn btn-primary" onClick={save} disabled={busy || !done}>
+          <button className="btn btn-primary" onClick={save} disabled={busy || left > 0}>
             {busy ? 'Saving…' : 'Save register'}
           </button>
         </div>

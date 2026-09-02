@@ -479,8 +479,8 @@ use App\Core\View;
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Chart colors
-    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim() || '#14653F';
-    const secondaryColor = getComputedStyle(document.documentElement).getPropertyValue('--secondary-color').trim() || '#B8781A';
+    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim() || '#2A46E0';
+    const secondaryColor = getComputedStyle(document.documentElement).getPropertyValue('--secondary-color').trim() || '#B0761C';
     
     // Course Breakdown Chart
     <?php if (!empty($stats['courseBreakdown'])): ?>
@@ -492,11 +492,11 @@ document.addEventListener('DOMContentLoaded', function() {
             datasets: [{
                 data: courseData.map(item => item.student_count),
                 backgroundColor: [
-                    '#14653F',
-                    '#B8781A',
-                    '#2E7B57',
-                    '#579878',
-                    '#88B79C'
+                    '#2A46E0',
+                    '#B0761C',
+                    '#2A46E0',
+                    '#2A46E0',
+                    '#A8B3CC'
                 ]
             }]
         },
@@ -522,11 +522,11 @@ document.addEventListener('DOMContentLoaded', function() {
             datasets: [{
                 data: paymentMethodData.map(item => item.total_amount),
                 backgroundColor: [
-                    '#579878',
-                    '#2E7B57',
-                    '#B8781A',
-                    '#88B79C',
-                    '#AC3A2C'
+                    '#2A46E0',
+                    '#2A46E0',
+                    '#B0761C',
+                    '#A8B3CC',
+                    '#B4392C'
                 ]
             }]
         },
@@ -601,7 +601,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 label: 'Active Students',
                 data: activeStudentsData.map(item => item.count),
                 borderColor: primaryColor,
-                backgroundColor: 'rgba(20, 101, 63, 0.1)',
+                backgroundColor: 'rgba(42, 70, 224, 0.1)',
                 fill: true,
                 tension: 0.4
             }]
@@ -631,7 +631,7 @@ document.addEventListener('DOMContentLoaded', function() {
             datasets: [{
                 label: 'Attendance Rate (%)',
                 data: attendanceData.map(item => item.attendance_rate),
-                borderColor: '#2E7B57',
+                borderColor: '#2A46E0',
                 backgroundColor: 'rgba(46, 204, 113, 0.1)',
                 fill: true,
                 tension: 0.4
