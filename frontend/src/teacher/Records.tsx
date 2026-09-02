@@ -28,7 +28,7 @@ export default function Records() {
   const { id } = useParams()
   const [from, setFrom] = useState(() => new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10))
   const [to, setTo] = useState(() => new Date().toISOString().slice(0, 10))
-  const [d, setD] = useState<{ records: Rec[] } | null>(null)
+  const [d, setD] = useState<{ records: Rec[]; weekend: number[] } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -75,6 +75,8 @@ export default function Records() {
 
   const today = new Date().toISOString().slice(0, 10)
   const sessions = days.size
+  // Falls back to Friday/Saturday only if the API did not send the setting.
+  const weekend = d?.weekend ?? [5, 6]
 
   return (
     <div className="stack has-actionbar" style={{ gap: 0 }}>
@@ -115,9 +117,10 @@ export default function Records() {
                 ))}
                 {mo.cells.map((iso, i) => {
                   if (!iso) return <span key={`p${i}`} className="cell off" />
-                  // Friday and Saturday are the weekend: no register is expected, so the
-                  // cell is left empty rather than shown as a day nobody turned up.
-                  if (isWeekend(new Date(iso + 'T00:00').getDay()))
+                  // No register is expected at the weekend, so the cell is left empty
+                  // rather than shown as a day nobody turned up. Which days those are is
+                  // the school's setting, not a constant.
+                  if (isWeekend(new Date(iso + 'T00:00').getDay(), weekend))
                     return <span key={iso} className="cell weekend" aria-hidden="true" />
                   const day = days.get(iso)
                   /* A day in this month with no register keeps the default sunken cell —

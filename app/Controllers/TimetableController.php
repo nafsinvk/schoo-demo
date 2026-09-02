@@ -5,6 +5,7 @@ use App\Core\View;
 use App\Core\Session;
 use App\Middleware\AuthMiddleware;
 use App\Services\TimetableService;
+use App\Services\ClassScheduleService;
 use App\Models\ClassModel;
 use App\Models\StaffModel;
 use App\Models\SubjectModel;
@@ -53,7 +54,16 @@ class TimetableController
             $classSubjects = $this->subjectModel->getSubjectsForClass($classId);
         }
 
+        // Period times come from the class's own day — start, end, periods and break —
+        // so the grid no longer asks for them twice per row. An empty list means the
+        // class has no times set and the stored per-slot times are used instead.
+        $periodSlots = $selectedClass ? ClassScheduleService::periods($selectedClass) : [];
+        $classDays   = $selectedClass ? ClassScheduleService::weekdays($selectedClass) : [];
+
         View::render('timetable/index', [
+            'periodSlots'     => $periodSlots,
+            'classDays'       => $classDays,
+            'weekNames'       => ClassScheduleService::WEEK,
             'allClasses'      => $allClasses,
             'allActiveStaff'  => $allActiveStaff,
             'timetable'       => $timetable,

@@ -19,24 +19,39 @@ const LinkRow = ({ to, name, value, flag }: {
   </Link>
 )
 
-/** "7:30–10:00, Mon and Wed" — when the class actually meets. */
+/** "7:45am–1:30pm, Sun to Thu" — when the class actually meets. */
 function meets(c: Klass): string | null {
   if (!c.starts || !c.ends) return null
-  const t = (s: string) => {
+
+  const half = (h: number) => (h < 12 ? 'am' : 'pm')
+  const hhmm = (s: string) => {
     const [h, m] = s.split(':').map(Number)
-    return `${h % 12 || 12}:${String(m).padStart(2, '0')}`
+    return { h, text: `${h % 12 || 12}:${String(m).padStart(2, '0')}` }
   }
-  // One suffix on the end rather than two: "4:00–7:00pm" is unambiguous and short, and
-  // without it an evening batch stored as 16:00 reads as four in the morning.
-  const half = Number(c.ends!.split(':')[0]) < 12 ? 'am' : 'pm'
-  // The schema counts 1 = Monday through 7 = Sunday; DAYS_SHORT is Sunday-first, which
-  // is also the order the week is read in here, so sort by that index rather than by the
-  // raw column — otherwise a Sunday class lists last.
-  const names = (c.days ?? []).map(d => d % 7).sort((a, b) => a - b).map(i => DAYS_SHORT[i])
-  const when = names.length === 0 ? ''
-    : names.length === 1 ? names[0]
-    : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
-  return `${t(c.starts)}–${t(c.ends)}${half}${when ? `, ${when}` : ''}`
+  const a = hhmm(c.starts)
+  const b = hhmm(c.ends)
+  // Both halves only when the day straddles noon. "7:45–1:30pm" reads as an afternoon
+  // that starts at quarter to eight, which is not what it means.
+  const time = half(a.h) === half(b.h)
+    ? `${a.text}–${b.text}${half(b.h)}`
+    : `${a.text}${half(a.h)}–${b.text}${half(b.h)}`
+
+  // The schema counts 1 = Monday through 7 = Sunday; DAYS_SHORT is Sunday-first, which is
+  // also the order the week is read in, so sort by that index rather than the raw column.
+  const idx = (c.days ?? []).map(d => d % 7).sort((x, y) => x - y)
+  if (!idx.length) return time
+
+  const names = idx.map(i => DAYS_SHORT[i])
+  // A range only when the days genuinely run consecutively — otherwise "Sun to Sat" would
+  // hide the fact that Thursday is missing.
+  const consecutive = idx.every((v, i) => i === 0 || v === idx[i - 1] + 1)
+  const when = consecutive && names.length > 2
+    ? `${names[0]} to ${names[names.length - 1]}`
+    : names.length > 1
+      ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+      : names[0]
+
+  return `${time}, ${when}`
 }
 
 export default function Classes() {

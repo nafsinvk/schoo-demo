@@ -204,6 +204,10 @@ try {
                        class="<?= str_contains($_SERVER['REQUEST_URI'], '/admin/timetable') ? 'active' : ''; ?>"
                        data-desc="schedule timing slots timetable sessions">
                     <i class="fas fa-table me-2"></i>Timetables</a></li>
+                <li><a href="/admin/settings/schedule"
+                       class="<?= str_contains($_SERVER['REQUEST_URI'], '/admin/settings/schedule') ? 'active' : ''; ?>"
+                       data-desc="school week weekend working days saturday sunday friday">
+                    <i class="fas fa-calendar-week me-2"></i>School Week</a></li>
             </ul>
 
             <!-- Staff -->

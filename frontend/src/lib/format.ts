@@ -51,8 +51,15 @@ export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
 export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 export const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-/** Friday and Saturday. The teaching week is Sunday to Thursday. */
-export const isWeekend = (day: number): boolean => day === 5 || day === 6
+/**
+ * Whether a day is the weekend, per the school's own setting.
+ *
+ * Which days those are is configured per school and comes down with the records payload;
+ * it used to be hard-coded to Friday and Saturday, which is right in the Gulf and wrong
+ * almost everywhere else. `days` uses the JavaScript convention, 0 = Sunday, and the
+ * server converts from the schema's 1 = Monday before sending it.
+ */
+export const isWeekend = (day: number, days: number[]): boolean => days.includes(day)
 
 /**
  * Sentence case, for names the database stores shouting.

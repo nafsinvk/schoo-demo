@@ -320,6 +320,16 @@ final class TeacherApiController extends BaseApiController
         $this->json([
             'from'    => $from,
             'to'      => $to,
+            // The calendar greys out days no register is expected on. Which days those
+            // are is a school setting, not a constant — it was hard-coded to Friday and
+            // Saturday, which is wrong everywhere that is not the Gulf.
+            //
+            // Converted to the JavaScript convention here (0 = Sunday) rather than in the
+            // client, so the schema's 1 = Monday numbering does not leak into the app.
+            'weekend' => array_values(array_map(
+                static fn(int $d): int => $d % 7,
+                \App\Services\SchoolSettings::weekendDays()
+            )),
             'stats'   => $service->getAttendanceStats($classId, $from, $to),
             'records' => array_values($byStudent),
         ]);

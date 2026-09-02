@@ -60,19 +60,49 @@
     <form action="/admin/timetable/save" method="POST">
         <?= \App\Core\Csrf::field() ?>
         <input type="hidden" name="class_id" value="<?= $selectedClassId; ?>">
+        <?php
+            /* Derived once, above everything that reads it. Ordered by the school's week
+               rather than by the raw weekdays column, so a Sunday-start week does not
+               list Sunday last. */
+            $classWeekdays = $classDays;
+            $bySlot = [];
+            foreach ($periodSlots as $ps) {
+                if (!$ps['is_break']) { $bySlot[$ps['period']] = $ps; }
+            }
+            $breakAfter = null;
+            $breakSlot  = null;
+            foreach ($periodSlots as $i => $ps) {
+                if ($ps['is_break'] && $i > 0) {
+                    $breakAfter = $periodSlots[$i - 1]['period'];
+                    $breakSlot  = $ps;
+                }
+            }
+        ?>
+        <?php if ($selectedClass): ?>
+            <p class="text-muted small mb-2">
+                <?php if ($periodSlots): ?>
+                    Times come from this class's day —
+                    <strong><?= htmlspecialchars(substr((string) $selectedClass['start_time'], 0, 5)); ?></strong>
+                    to <strong><?= htmlspecialchars(substr((string) $selectedClass['end_time'], 0, 5)); ?></strong>,
+                    <?= (int) $selectedClass['periods_per_day']; ?> periods<?php if ($breakAfter): ?>,
+                    with a <?= (int) $selectedClass['break_minutes']; ?>-minute break after period <?= $breakAfter; ?><?php endif; ?>.
+                    <a href="/admin/classes/edit/<?= (int) $selectedClassId; ?>">Change the day</a>
+                <?php else: ?>
+                    This class has no start or end time set, so period times are whatever was
+                    entered here previously.
+                    <a href="/admin/classes/edit/<?= (int) $selectedClassId; ?>">Set the class day</a>
+                    to have them filled in automatically.
+                <?php endif; ?>
+            </p>
+        <?php endif; ?>
         <div class="table-responsive">
             <table class="table table-bordered text-center align-middle" style="min-width:600px;">
                 <thead class="table-dark">
                     <tr>
                         <th style="min-width:80px;">Period</th>
                         <th style="min-width:150px;">Time</th>
-                        <?php
-                            $allWeekdays  = [1 => 'Mon', 2 => 'Tue', 3 => 'Wed', 4 => 'Thu', 5 => 'Fri', 6 => 'Sat', 7 => 'Sun'];
-                            $rawWeekdays  = $selectedClass['weekdays'] ?? '';
-                            $classWeekdays = $rawWeekdays !== '' ? array_filter(array_map('intval', explode(',', $rawWeekdays))) : [];
-                        ?>
                         <?php foreach ($classWeekdays as $dayNum): ?>
-                            <th style="min-width:210px;"><?= $allWeekdays[$dayNum] ?? 'Day '.$dayNum; ?></th>
+                            <th style="min-width:210px;"><?= htmlspecialchars($weekNames[$dayNum] ?? 'Day '.$dayNum); ?></th>
                         <?php endforeach; ?>
                     </tr>
                 </thead>
@@ -83,16 +113,29 @@
                             <td><strong>Period <?= $period; ?></strong></td>
                             <td>
                                 <?php
-                                    $startTime = ''; $endTime = '';
-                                    foreach ($classWeekdays as $d) {
-                                        if (!empty($timetable[$d][$period]['start_time'])) { $startTime = $timetable[$d][$period]['start_time']; break; }
-                                    }
-                                    foreach ($classWeekdays as $d) {
-                                        if (!empty($timetable[$d][$period]['end_time'])) { $endTime = $timetable[$d][$period]['end_time']; break; }
+                                    /* Prefer the times the class's own day implies. Fall
+                                       back to whatever is stored on the slots for a class
+                                       that has no start/end set yet, so nothing that
+                                       already worked stops working. */
+                                    $startTime = $bySlot[$period]['start'] ?? '';
+                                    $endTime   = $bySlot[$period]['end']   ?? '';
+                                    if ($startTime === '') {
+                                        foreach ($classWeekdays as $d) {
+                                            if (!empty($timetable[$d][$period]['start_time'])) { $startTime = substr($timetable[$d][$period]['start_time'], 0, 5); break; }
+                                        }
+                                        foreach ($classWeekdays as $d) {
+                                            if (!empty($timetable[$d][$period]['end_time'])) { $endTime = substr($timetable[$d][$period]['end_time'], 0, 5); break; }
+                                        }
                                     }
                                 ?>
-                                <input type="time" name="timetable_meta[<?= $period; ?>][start_time]" class="form-control form-control-sm mb-1 time-input" data-period="<?= $period; ?>" data-type="start" value="<?= htmlspecialchars($startTime); ?>">
-                                <input type="time" name="timetable_meta[<?= $period; ?>][end_time]"   class="form-control form-control-sm time-input"    data-period="<?= $period; ?>" data-type="end"   value="<?= htmlspecialchars($endTime); ?>">
+                                <?php if ($startTime !== ''): ?>
+                                    <span class="fw-semibold d-block"><?= htmlspecialchars($startTime); ?></span>
+                                    <span class="text-muted small">to <?= htmlspecialchars($endTime); ?></span>
+                                <?php else: ?>
+                                    <span class="text-muted small">Set the class day<br>to fill these in</span>
+                                <?php endif; ?>
+                                <input type="hidden" name="timetable_meta[<?= $period; ?>][start_time]" value="<?= htmlspecialchars($startTime); ?>">
+                                <input type="hidden" name="timetable_meta[<?= $period; ?>][end_time]"   value="<?= htmlspecialchars($endTime); ?>">
                             </td>
 
                             <?php foreach ($classWeekdays as $dayNum): ?>
@@ -137,8 +180,22 @@
                                     </select>
                                 </td>
                             <?php endforeach; ?>
-                        </tr>
-                    <?php endfor; ?>
+                            </tr>
+                            <?php if ($breakAfter === $period && $breakSlot): ?>
+                                <!-- The break, shown in the grid so the day reads as the
+                                     day it actually is. Nothing is scheduled against it. -->
+                                <tr class="table-warning">
+                                    <td><strong>Break</strong></td>
+                                    <td>
+                                        <span class="fw-semibold d-block"><?= htmlspecialchars($breakSlot['start']); ?></span>
+                                        <span class="text-muted small">to <?= htmlspecialchars($breakSlot['end']); ?></span>
+                                    </td>
+                                    <td colspan="<?= max(1, count($classWeekdays)); ?>" class="text-muted small">
+                                        No lessons scheduled
+                                    </td>
+                                </tr>
+                            <?php endif; ?>
+                        <?php endfor; ?>
                 </tbody>
             </table>
         </div>
