@@ -160,6 +160,11 @@ $router->addRoute('POST', '/admin/fees/student/{student_id}/terminate',        '
 $router->addRoute('GET',  '/admin/settings/schedule', 'SchoolSettingsController@schedule');
 $router->addRoute('POST', '/admin/settings/schedule', 'SchoolSettingsController@saveSchedule');
 
+// Curriculum streams. A school running one never needs this screen.
+$router->addRoute('GET',  '/admin/streams',                   'StreamController@index');
+$router->addRoute('POST', '/admin/streams/save',              'StreamController@save');
+$router->addRoute('GET',  '/admin/streams/retire/{stream_id}','StreamController@retire');
+
 // Subjects per class, and the teacher who usually takes each. The timetable pre-fills
 // its slot teacher from here.
 $router->addRoute('GET',  '/admin/subjects',                    'SubjectController@index');

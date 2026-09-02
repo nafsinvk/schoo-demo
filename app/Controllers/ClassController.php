@@ -5,6 +5,7 @@ use App\Core\View;
 use App\Core\Session;
 use App\Middleware\AuthMiddleware;
 use App\Models\ClassModel;
+use App\Models\StreamModel;
 use App\Config\Database;
 use App\Models\CourseModel; // <-- Add use statement
 use App\Models\BookSetModel; // <-- Add use statement
@@ -48,6 +49,8 @@ class ClassController
         $bookSets = $this->bookSetModel->getAllBookSets(); // You need this method
         View::render('classes/form', [
             'isEditMode' => false,
+            'streams' => (new StreamModel(\App\Config\Database::getConnection()))->all(),
+            'streamCount' => (new StreamModel(\App\Config\Database::getConnection()))->count(),
             'class' => [],
             'courses' => $courses, // <-- Pass courses to view
             'bookSets' => $bookSets // <-- Pass book sets to view
@@ -71,6 +74,8 @@ class ClassController
 
         View::render('classes/form', [
             'isEditMode' => true,
+            'streams' => (new StreamModel(\App\Config\Database::getConnection()))->all(),
+            'streamCount' => (new StreamModel(\App\Config\Database::getConnection()))->count(),
             'class' => $class,
             'courses' => $courses,
             'bookSets' => $bookSets

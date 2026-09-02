@@ -208,7 +208,7 @@ class TeacherService
     public function getPromotionTargetClasses(int $sourceClassId): array
     {
         $stmt = $this->db->prepare("
-            SELECT c.idClasses, c.name, co.name AS course_name,
+            SELECT c.idClasses, c.name, c.grade_level, c.division, co.name AS course_name,
                    (SELECT COUNT(DISTINCT x.idStudent)
                       FROM student_class x
                       JOIN student_subscription xs ON xs.idStudentSubscription = x.idStudentSubscription
@@ -223,7 +223,19 @@ class TeacherService
                AND c.idClasses <> src.idClasses
                AND c.is_active = 1
                AND c.flag = 1
-             ORDER BY c.name
+          /* The next grade up first, and within it the matching division, because that is
+             what promotion almost always means. Everything else stays on the list — a
+             student can be moved sideways or held back — just further down it. */
+             ORDER BY CASE
+                        WHEN src.grade_level IS NOT NULL
+                         AND c.grade_level = src.grade_level + 1
+                         AND c.division   = src.division      THEN 0
+                        WHEN src.grade_level IS NOT NULL
+                         AND c.grade_level = src.grade_level + 1 THEN 1
+                        ELSE 2
+                      END,
+                      CASE WHEN c.grade_level IS NULL THEN 1 ELSE 0 END,
+                      c.grade_level, c.division, c.name
         ");
         $stmt->execute([':source_class' => $sourceClassId]);
 

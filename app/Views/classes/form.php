@@ -16,11 +16,51 @@ $formAction = $isEditMode ? '/admin/classes/update' : '/admin/classes/save';
             <?php endif; ?>
 
             <div class="row">
+                <?php
+                    /* Grade and division are the structured fields; the name is derived
+                       from them. It stays editable for the classes that sit outside the
+                       grade system — a "Reception", a "CRE" — which would otherwise have
+                       no way to be named at all. */
+                    $hasGrade = ($class['grade_level'] ?? null) !== null;
+                ?>
+                <div class="col-md-2 mb-3">
+                    <label for="grade_level" class="form-label">Grade</label>
+                    <input type="number" class="form-control" id="grade_level" name="grade_level"
+                           min="1" max="15" placeholder="7"
+                           value="<?= htmlspecialchars((string) ($class['grade_level'] ?? '')); ?>">
+                </div>
+                <div class="col-md-2 mb-3">
+                    <label for="division" class="form-label">Division</label>
+                    <input type="text" class="form-control text-uppercase" id="division" name="division"
+                           maxlength="2" placeholder="A"
+                           value="<?= htmlspecialchars((string) ($class['division'] ?? '')); ?>">
+                </div>
                 <div class="col-md-4 mb-3">
-                    <label for="name" class="form-label">Class Name <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="name" name="name" value="<?= htmlspecialchars($class['name'] ?? ''); ?>" required>
+                    <label for="name" class="form-label">Class name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="name" name="name"
+                           value="<?= htmlspecialchars($class['name'] ?? ''); ?>" required>
+                    <div class="form-text" id="name-hint">
+                        <?= $hasGrade ? 'Set from the grade and division.' : 'Add a grade to have this filled in.'; ?>
+                    </div>
                     <div class="invalid-feedback">Class name is required.</div>
                 </div>
+                <?php if (($streamCount ?? 0) > 1): ?>
+                    <?php /* Only asked when the school actually runs more than one. */ ?>
+                    <div class="col-md-4 mb-3">
+                        <label for="idStream" class="form-label">Stream</label>
+                        <select class="form-select" id="idStream" name="idStream">
+                            <?php foreach (($streams ?? []) as $st): ?>
+                                <option value="<?= (int) $st['idStream']; ?>"
+                                    data-short="<?= htmlspecialchars((string) $st['short_name']); ?>"
+                                    <?= (int) ($class['idStream'] ?? 0) === (int) $st['idStream'] ? 'selected' : ''; ?>>
+                                    <?= htmlspecialchars($st['name']); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                <?php elseif (!empty($streams)): ?>
+                    <input type="hidden" name="idStream" value="<?= (int) $streams[0]['idStream']; ?>">
+                <?php endif; ?>
                 <div class="col-md-4 mb-3">
                     <label for="idCourse" class="form-label">Course <span class="text-danger">*</span></label>
                     <select class="form-select" id="idCourse" name="idCourse" required>
@@ -219,5 +259,54 @@ $formAction = $isEditMode ? '/admin/classes/update' : '/admin/classes/save';
   ['periods_per_day', 'start_time', 'end_time', 'break_after_period', 'break_minutes']
     .forEach(id => { const el = $(id); if (el) el.addEventListener('input', refresh); });
   refresh();
+})();
+</script>
+
+<script>
+(function () {
+  /* The name follows the grade and division. Mirrors ClassNaming::label(), which is what
+     actually writes it on save — this is the preview.
+
+     It stops following the moment somebody types a name themselves: a class called
+     "Reception" has no grade, and overwriting what they typed would make the field
+     unusable for exactly the classes that need it. */
+  var grade = document.getElementById('grade_level');
+  var div   = document.getElementById('division');
+  var name  = document.getElementById('name');
+  var hint  = document.getElementById('name-hint');
+  var stream = document.getElementById('idStream');
+  if (!grade || !div || !name) return;
+
+  var manual = false;
+  name.addEventListener('input', function () { manual = true; refreshHint(); });
+
+  function label() {
+    var g = grade.value.trim();
+    if (!g) return '';
+    var prefix = '';
+    if (stream) {
+      var opt = stream.options[stream.selectedIndex];
+      if (opt && opt.dataset.short) prefix = opt.dataset.short + ' ';
+    }
+    return prefix + 'Grade ' + g + div.value.trim().toUpperCase();
+  }
+
+  function refreshHint() {
+    if (!hint) return;
+    hint.textContent = manual ? 'Typed by hand — the grade and division no longer set it.'
+      : (grade.value.trim() ? 'Set from the grade and division.' : 'Add a grade to have this filled in.');
+  }
+
+  function refresh() {
+    if (manual) return;
+    var l = label();
+    if (l) name.value = l;
+    refreshHint();
+  }
+
+  [grade, div, stream].forEach(function (el) {
+    if (el) el.addEventListener('input', refresh);
+    if (el) el.addEventListener('change', refresh);
+  });
 })();
 </script>
