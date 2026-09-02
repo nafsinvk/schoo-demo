@@ -243,6 +243,10 @@ try {
                        class="<?= str_contains($_SERVER['REQUEST_URI'], '/admin/subscriptions') ? 'active' : ''; ?>"
                        data-desc="subscription plans fee packages monthly pricing">
                     <i class="fas fa-tags me-2"></i>Subscriptions</a></li>
+                <li><a href="/admin/settings/tax"
+                       class="<?= str_contains($_SERVER['REQUEST_URI'], '/admin/settings/tax') ? 'active' : ''; ?>"
+                       data-desc="vat tax rate percentage exempt taxable invoice registration number">
+                    <i class="fas fa-percent me-2"></i>Tax &amp; VAT</a></li>
                 <li><a href="/admin/activity-log"
                        class="<?= str_contains($_SERVER['REQUEST_URI'], '/admin/activity-log') ? 'active' : ''; ?>"
                        data-desc="audit trail log actions history events super admin">

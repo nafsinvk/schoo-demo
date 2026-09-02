@@ -8,16 +8,20 @@ use App\Core\View;
 use App\Middleware\AuthMiddleware;
 use App\Models\Subscription;
 use App\Services\ActivityLogService;
+use App\Models\StreamModel;
+use App\Services\TaxService;
 
 class SubscriptionController
 {
     private Subscription $subscriptionModel;
+    private StreamModel $streamModel;
 
     public function __construct()
     {
         AuthMiddleware::requireSuperAdmin();
         $db = Database::getConnection();
         $this->subscriptionModel = new Subscription($db);
+        $this->streamModel = new StreamModel($db);
     }
 
     // LIST
@@ -38,6 +42,9 @@ class SubscriptionController
     {
         View::render('admin/subscriptions/create', [
             'courses'     => $this->subscriptionModel->getAllCourses(),
+            'streams'     => $this->streamModel->all(),
+            'vatOn'       => TaxService::isEnabled(),
+            'vatRate'     => TaxService::rate(),
             'flash_error' => Session::flash('error'),
         ]);
     }
@@ -50,10 +57,18 @@ class SubscriptionController
         $has_transport = isset($_POST['has_transport']) ? 1 : 0;
         $transport_fee = $_POST['transport_fee'] ?? '0';
         $details       = trim($_POST['details'] ?? '');
+        $is_taxable    = isset($_POST['is_taxable']) ? 1 : 0;
+        // Empty means "applies to every stream / every grade". Kept as an absence
+        // rather than a magic id so the FK stays honest.
+        $idStream      = (int) ($_POST['idStream'] ?? 0) ?: null;
+        $grade_level   = trim((string) ($_POST['grade_level'] ?? ''));
 
         $errors = [];
         if ($name === '') {
             $errors[] = 'Subscription name is required.';
+        }
+        if ($grade_level !== '' && (!ctype_digit($grade_level) || (int) $grade_level < 1 || (int) $grade_level > 13)) {
+            $errors[] = 'Grade must be a number between 1 and 13, or left blank for all grades.';
         }
         if ($idCourse <= 0) {
             $errors[] = 'Please select a course.';
@@ -78,6 +93,9 @@ class SubscriptionController
             'has_transport' => $has_transport,
             'transport_fee' => $has_transport ? (float) $transport_fee : 0.0,
             'details'       => $details,
+            'is_taxable'    => $is_taxable,
+            'idStream'      => $idStream,
+            'grade_level'   => $grade_level,
         ]);
 
         ActivityLogService::log(
@@ -106,6 +124,9 @@ class SubscriptionController
             'subscription' => $subscription,
             'hasPayments'  => $this->subscriptionModel->hasPaymentsForPlan($id),
             'courses'      => $this->subscriptionModel->getAllCourses(),
+            'streams'      => $this->streamModel->all(),
+            'vatOn'        => TaxService::isEnabled(),
+            'vatRate'      => TaxService::rate(),
             'flash_error'  => Session::flash('error'),
         ]);
     }
@@ -124,6 +145,11 @@ class SubscriptionController
         $name     = trim($_POST['name'] ?? '');
         $idCourse = (int) ($_POST['idCourse'] ?? 0);
         $details  = trim($_POST['details'] ?? '');
+        $is_taxable    = isset($_POST['is_taxable']) ? 1 : 0;
+        // Empty means "applies to every stream / every grade". Kept as an absence
+        // rather than a magic id so the FK stays honest.
+        $idStream      = (int) ($_POST['idStream'] ?? 0) ?: null;
+        $grade_level   = trim((string) ($_POST['grade_level'] ?? ''));
 
         if (!$hasPayments) {
             $fee           = $_POST['fee'] ?? '';
@@ -141,6 +167,9 @@ class SubscriptionController
         }
         if ($idCourse <= 0) {
             $errors[] = 'Please select a course.';
+        }
+        if ($grade_level !== '' && (!ctype_digit($grade_level) || (int) $grade_level < 1 || (int) $grade_level > 13)) {
+            $errors[] = 'Grade must be a number between 1 and 13, or left blank for all grades.';
         }
         if (!$hasPayments) {
             if (!is_numeric($fee) || (float) $fee < 0) {
@@ -164,6 +193,12 @@ class SubscriptionController
             'has_transport' => $has_transport,
             'transport_fee' => (!$hasPayments && !$has_transport) ? 0.0 : (float) $transport_fee,
             'details'       => $details,
+            // Taxability stays editable even after payments exist: a rate or a ruling
+            // can change mid-year. Payments already taken are unaffected because each
+            // one carries the rate and amount it was charged at.
+            'is_taxable'    => $is_taxable,
+            'idStream'      => $idStream,
+            'grade_level'   => $grade_level,
         ]);
 
         ActivityLogService::log(

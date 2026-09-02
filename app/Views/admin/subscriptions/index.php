@@ -55,6 +55,7 @@
                                 <th>#</th>
                                 <th>Plan Name</th>
                                 <th>Course / Batch</th>
+                                <th>Applies to</th>
                                 <th>Monthly Fee</th>
                                 <th>Transport</th>
                                 <th>Status</th>
@@ -73,6 +74,10 @@
                                     <td class="text-muted small"><?= $sub['idSubscription'] ?></td>
                                     <td>
                                         <strong><?= htmlspecialchars($sub['name']) ?></strong>
+                                        <?php if ((int) ($sub['is_taxable'] ?? 0) === 1): ?>
+                                            <span class="badge bg-primary-subtle text-primary-emphasis ms-1"
+                                                  title="VAT is added on top of this plan's fee when tax is enabled">VAT</span>
+                                        <?php endif; ?>
                                         <?php if ($locked): ?>
                                             <span class="badge bg-warning text-dark ms-1" title="Fee is locked because payments exist">
                                                 <i class="fas fa-lock me-1"></i>Fee Locked
@@ -80,6 +85,17 @@
                                         <?php endif; ?>
                                     </td>
                                     <td><?= htmlspecialchars($sub['course_name'] ?? '—') ?></td>
+                                    <td class="small">
+                                        <?php
+                                            // Blank on both means the plan is school-wide, which
+                                            // is the common case — say so rather than showing two
+                                            // dashes that read like missing data.
+                                            $scope = [];
+                                            if (!empty($sub['stream_name'])) { $scope[] = htmlspecialchars($sub['stream_name']); }
+                                            if (!empty($sub['grade_level']))  { $scope[] = 'Grade ' . (int) $sub['grade_level']; }
+                                        ?>
+                                        <?= $scope ? implode(' · ', $scope) : '<span class="text-muted">All students</span>'; ?>
+                                    </td>
                                     <td>
                                         BD <?= number_format((float) $sub['fee'], 3) ?>
                                     </td>

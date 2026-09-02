@@ -157,6 +157,9 @@ $router->addRoute('POST', '/admin/fees/student/{student_id}/terminate',        '
 // --- TIMETABLE MANAGEMENT ROUTES ---
 // School-wide settings. The school week drives which days expect a register, which
 // weekday presets a class is offered, and which cells the teacher calendar greys out.
+$router->addRoute('GET',  '/admin/settings/tax',      'SchoolSettingsController@tax');
+$router->addRoute('POST', '/admin/settings/tax',      'SchoolSettingsController@saveTax');
+$router->addRoute('POST', '/admin/settings/tax/misc', 'SchoolSettingsController@saveMiscTax');
 $router->addRoute('GET',  '/admin/settings/schedule', 'SchoolSettingsController@schedule');
 $router->addRoute('POST', '/admin/settings/schedule', 'SchoolSettingsController@saveSchedule');
 

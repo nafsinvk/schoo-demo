@@ -160,6 +160,11 @@ if (!$firstPayment) {
         $subscription_and_misc_fees = [];
         $book_sale_payments = [];
         $grandTotal = 0;
+        // Tax is read off the payment rows, never recomputed from today's settings —
+        // a receipt reprinted after a rate change must still show the rate charged.
+        $totalNet = 0.0;
+        $totalTax = 0.0;
+        $taxRates = [];
 
         foreach ($payments as $payment) {
             // A charge is itemised or it is not; payment_type is not consulted. Book
@@ -173,7 +178,19 @@ if (!$firstPayment) {
                 $subscription_and_misc_fees[] = $payment;
             }
             $grandTotal += $payment['amount'];
+
+            $lineTax = (float) ($payment['tax_amount'] ?? 0);
+            $totalTax += $lineTax;
+            // net_amount is null on every payment taken before VAT existed; those rows
+            // are wholly net by definition.
+            $totalNet += $payment['net_amount'] !== null
+                ? (float) $payment['net_amount']
+                : (float) $payment['amount'];
+            if ($lineTax > 0) {
+                $taxRates[(string) (float) ($payment['tax_rate'] ?? 0)] = true;
+            }
         }
+        $hasTax = $totalTax > 0;
     ?>
 
     <!-- === TABLE FOR SUBSCRIPTION & MISCELLANEOUS FEES === -->
@@ -210,7 +227,7 @@ if (!$firstPayment) {
                                 }
                             ?>
                         </td>
-                        <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($fee['amount'], 2); ?></td>
+                        <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($fee['amount'], 3); ?></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -256,9 +273,39 @@ if (!$firstPayment) {
     <?php endif; ?>
 
     <!-- === GRAND TOTAL === -->
+    <?php if ($hasTax): ?>
+        <?php
+            // One rate on the receipt gets named; a receipt spanning a rate change just
+            // says "VAT" rather than claiming a single rate that is not true of every line.
+            $rateLabel = count($taxRates) === 1
+                ? ' (' . \App\Services\TaxService::formatRate((float) array_key_first($taxRates)) . ')'
+                : '';
+        ?>
+        <table class="fees-table" style="margin-left:auto;width:auto;min-width:260px;">
+            <tbody>
+                <tr>
+                    <td>Subtotal (excl. VAT)</td>
+                    <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($totalNet, 3); ?></td>
+                </tr>
+                <tr>
+                    <td>VAT<?= $rateLabel; ?></td>
+                    <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($totalTax, 3); ?></td>
+                </tr>
+            </tbody>
+        </table>
+    <?php endif; ?>
+
     <div class="grand-total">
-        Grand Total Paid: <span><?= APP_CURRENCY_SYMBOL . number_format($grandTotal, 2); ?></span>
+        Grand Total Paid: <span><?= APP_CURRENCY_SYMBOL . number_format($grandTotal, 3); ?></span>
     </div>
+
+    <?php $vatNumber = \App\Services\TaxService::registrationNumber(); ?>
+    <?php if ($hasTax && $vatNumber !== ''): ?>
+        <!-- A tax invoice is only a tax invoice if it carries the registration number. -->
+        <div style="font-size:9pt;color:#555;margin-top:6px;text-align:right;">
+            VAT registration no. <?= htmlspecialchars($vatNumber); ?>
+        </div>
+    <?php endif; ?>
 
     <div class="footer">
         <p>This is a computer-generated receipt and does not require a physical signature.</p>

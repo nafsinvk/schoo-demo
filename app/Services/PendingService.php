@@ -58,6 +58,9 @@ class PendingService
                              - COALESCE(ss.transport_fee_snapshot, sub.transport_fee)
                     ELSE COALESCE(ss.fee_snapshot, sub.fee)
                 END AS fee,
+                -- Whether this plan attracts VAT. The fee above stays net either way;
+                -- tax is added by the caller, never baked into the arrears arithmetic.
+                sub.is_taxable,
                 CASE WHEN MAX(com.id) IS NOT NULL THEN 1 ELSE 0 END AS is_online_month,
                 YEAR(d.dt) AS year,
                 MONTH(d.dt) AS month,
@@ -135,7 +138,12 @@ class PendingService
     {
         return "
             SELECT ss.idStudent, ss.idSubscription AS plan_id, p.year, p.month,
-                   SUM(p.amount) AS paid_total,
+                   -- Net, not gross. The fee this is subtracted from is exclusive of
+                   -- VAT, so crediting the gross would shrink the arrears by the tax the
+                   -- parent paid on top. net_amount is NULL on every pre-VAT row, where
+                   -- gross and net are the same number, so this is a no-op until VAT is
+                   -- switched on.
+                   SUM(COALESCE(p.net_amount, p.amount)) AS paid_total,
                    -- Is this month closed?
                    --
                    -- A row with fee_due NULL settles the month outright. That is every
@@ -520,6 +528,7 @@ class PendingService
                 MIN(e.idStudentSubscription) AS idStudentSubscription,
                 MAX(e.is_advance) AS is_advance,
                 MAX(e.is_online_month) AS is_online_month,
+                MAX(e.is_taxable) AS is_taxable,
                 COUNT(*) AS duplicate_charges
             FROM (" . $this->basePendingQuery($studentId) . ") e
             LEFT JOIN (" . $this->paidMonthsSubquery() . ") paid
@@ -536,7 +545,34 @@ class PendingService
 
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':student_id' => $studentId]);
-        return $stmt->fetchAll();
+
+        return $this->withTax($stmt->fetchAll());
+    }
+
+    /**
+     * Prices each open month: what is owed, the VAT on it, and the total to collect.
+     *
+     * Done here rather than in SQL so the arrears arithmetic — which is the delicate part
+     * and is exercised by every report — keeps working in exactly one currency: net. The
+     * three added keys are additive; fee_amount keeps its existing meaning, so nothing
+     * that reads these rows today changes behaviour.
+     */
+    private function withTax(array $rows): array
+    {
+        foreach ($rows as &$row) {
+            $calc = TaxService::on(
+                (float) $row['fee_amount'],
+                (int) ($row['is_taxable'] ?? 0) === 1
+            );
+            $row['tax_rate']    = $calc['rate'];
+            $row['tax_amount']  = $calc['tax'];
+            $row['total_due']   = $calc['total'];
+        }
+        // The reference from the loop outlives it and would alias the last element on the
+        // next foreach over this array.
+        unset($row);
+
+        return $rows;
     }
 
     /**

@@ -42,6 +42,7 @@ class Subscription
         $stmt = $this->db->prepare(
             "SELECT s.*,
                     c.name AS course_name,
+                    st.name AS stream_name,
                     EXISTS (
                         SELECT 1 FROM payment p
                         JOIN student_subscription ss ON ss.idStudentSubscription = p.idStudentSubscription
@@ -49,6 +50,7 @@ class Subscription
                     ) AS has_payments
              FROM subscription s
              LEFT JOIN course c ON c.idCourse = s.idCourse
+             LEFT JOIN streams st ON st.idStream = s.idStream
              ORDER BY s.flag DESC, s.idCourse, s.name"
         );
         $stmt->execute();
@@ -88,8 +90,12 @@ class Subscription
     public function createSubscription(array $data): int
     {
         $stmt = $this->db->prepare(
-            "INSERT INTO subscription (idCourse, name, fee, has_transport, transport_fee, details, recurrence, flag)
-             VALUES (:idCourse, :name, :fee, :has_transport, :transport_fee, :details, 'Monthly', 1)"
+            "INSERT INTO subscription
+                (idCourse, name, fee, has_transport, transport_fee, details,
+                 is_taxable, idStream, grade_level, recurrence, flag)
+             VALUES
+                (:idCourse, :name, :fee, :has_transport, :transport_fee, :details,
+                 :is_taxable, :idStream, :grade_level, 'Monthly', 1)"
         );
         $stmt->execute([
             ':idCourse'      => (int)   $data['idCourse'],
@@ -98,6 +104,13 @@ class Subscription
             ':has_transport' => (int)   $data['has_transport'],
             ':transport_fee' => (float) $data['transport_fee'],
             ':details'       =>         $data['details'],
+            ':is_taxable'    => (int)   ($data['is_taxable'] ?? 0),
+            // Null, not 0, when the plan applies school-wide — a foreign key to a
+            // stream that does not exist would be rejected, and "any" is genuinely
+            // an absence of a constraint rather than a stream numbered zero.
+            ':idStream'      => ($data['idStream'] ?? null) ?: null,
+            ':grade_level'   => ($data['grade_level'] ?? null) !== '' && ($data['grade_level'] ?? null) !== null
+                                    ? (int) $data['grade_level'] : null,
         ]);
         return (int) $this->db->lastInsertId();
     }
@@ -114,7 +127,10 @@ class Subscription
                     fee           = :fee,
                     has_transport = :has_transport,
                     transport_fee = :transport_fee,
-                    details       = :details
+                    details       = :details,
+                    is_taxable    = :is_taxable,
+                    idStream      = :idStream,
+                    grade_level   = :grade_level
              WHERE  idSubscription = :id"
         );
         return $stmt->execute([
@@ -124,6 +140,10 @@ class Subscription
             ':has_transport' => (int)   $data['has_transport'],
             ':transport_fee' => (float) $data['transport_fee'],
             ':details'       =>         $data['details'],
+            ':is_taxable'    => (int) ($data['is_taxable'] ?? 0),
+            ':idStream'      => ($data['idStream'] ?? null) ?: null,
+            ':grade_level'   => ($data['grade_level'] ?? null) !== '' && ($data['grade_level'] ?? null) !== null
+                                    ? (int) $data['grade_level'] : null,
             ':id'            => $id,
         ]);
     }

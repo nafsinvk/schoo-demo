@@ -90,6 +90,59 @@
 
                         <hr class="my-4">
 
+                        <!-- Who the plan applies to. Both blank is the common case: one
+                             plan for the whole school. Scoping exists so a school with
+                             several streams or a per-grade fee ladder does not have to
+                             encode that in the plan name. -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="idStream" class="form-label fw-semibold">Stream</label>
+                                <select id="idStream" name="idStream" class="form-select">
+                                    <option value="">All streams</option>
+                                    <?php foreach ($streams as $st): ?>
+                                        <option value="<?= (int) $st['idStream'] ?>"
+                                            <?= (string) ($_POST['idStream'] ?? '') === (string) $st['idStream'] ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($st['name']) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <div class="form-text">Leave as “All streams” unless the fee differs by stream.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="grade_level" class="form-label fw-semibold">Grade</label>
+                                <input type="number" id="grade_level" name="grade_level" class="form-control"
+                                       min="1" max="13" value="<?= htmlspecialchars((string) ($_POST['grade_level'] ?? '')) ?>"
+                                       placeholder="All grades">
+                                <div class="form-text">Leave blank to apply to every grade.</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- VAT -->
+                        <div class="mb-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch"
+                                       id="is_taxable" name="is_taxable" value="1" <?= !empty($_POST['is_taxable']) ? 'checked' : '' ?>>
+                                <label class="form-check-label fw-semibold" for="is_taxable">
+                                    This plan is subject to VAT
+                                </label>
+                            </div>
+                            <div class="form-text">
+                                <?php if ($vatOn): ?>
+                                    VAT is on at <?= \App\Services\TaxService::formatRate($vatRate) ?>. The fee above is
+                                    the amount <strong>before</strong> tax; VAT is added on top and shown separately
+                                    on the receipt.
+                                <?php else: ?>
+                                    VAT is currently switched off school-wide, so nothing is added yet. Set it under
+                                    <a href="/admin/settings/tax">Settings → Tax</a>. Marking plans now means the
+                                    switch does the right thing the day it is turned on.
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
                         <!-- Details / Notes -->
                         <div class="mb-4">
                             <label for="details" class="form-label fw-semibold">Description / Notes</label>

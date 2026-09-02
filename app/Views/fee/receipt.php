@@ -38,6 +38,11 @@
                     $subscription_and_misc_fees = [];
                     $book_sale_payments = [];
                     $grandTotal = 0;
+                    // Read off the payment rows, never recomputed from current settings: a receipt
+                    // reprinted after a rate change must still show the rate that was charged.
+                    $totalNet = 0.0;
+                    $totalTax = 0.0;
+                    $taxRates = [];
 
                     foreach ($payments as $payment) {
                         // Itemised charges are listed in the Books Purchased table whatever
@@ -50,6 +55,16 @@
                             $subscription_and_misc_fees[] = $payment;
                         }
                         $grandTotal += $payment['amount'];
+
+                        $lineTax   = (float) ($payment['tax_amount'] ?? 0);
+                        $totalTax += $lineTax;
+                        // net_amount is null on payments taken before VAT existed; wholly net by definition.
+                        $totalNet += ($payment['net_amount'] ?? null) !== null
+                            ? (float) $payment['net_amount']
+                            : (float) $payment['amount'];
+                        if ($lineTax > 0) {
+                            $taxRates[(string) (float) ($payment['tax_rate'] ?? 0)] = true;
+                        }
                     }
                 ?>
 
@@ -79,7 +94,7 @@
                                             <?php endif; ?>
                                         </td>
                                         <td><?= htmlspecialchars($fee['year'] ?? '-'); ?></td>
-                                        <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($fee['amount'], 2); ?></td>
+                                        <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($fee['amount'], 3); ?></td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -127,9 +142,33 @@
                 <?php endif; ?>
 
                 <!-- === GRAND TOTAL === -->
+                <?php if ($totalTax > 0): ?>
+                    <?php
+                        // A receipt spanning a rate change says only "VAT", rather than naming a
+                        // rate that is not true of every line printed on it.
+                        $rateLabel = count($taxRates) === 1
+                            ? ' (' . \App\Services\TaxService::formatRate((float) array_key_first($taxRates)) . ')'
+                            : '';
+                    ?>
+                    <div class="text-end border-top pt-3">
+                        <div>Subtotal (excl. VAT):
+                            <span class="ms-2"><?= APP_CURRENCY_SYMBOL . number_format($totalNet, 3); ?></span></div>
+                        <div>VAT<?= $rateLabel; ?>:
+                            <span class="ms-2"><?= APP_CURRENCY_SYMBOL . number_format($totalTax, 3); ?></span></div>
+                    </div>
+                <?php endif; ?>
+
                 <div class="text-end fs-4 fw-bold border-top pt-3">
-                    Grand Total Paid: <span class="text-primary"><?= APP_CURRENCY_SYMBOL . number_format($grandTotal, 2); ?></span>
+                    Grand Total Paid: <span class="text-primary"><?= APP_CURRENCY_SYMBOL . number_format($grandTotal, 3); ?></span>
                 </div>
+
+                <?php $vatNumber = \App\Services\TaxService::registrationNumber(); ?>
+                <?php if ($totalTax > 0 && $vatNumber !== ''): ?>
+                    <!-- A tax invoice is only a tax invoice if it carries the number. -->
+                    <div class="text-end text-muted small mt-1">
+                        VAT registration no. <?= htmlspecialchars($vatNumber); ?>
+                    </div>
+                <?php endif; ?>
             </div><!-- End #printableReceipt -->
 
             <hr class="my-4">

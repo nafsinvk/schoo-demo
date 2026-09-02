@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Core\CashDayClosedException;
 use PDO;
+use App\Services\TaxService;
 use PDOException;
 use RuntimeException; // Import RuntimeException for custom errors
 
@@ -145,11 +146,20 @@ class Payment
             throw new RuntimeException("Payment requires a positive amount.");
         }
 
+        // The tax split is derived here rather than at each call site, because there are
+        // a dozen ways a payment gets recorded (counter, gateway, adjustment, onboarding)
+        // and a rule applied in twelve places is a rule applied in eleven.
+        //
+        // $data['amount'] is what the payer actually handed over — gross. Prices are
+        // VAT-exclusive, so the charge presented to them was already fee + VAT, and the
+        // job here is to split that back out for the ledger.
+        $tax = $this->taxSplitFor($data);
+
         // 3. Prepare the SQL INSERT statement
         $sql = "
             INSERT INTO {$this->table}
-            (idStudentSubscription, idStudentMiscFee, student_id, amount, fee_due, month, method, year, type, flag, payment_reference, misc_fee_description, transaction_date, status, admin_id, payment_type, creation_date, update_date)
-            VALUES (:idStudentSubscription, :idStudentMiscFee, :student_id, :amount, :fee_due, :month, :method, :year, :type, :flag, :payment_reference, :misc_fee_description, :transaction_date, :paymentStatus, :admin_id, :payment_type, NOW(), NOW())
+            (idStudentSubscription, idStudentMiscFee, student_id, amount, net_amount, tax_rate, tax_amount, fee_due, month, method, year, type, flag, payment_reference, misc_fee_description, transaction_date, status, admin_id, payment_type, creation_date, update_date)
+            VALUES (:idStudentSubscription, :idStudentMiscFee, :student_id, :amount, :net_amount, :tax_rate, :tax_amount, :fee_due, :month, :method, :year, :type, :flag, :payment_reference, :misc_fee_description, :transaction_date, :paymentStatus, :admin_id, :payment_type, NOW(), NOW())
         ";
 
         try {
@@ -162,6 +172,12 @@ class Payment
                 ':idStudentMiscFee'      => $data['idStudentMiscFee'],
                 ':student_id'            => $data['student_id'], 
                 ':amount'                => $data['amount'],
+                ':net_amount'            => $tax['net'],
+                // The rate is written onto the row and never read from settings again.
+                // Bahrain went 5% -> 10% in 2022; a receipt reprinted in 2030 must still
+                // show what was actually charged.
+                ':tax_rate'              => $tax['rate'],
+                ':tax_amount'            => $tax['tax'],
                 ':fee_due'               => $data['fee_due'] ?? null,
                 ':month'                 => $data['month'],
                 ':method'                => $data['method'],
@@ -189,6 +205,62 @@ class Payment
             error_log("Runtime Exception in recordPayment: " . $e->getMessage());
             throw $e; // Re-throw for handling by caller
         }
+    }
+
+    /**
+     * Splits a gross payment into net and tax.
+     *
+     * Taxability is a property of the thing being paid for, so it is looked up from
+     * whichever charge this payment is against. Two deliberate choices:
+     *
+     * - When VAT is off, or the charge is exempt, net equals the amount and tax is zero.
+     *   The columns are still written, so every row has a complete answer and no report
+     *   has to special-case a NULL.
+     * - fromTotal() is used rather than on(), because the amount in hand is gross. Backing
+     *   the tax out of it guarantees net + tax equals the amount taken to the fils, which
+     *   is the number the drawer has to reconcile against.
+     *
+     * @return array{net: float, tax: float, total: float, rate: float}
+     */
+    private function taxSplitFor(array $data): array
+    {
+        $amount = (float) $data['amount'];
+
+        if (!TaxService::isEnabled() || !$this->chargeIsTaxable($data)) {
+            return ['net' => $amount, 'tax' => 0.0, 'total' => $amount, 'rate' => 0.0];
+        }
+
+        return TaxService::fromTotal($amount, TaxService::rate());
+    }
+
+    /** Whether the charge this payment settles attracts VAT. Unknown means no. */
+    private function chargeIsTaxable(array $data): bool
+    {
+        if (!empty($data['idStudentSubscription'])) {
+            $stmt = $this->db->prepare(
+                "SELECT sub.is_taxable
+                   FROM student_subscription ss
+                   JOIN subscription sub ON sub.idSubscription = ss.idSubscription
+                  WHERE ss.idStudentSubscription = :id"
+            );
+            $stmt->execute([':id' => $data['idStudentSubscription']]);
+
+            return (int) $stmt->fetchColumn() === 1;
+        }
+
+        if (!empty($data['idStudentMiscFee'])) {
+            $stmt = $this->db->prepare(
+                "SELECT mf.is_taxable
+                   FROM student_misc_fees smf
+                   JOIN miscellaneous_fees mf ON mf.idMiscFee = smf.idMiscFee
+                  WHERE smf.idStudentMiscFee = :id"
+            );
+            $stmt->execute([':id' => $data['idStudentMiscFee']]);
+
+            return (int) $stmt->fetchColumn() === 1;
+        }
+
+        return false;
     }
 
     /**
