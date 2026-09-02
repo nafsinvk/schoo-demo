@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import type { Attendance } from '../lib/api'
 
 export const Card = ({ children, pad = true }: { children: ReactNode; pad?: boolean }) => (
@@ -91,6 +91,29 @@ export const AttendanceBar = ({ a }: { a: Attendance }) => {
         {a.late > 0 && <span>{a.late} late</span>}
         <span>{a.absent} absent</span>
       </div>
+    </div>
+  )
+}
+
+/**
+ * A confirmation that gets out of the way.
+ *
+ * A saved register is the most common success in the product and it needs no decision
+ * from the teacher, so it should not become a banner they have to scroll past or dismiss.
+ * It announces itself politely to a screen reader and then leaves.
+ */
+export const Toast = ({ show, children, onDone, after = 2600 }: {
+  show: boolean; children: ReactNode; onDone: () => void; after?: number
+}) => {
+  useEffect(() => {
+    if (!show) return
+    const t = setTimeout(onDone, after)
+    return () => clearTimeout(t)
+  }, [show, after, onDone])
+
+  return (
+    <div className={`toast${show ? ' show' : ''}`} role="status" aria-live="polite">
+      <i aria-hidden="true">✓</i><span>{children}</span>
     </div>
   )
 }

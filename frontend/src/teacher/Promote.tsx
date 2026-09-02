@@ -105,8 +105,8 @@ export default function Promote() {
             ))}
           </ul></Card>
 
-          <div className="save-bar">
-            <span className="tiny num">{picked.size} selected</span>
+          <div className="actionbar">
+            <span className="hint num">{picked.size} selected</span>
             <button className="btn btn-primary" disabled={busy || !picked.size || !target} onClick={go}>
               {busy ? 'Promoting…' : 'Promote'}
             </button>

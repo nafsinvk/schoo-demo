@@ -416,7 +416,7 @@ class AdmissionOnboardingService
         }
 
         $feeSection = $totalFees > 0 ? "
-        <h3 style='color:#003d37;margin-top:24px'>Fees Due</h3>
+        <h3 style='color:#14653F;margin-top:24px'>Fees Due</h3>
         <p style='color:#495057;font-size:14px'>You can pay all or any of the following fees from your parent portal. Partial payment is accepted.</p>
         <table style='width:100%;background:#f8f9fa;border-radius:6px;padding:16px;border-collapse:collapse;margin:16px 0'>
           {$feeRows}
@@ -426,7 +426,7 @@ class AdmissionOnboardingService
 
         $body = "
 <div style='font-family:Arial,sans-serif;max-width:600px;margin:auto;border:1px solid #dee2e6;border-radius:8px;overflow:hidden'>
-  <div style='background:#003d37;padding:24px 32px'>
+  <div style='background:#14653F;padding:24px 32px'>
     <h2 style='color:#fff;margin:0'>{$appName}</h2>
   </div>
   <div style='padding:32px'>
@@ -450,7 +450,7 @@ class AdmissionOnboardingService
     <p style='color:#495057;margin-top:24px'>Please log in to the Parent Portal to view fee details and make payments:</p>
     <p style='text-align:center;margin:24px 0'>
       <a href='{$portalUrl}'
-         style='background:#003d37;color:#fff;padding:14px 28px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block'>
+         style='background:#14653F;color:#fff;padding:14px 28px;border-radius:6px;text-decoration:none;font-weight:bold;display:inline-block'>
         Access Parent Portal
       </a>
     </p>

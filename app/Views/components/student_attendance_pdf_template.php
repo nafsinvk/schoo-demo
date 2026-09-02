@@ -29,7 +29,7 @@
             text-align: center;
             margin-bottom: 20px;
             padding-bottom: 15px;
-            border-bottom: 3px solid #003d37;
+            border-bottom: 3px solid #14653F;
         }
         .logo {
             max-width: 150px;
@@ -37,7 +37,7 @@
         }
         .header h1 {
             font-size: 28px;
-            color: #003d37;
+            color: #14653F;
             margin: 10px 0 5px 0;
             font-weight: bold;
         }
@@ -65,7 +65,7 @@
         .info-label {
             display: table-cell;
             font-weight: bold;
-            color: #003d37;
+            color: #14653F;
             width: 30%;
             padding-right: 10px;
         }
@@ -97,7 +97,7 @@
         .stat-value {
             font-size: 24px;
             font-weight: bold;
-            color: #003d37;
+            color: #14653F;
             margin-bottom: 3px;
         }
         .stat-percentage {
@@ -112,7 +112,7 @@
         .stat-box.warning .stat-value { color: #ffc107; }
         
         .attendance-rate-box {
-            background: linear-gradient(135deg, #003d37 0%, #00665a 100%);
+            background: linear-gradient(135deg, #14653F 0%, #00665a 100%);
             color: white;
             padding: 20px;
             border-radius: 8px;
@@ -138,10 +138,10 @@
         .section-title {
             font-size: 16px;
             font-weight: bold;
-            color: #003d37;
+            color: #14653F;
             margin: 20px 0 12px 0;
             padding-bottom: 6px;
-            border-bottom: 2px solid #003d37;
+            border-bottom: 2px solid #14653F;
         }
         
         table.records-table {
@@ -151,12 +151,12 @@
             font-size: 11px;
         }
         table.records-table th {
-            background: #003d37;
+            background: #14653F;
             color: white;
             padding: 10px 8px;
             text-align: left;
             font-weight: 600;
-            border: 1px solid #003d37;
+            border: 1px solid #14653F;
         }
         table.records-table td {
             padding: 8px;
@@ -195,7 +195,7 @@
         .summary-title {
             font-size: 13px;
             font-weight: bold;
-            color: #003d37;
+            color: #14653F;
             margin-bottom: 10px;
         }
         .summary-text {

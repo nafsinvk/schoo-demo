@@ -26,7 +26,7 @@ if (!$firstPayment) {
     .header {
         text-align: center;
         margin-bottom: 30px;
-        border-bottom: 2px solid #003d37; /* Blue separator */
+        border-bottom: 2px solid #14653F; /* Blue separator */
         padding-bottom: 15px;
     }
     .header img {
@@ -54,11 +54,11 @@ if (!$firstPayment) {
         padding-bottom: 20px;
     }
     .details-section h4 {
-        border-bottom: 1px solid #003d37;
+        border-bottom: 1px solid #14653F;
         padding-bottom: 8px;
         margin-bottom: 15px;
         font-size: 18px;
-        color: #003d37;
+        color: #14653F;
         font-weight: bold;
     }
     .details-section p {
@@ -178,7 +178,7 @@ if (!$firstPayment) {
 
     <!-- === TABLE FOR SUBSCRIPTION & MISCELLANEOUS FEES === -->
     <?php if (!empty($subscription_and_misc_fees)): ?>
-        <h4 style="font-size: 12pt; color: #003d37;">Fee Payments</h4>
+        <h4 style="font-size: 12pt; color: #14653F;">Fee Payments</h4>
         <table class="fees-table">
             <thead>
                 <tr>
@@ -219,7 +219,7 @@ if (!$firstPayment) {
 
     <!-- === TABLE FOR BOOK SALE ITEMS === -->
     <?php if (!empty($book_sale_payments)): ?>
-        <h4 style="font-size: 12pt; color: #003d37;">Books Purchased</h4>
+        <h4 style="font-size: 12pt; color: #14653F;">Books Purchased</h4>
         <table class="fees-table">
             <thead>
                 <tr>

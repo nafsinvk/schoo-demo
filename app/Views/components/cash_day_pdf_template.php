@@ -35,9 +35,9 @@ $logoSrc  = is_file($logoFile) ? $logoFile : LOGO_PATH;
         /* No width: a block already fills the page, and padding then insets the content.
            Setting width:100% as well pushes the padding outside the sheet. */
         .document-container { padding: 24px; }
-        .header { text-align: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 3px solid #003d37; }
+        .header { text-align: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 3px solid #14653F; }
         .logo { max-width: 140px; margin-bottom: 8px; }
-        .header h1 { font-size: 24px; color: #003d37; margin: 8px 0 4px 0; }
+        .header h1 { font-size: 24px; color: #14653F; margin: 8px 0 4px 0; }
         .header h2 { font-size: 13px; color: #555; font-weight: normal; }
 
         .status { margin: 12px 0; padding: 10px 14px; border-radius: 4px; font-size: 12px; }
@@ -48,16 +48,16 @@ $logoSrc  = is_file($logoFile) ? $logoFile : LOGO_PATH;
         .summary { width: 100%; border-collapse: collapse; margin: 14px 0; }
         .summary td { border: 1px solid #dee2e6; padding: 8px 10px; width: 25%; text-align: center; }
         .summary .label { font-size: 10px; color: #6c757d; text-transform: uppercase; letter-spacing: .4px; }
-        .summary .value { font-size: 16px; font-weight: bold; color: #003d37; padding-top: 3px; }
+        .summary .value { font-size: 16px; font-weight: bold; color: #14653F; padding-top: 3px; }
 
-        h3 { font-size: 13px; color: #003d37; margin: 16px 0 6px 0; }
+        h3 { font-size: 13px; color: #14653F; margin: 16px 0 6px 0; }
 
         table.data { width: 100%; border-collapse: collapse; }
-        table.data th { background: #003d37; color: #fff; font-size: 10px; text-align: left; padding: 6px 5px; }
+        table.data th { background: #14653F; color: #fff; font-size: 10px; text-align: left; padding: 6px 5px; }
         table.data td { border-bottom: 1px solid #e9ecef; padding: 5px; font-size: 10px; vertical-align: top; }
         table.data tr:nth-child(even) td { background: #fafbfc; }
         .num { text-align: right; }
-        .total-row td { border-top: 2px solid #003d37; border-bottom: none; font-weight: bold; font-size: 12px; padding-top: 8px; }
+        .total-row td { border-top: 2px solid #14653F; border-bottom: none; font-weight: bold; font-size: 12px; padding-top: 8px; }
 
         .empty { padding: 20px; text-align: center; color: #6c757d; border: 1px dashed #ced4da; }
 

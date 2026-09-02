@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from './api'
-import { shortDate } from '../lib/format'
-import { Card, Chip, Loading, Empty, Banner } from '../components/ui'
+import { shortDate, initials } from '../lib/format'
+import { Chip, Loading, Empty, Banner } from '../components/ui'
 
 type Row = { id: number; gr_number: string | null; name: string; parent: string | null
              plan: string | null; from: string | null; to: string | null; transport: boolean }
@@ -18,93 +18,114 @@ export default function Roster() {
   const { id } = useParams()
   const [d, setD] = useState<Roster | null>(null)
   const [bucket, setBucket] = useState<Bucket>('current')
+  const [query, setQuery] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => { api<Roster>(`/classes/${id}/roster/full`).then(setD).catch(e => setError(e.message)) }, [id])
 
+  // Incoming students belong with the current roster, flagged with their start date —
+  // filing them under "past" would hide the arriving cohort from the receiving teacher.
+  const current = useMemo(() => d ? [...d.active, ...d.upcoming] : [], [d])
+  const rows = bucket === 'current' ? current : bucket === 'past' ? (d?.expired ?? []) : []
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return rows
+    return rows.filter(s =>
+      s.name.toLowerCase().includes(q)
+      || (s.gr_number ?? '').includes(q)
+      || (s.parent ?? '').toLowerCase().includes(q))
+  }, [rows, query])
+
   if (error) return <Banner>{error}</Banner>
   if (!d) return <Loading rows={4} />
 
-  // Incoming students belong with the current roster, flagged with their start date —
-  // filing them under "past" would hide the arriving cohort from the receiving teacher.
-  const current = [...d.active, ...d.upcoming]
-  const rows = bucket === 'current' ? current : bucket === 'past' ? d.expired : []
+  const searchable = bucket !== 'left' && rows.length > 8
 
   return (
-    <div className="stack">
-      <Link to="/" className="tiny" style={{ textDecoration: 'none' }}>&larr; My classes</Link>
-      <div className="between">
-        <h2 style={{ margin: 0 }}>Students</h2>
-        <Link className="btn btn-quiet" to={`/class/${id}/add`}>Add</Link>
+    <div className="stack" style={{ gap: 0 }}>
+      <Link to="/" className="back">← My classes</Link>
+
+      <div className="head head-row">
+        <h1>Students</h1>
+        <Link className="btn-text" to={`/class/${id}/add`}>Add student</Link>
       </div>
 
       <div className="segments" role="tablist">
         <button role="tab" aria-selected={bucket === 'current'} onClick={() => setBucket('current')}>
-          Current ({current.length})
+          Current {current.length}
         </button>
         <button role="tab" aria-selected={bucket === 'past'} onClick={() => setBucket('past')}>
-          Past ({d.expired.length})
+          Past {d.expired.length}
         </button>
         <button role="tab" aria-selected={bucket === 'left'} onClick={() => setBucket('left')}>
-          Left ({d.terminated.length})
+          Left {d.terminated.length}
         </button>
       </div>
 
+      {searchable && (
+        <div className="searchbox" style={{ margin: '16px 0' }}>
+          <input type="search" placeholder="Search name or GR number"
+                 value={query} onChange={e => setQuery(e.target.value)} />
+        </div>
+      )}
+
       {bucket === 'left' ? (
         !d.terminated.length ? (
-          <Card><Empty tone="done" title="Nobody has left">
+          <Empty tone="done" title="Nobody has left">
             No student has been withdrawn from this class.
-          </Empty></Card>
+          </Empty>
         ) : (
-          <Card pad={false}><ul className="list">
+          <div className="rowlist" style={{ marginTop: 16 }}>
             {d.terminated.map(t => (
-              <li key={t.id} className="between">
-                <strong>{t.name}</strong>
-                <span className="tiny">Left {shortDate(t.left_on)}</span>
-              </li>
+              <div className="srow" key={t.id}>
+                <div className="disc">{initials(t.name || '?')}</div>
+                <div className="body"><div className="name">{t.name}</div></div>
+                <div className="end tiny">Left {shortDate(t.left_on)}</div>
+              </div>
             ))}
-          </ul></Card>
+          </div>
         )
       ) : !rows.length ? (
-        <Card>
-          {bucket === 'current' ? (
-            <Empty title="No students yet"
-                   action={<Link className="btn btn-primary" to={`/class/${id}/add`}>Add a student</Link>}>
-              Nobody is enrolled in this class for the selected dates.
-            </Empty>
-          ) : (
-            <Empty tone="none" title="Nothing here">
-              No student's enrolment has ended within these dates.
-            </Empty>
-          )}
-        </Card>
+        bucket === 'current' ? (
+          <Empty title="No students yet"
+                 action={<Link className="btn btn-primary" to={`/class/${id}/add`}>Add a student</Link>}>
+            Nobody is enrolled in this class for the selected dates.
+          </Empty>
+        ) : (
+          <Empty tone="none" title="Nothing here">
+            No student's enrolment has ended within these dates.
+          </Empty>
+        )
+      ) : !shown.length ? (
+        <Empty tone="none" title="No match">Nobody here matches “{query}”.</Empty>
       ) : (
-        <Card pad={false}><ul className="list">
-          {rows.map(s => {
+        <div className="rowlist" style={{ marginTop: searchable ? 0 : 16 }}>
+          {shown.map(s => {
             const upcoming = d.upcoming.some(u => u.id === s.id)
             const missed = d.followups[s.id]
             return (
-              <li key={s.id}>
-                <Link to={`/class/${id}/student/${s.id}`}
-                      style={{ textDecoration: 'none', color: 'inherit', display: 'block' }}>
-                  <div className="between">
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontWeight: 600 }}>{s.name || `Student ${s.id}`}</div>
-                      <div className="tiny">
-                        {s.parent ? `${s.parent} · ` : ''}GR {s.gr_number}
-                      </div>
-                    </div>
-                    <div className="row" style={{ gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+              <Link className="srow" key={s.id} to={`/class/${id}/student/${s.id}`}
+                    style={{ textDecoration: 'none', color: 'inherit' }}>
+                <div className="disc">{initials(s.name || '?')}</div>
+                <div className="body">
+                  <div className="name">{s.name || `Student ${s.id}`}</div>
+                  <div className="sub">
+                    {s.parent ? `${s.parent} · ` : ''}<span className="num">GR {s.gr_number ?? '—'}</span>
+                  </div>
+                  {(missed > 0 || upcoming || s.transport) && (
+                    <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
                       {missed > 0 && <Chip tone="danger">{missed} missed</Chip>}
                       {upcoming && <Chip tone="accent">From {shortDate(s.from)}</Chip>}
                       {s.transport && <Chip>Bus</Chip>}
                     </div>
-                  </div>
-                </Link>
-              </li>
+                  )}
+                </div>
+                <span className="chev" aria-hidden="true" style={{ color: 'var(--text-subtle)' }}>›</span>
+              </Link>
             )
           })}
-        </ul></Card>
+        </div>
       )}
     </div>
   )

@@ -1,61 +1,59 @@
-/* Teacher-only additions. Colour still comes from tokens.css. */
-
-/* Three targets per student, sized for a thumb on a phone while standing up. 44px is
-   the smallest reliable touch target; these are taller because a mis-tap here writes
-   the wrong thing about a child's day. */
-.marks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border-top: 1px solid var(--border); }
-.mark {
-  border: 0; background: var(--surface); font: inherit; font-weight: 600; font-size: .9rem;
-  padding: 14px 6px; cursor: pointer; color: var(--text-muted);
-  transition: background-color var(--t-fast), color var(--t-fast);
-  min-height: 48px;
-}
-.mark:hover { background: var(--surface-sunken); }
-.mark[aria-pressed="true"] { color: var(--text-inverse); }
-.mark-present[aria-pressed="true"] { background: var(--ok); }
-.mark-late[aria-pressed="true"]    { background: var(--warn); }
-.mark-absent[aria-pressed="true"]  { background: var(--danger); }
-
-/* The register is longer than a screen; saving should never require scrolling to find. */
-.save-bar {
-  position: sticky; bottom: 0; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
-  padding: var(--sp-3) var(--sp-4);
-  box-shadow: var(--shadow-lg);
-  margin-bottom: env(safe-area-inset-bottom);
-}
-.save-bar .btn { flex: 0 0 auto; }
+/* Teacher-only additions. Colour still comes from tokens.css, and the shared
+   language — rows, marks, tally, action bar — now lives in app.css so the two
+   apps cannot drift. Only what is genuinely teacher-shaped is here. */
 
 /* Records table. Wide content scrolls in its own box; the page never scrolls sideways. */
 .scroll-x { overflow-x: auto; }
-table.rec { width: 100%; border-collapse: collapse; font-size: .92rem; }
+table.rec { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
 table.rec th {
-  text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em;
-  color: var(--text-muted); font-weight: 600; padding: 10px 14px;
-  background: var(--surface-sunken); border-bottom: 1px solid var(--border-strong); white-space: nowrap;
+  text-align: left; font-size: var(--t-xs); font-weight: 600;
+  font-stretch: var(--stretch-wide); letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text-muted); padding: 10px 14px;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
 }
-table.rec td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+table.rec td { padding: 11px 14px; border-bottom: 1px solid var(--border-soft); }
 table.rec td.num, table.rec th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 table.rec tr:last-child td { border-bottom: 0; }
 
-/* Secondary actions on a class card: two per row on a phone, wrapping as space allows. */
+/* Secondary actions on a class: a quiet grid under the one primary action. */
 .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.actions .btn { font-size: .88rem; padding: 9px 8px; }
+.actions .btn { font-size: var(--t-sm); min-height: 44px; padding: 0 8px; }
+
+/* A per-student attendance summary bar — name, percentage, and the proportion filled. */
+.sumbar { padding: 13px 0; border-bottom: 1px solid var(--border-soft); }
+.sumbar .t { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--t-base); font-weight: 500; }
+.sumbar .t .pct { margin-left: auto; font-size: var(--t-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sumbar .track { height: 6px; border-radius: 3px; background: var(--surface-sunken); margin-top: 9px; overflow: hidden; }
+.sumbar .fill { height: 100%; border-radius: 3px; background: var(--present); }
+.sumbar.low .fill { background: var(--absent); }
+.sumbar.low .pct { color: var(--absent); }
+
+/* Selection rows for promotion. */
+.check {
+  width: 100%; display: flex; align-items: center; gap: var(--sp-3);
+  padding: 14px 0; border-bottom: 1px solid var(--border-soft);
+  background: none; border-left: 0; border-right: 0; border-top: 0;
+  text-align: left; cursor: pointer; font: inherit; color: inherit;
+}
+.check .box {
+  width: 23px; height: 23px; border-radius: 7px; flex: none;
+  border: 1.8px solid var(--border-strong); display: grid; place-items: center;
+  color: transparent; font-size: 13px; font-weight: 700;
+}
+.check[aria-checked="true"] .box { background: var(--present); border-color: var(--present); color: var(--n-0); }
+.check .nm { font-size: var(--t-base); font-weight: 500; }
+.check .gr { margin-left: auto; font-size: var(--t-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+.selectall { display: flex; align-items: center; justify-content: space-between; padding: 2px 0 12px; }
+.selectall span { font-size: var(--t-sm); color: var(--text-muted); font-weight: 500; }
 
 /* Photo stage: a fixed square so the frame does not jump between the camera, a preview
    and the stored photo. */
 .photo-stage {
-  aspect-ratio: 1;
-  width: 100%;
-  max-width: 320px;
-  margin: 0 auto;
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  background: var(--surface-sunken);
-  border: 1px solid var(--border);
-  display: grid;
-  place-items: center;
+  aspect-ratio: 1; width: 100%; max-width: 320px; margin: 0 auto;
+  border-radius: var(--r-lg); overflow: hidden;
+  background: var(--surface-sunken); border: 1px solid var(--border);
+  display: grid; place-items: center;
 }
 .photo-stage > video, .photo-stage > img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.photo-empty { color: var(--text-subtle); font-size: .9rem; }
+.photo-empty { color: var(--text-muted); font-size: var(--t-sm); }

@@ -27,7 +27,7 @@
             text-align: center;
             margin-bottom: 15px;
             padding-bottom: 10px;
-            border-bottom: 3px solid #003d37;
+            border-bottom: 3px solid #14653F;
         }
         .logo {
             max-width: 150px;
@@ -35,7 +35,7 @@
         }
         .header h1 {
             font-size: 26px;
-            color: #003d37;
+            color: #14653F;
             margin: 8px 0 5px 0;
             font-weight: bold;
         }
@@ -63,7 +63,7 @@
         .info-label {
             display: table-cell;
             font-weight: bold;
-            color: #003d37;
+            color: #14653F;
             width: 25%;
             padding-right: 10px;
         }
@@ -95,7 +95,7 @@
         .stat-value {
             font-size: 20px;
             font-weight: bold;
-            color: #003d37;
+            color: #14653F;
         }
         .stat-percentage {
             font-size: 9px;
@@ -112,10 +112,10 @@
         .section-title {
             font-size: 14px;
             font-weight: bold;
-            color: #003d37;
+            color: #14653F;
             margin: 15px 0 10px 0;
             padding-bottom: 5px;
-            border-bottom: 2px solid #003d37;
+            border-bottom: 2px solid #14653F;
         }
         
         table.attendance-table {
@@ -125,12 +125,12 @@
             font-size: 10px;
         }
         table.attendance-table th {
-            background: #003d37;
+            background: #14653F;
             color: white;
             padding: 8px 5px;
             text-align: left;
             font-weight: 600;
-            border: 1px solid #003d37;
+            border: 1px solid #14653F;
         }
         table.attendance-table td {
             padding: 6px 5px;
@@ -164,7 +164,7 @@
             page-break-inside: avoid;
         }
         .date-header {
-            background: #003d37;
+            background: #14653F;
             color: white;
             padding: 6px 10px;
             font-weight: bold;

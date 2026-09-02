@@ -7,52 +7,70 @@ system joins — home and classroom, parent and teacher.
 
 | File | Use |
 |---|---|
-| `assets/brand/mark.svg` | The mark alone. Sidebar, app bar, favicon, anywhere under ~40px |
-| `assets/brand/logo.svg` | Mark plus wordmark. The wordmark uses `currentColor`, so one file serves both the navy sidebar and a white login card |
-| `public/uploads/logo.png` | Raster export, for PDFs — dompdf does not render SVG gradients reliably |
+| `assets/brand/mark.svg` | Forest tile, pale rings. **Light backgrounds** — sign-in card, desktop rail, favicon |
+| `assets/brand/mark-inverse.svg` | Pale tile, forest rings. **Dark backgrounds** — the ink top bar |
+| `assets/brand/logo.svg` | Mark plus wordmark. The wordmark uses `currentColor`, so one file serves a dark rail and a white card |
+| `public/uploads/logo.png` | Raster export, for PDFs — dompdf does not render SVG reliably |
 
 Drawn as strokes rather than filled shapes so the counters stay open when it is scaled
-down; a filled version closes into a blob by about 20px. Never apply a knockout filter
-(`brightness(0) invert(1)`) — the mark is already white-on-blue and reads on dark. That
-filter belonged to the previous green wordmark and turns this one into a white square.
+down; a filled version closes into a blob by about 20px. Flat, never a gradient: this
+identity allows two filled shapes per screen and the mark should not be a third.
+
+Two variants rather than one filter. Never apply a knockout (`brightness(0) invert(1)`) —
+it flattens the rings into a solid square. Pick the variant that suits the ground.
 
 ## Colour
 
-**`css/tokens.css` is the only file in this repository that contains a hex value.** Every
-other stylesheet and every view reads from it. If you need a colour that is not there, add
-it to `tokens.css` — do not type a hex value anywhere else.
+**`css/tokens.css` is the only stylesheet in this repository that contains a hex value.**
+Every other stylesheet and every view reads from it. If you need a colour that is not
+there, add it to `tokens.css` — do not type a hex value anywhere else.
 
-Rebranding the entire product — all three portals, e-mails, receipts, PDFs — means editing
-the brand ramp at the top of that file and nothing else.
+The exceptions, which cannot read a CSS variable and so must be kept in step by hand: the
+four `manifest*.json` files, the `<meta name="theme-color">` tags, and the HTML e-mail and
+PDF templates in `app/Services` and `app/Views/components`.
 
 | Group | Purpose |
 |---|---|
-| `--brand-50 … --brand-900` | One hue, nine stops. `600` is the action colour, `900` the chrome |
-| `--n-0 … --n-900` | Neutrals, cooled toward the brand hue rather than pure grey |
-| `--ok` `--warn` `--danger` `--info` | Status only, each with a `-surface` and `-border` |
+| `--brand-50 … --brand-900` | One hue at ten stops. `600` is the accent, `900` the ink used for chrome and primary buttons |
+| `--n-0 … --n-900` | Neutrals, biased toward the brand hue rather than pure grey |
+| `--present` `--late` `--absent` | The product's vocabulary, each with `-tint`, `-border` and `-text` |
+| `--ok` `--warn` `--danger` | Generic status roles, aliased onto the three above |
 | `--bg` `--surface` `--text` `--border` `--accent` | What components actually reference |
 
-Semantic colour is kept deliberately separate from brand so a status never competes with an
-action. Green means *success*, not *primary button*.
+Status colour and the primary action are deliberately different *shapes*, not different
+hues: the action is ink, the states are the attendance colours. See **Colour in practice**
+below for the three-stop rule, which is the part that is easy to get wrong.
 
 ### The Bootstrap bridge
 
-Bootstrap 5 loads from a CDN and cannot be recompiled, so section 6 of `tokens.css` points
-its variables at the tokens. Without it every `.btn-primary` and `.badge` keeps Bootstrap's
-default blue and the page wears two palettes at once.
+Bootstrap 5 loads from a CDN and cannot be recompiled, so the last section of `tokens.css`
+points its `--bs-*` variables at the tokens.
 
-Load order matters and is fixed in the layouts:
+Load order matters and is fixed in the three layouts:
 
 ```
-tokens.css  →  bootstrap  →  module CSS  →  ui.css
+bootstrap  →  tokens.css  →  style.css  →  ui.css
 ```
 
-`tokens.css` first so the bridge is in place before Bootstrap is read; `ui.css` last so the
-shared component rules win.
+**Bootstrap first.** Both it and `tokens.css` declare `--bs-*` on `:root`, so whichever
+loads last wins. The layouts used to load `tokens.css` first, which meant the entire bridge
+was silently overridden by Bootstrap's stock values — invisible for as long as the brand
+was also a blue, and immediately obvious the moment it was not.
+
+`ui.css` last, so shared component rules beat both Bootstrap and `style.css`.
+
+Two things the bridge has to do that are easy to miss:
+
+- **Disabled states need their own overrides.** Every Bootstrap button variant carries its
+  own `--bs-btn-disabled-bg`, and `.btn:disabled` outranks `.btn-primary`, so a disabled
+  button ignores the variant overrides entirely.
+- **Where `style.css` sets a property outright, the bridge must set the property too**, not
+  just the `--bs-*` variable — otherwise the override does nothing.
 
 ## Shape, depth, spacing
 
 One scale each, in `tokens.css`: `--r-*` for radii, `--shadow-*` for elevation, `--sp-*` for
+
 spacing. Components that invent their own stop looking like a set — that is most of what
 "modular" means in practice.
 
@@ -83,92 +101,117 @@ shadows. A navy sidebar on paper helps nobody and costs a cartridge.
 
 # Visual identity
 
-The mark and the palette are above. This is how they are *used* — the decisions that make
-three portals look like one product rather than three projects.
+Paper and hairlines, not cards and shadows.
+
+Structure comes from dividers and whitespace. The only filled shapes on a screen are the
+one primary action and the attendance states; everything else is type on paper separated
+by a 1px rule. This is what makes a register of thirty students readable — thirty cards
+is thirty borders the eye has to climb over.
 
 ## Typeface
 
-**Plus Jakarta Sans**, one family, weights 400–800.
+**Archivo**, loaded with its width axis (`wdth 62..125`).
 
-Chosen over Inter deliberately. Inter is the default every admin tool already wears; Jakarta
-is geometric enough to feel designed and humanist enough to stay legible at 13px in a fee
-table, which is where this product actually lives. It is loaded once from `tokens.css`, so
-swapping it for a client's face is a single line.
+The width is the point. This product is mostly names, batch titles and money in narrow
+columns, and being able to *condense* a heading rather than shrink it keeps a long batch
+name on one line at full size.
 
-| Role | Size token | Weight | Notes |
-|---|---|---|---|
-| Page title | `--t-xl` | 700 | `-0.024em` tracking |
-| Card title | `--t-base` | 700 | |
-| Body | `--t-base` | 400–500 | |
-| Secondary | `--t-sm` | 400 | `--text-muted` |
-| Caption | `--t-xs` | 400 | `--text-subtle` |
-| Label | `--t-xs` | 700 | uppercase, `.09em` |
-| **Figure** | `--t-2xl`/`--t-3xl` | **800** | tabular, `-0.035em` |
+The convention is optical: **the larger the type, the narrower it is set.** A 32px date
+and a 12px label then read as the same typeface rather than one being a blown-up copy of
+the other.
 
-Sizes outside `--t-*` are how a product stops looking like a set.
+| Token | Width | Used for |
+|---|---|---|
+| `--stretch-display` | 92% | the anchor figure, tallies, big dates |
+| `--stretch-heading` | 96% | page titles (`h1`) |
+| `--stretch-title` | 98% | section titles (`h2`), the wordmark |
+| `--stretch-normal` | 100% | body, rows, labels |
+| `--stretch-wide` | 112% | uppercase micro-labels, the mark |
+
+`font-synthesis-weight: none` is set globally. Without it the browser fakes the axis by
+scaling glyphs, which looks like a stretched font rather than a designed one.
 
 ### Figures are the content
 
-Money, percentages and counts are what people open this app to read, so they get their own
-treatment: heaviest weight, tightest tracking, tabular numerals. Tabular matters — a fee
-column in proportional figures does not line up, and a total that does not line up reads
-as a list rather than a sum.
+Money, percentages and tallies are what people open the app to read. They are set
+condensed, tight and tabular (`--figure-weight`, `--figure-tracking`, `--figure-stretch`)
+so columns align and a total carries weight without shouting.
 
 ## Colour in practice
 
-The ramp is in `tokens.css`. Two rules govern its use:
+The palette is a deep forest green at hue 152, on a sage-biased neutral ramp.
 
-**Semantic colour is status, never decoration.** Green means *success*, not *primary
-button*. The accent carries actions; `--ok` / `--warn` / `--danger` carry state. When the
-two mix, a green Save button and a green "paid" chip teach the reader that colour means
-nothing.
+**On the hue.** The design this identity was drawn from used `#0B6E5F` — hue 171, which
+is two degrees off the teal belonging to the school this product was extracted from. Two
+degrees is not a different brand. It was shifted to 152: same weight, same restraint, far
+enough that nobody reads it as that school.
 
-**A saturated colour is for a small chip, not a large area.** Anything bigger than a chip
-uses the `-fill` variant. This is not fussiness: painted in chip-red, a 40% absence bar
-read as an emergency rather than as attendance. Same data, different alarm.
+**Attendance is the vocabulary.** `--present` / `--late` / `--absent` are named for what
+they are, and the generic `--ok` / `--warn` / `--danger` roles alias onto them. A product
+with one vocabulary should not have a second one for the same three ideas.
 
-| | Small (chips, text) | Large (bars, fills) |
+**Every state colour has three stops, and they are not interchangeable:**
+
+| Stop | For | Example |
 |---|---|---|
-| Good | `--ok` | `--ok-fill` |
-| Warning | `--warn` | `--warn-fill` |
-| Bad | `--danger` | `--danger-fill` |
+| `--late` | a filled shape — a bar, a marked button | the Late pill when pressed |
+| `--late-tint` | the ground of a chip or band | a warning banner |
+| `--late-text` | **words on that tint** | the text inside that banner |
+
+Setting `--late` as words on `--late-tint` gives 3.2:1. The `-text` stops exist for
+exactly that pairing and clear 4.5:1.
+
+**Ink, not accent, is the primary action.** The accent is a *state* colour here — present,
+active, a link. A green Save button beside a green Present button makes the two read as
+the same kind of thing, so the filled action button is `--brand-900`.
+
+`--text-subtle` is 2.4:1 and is decorative only. Never put anything readable in it.
 
 ## Elevation
 
-Four steps, `--shadow-xs` to `--shadow-lg`, plus `--shadow-brand` for the single element
-per screen that should lift off the page — usually the figure someone came to see.
-
-Shadows are tinted with the brand hue rather than black, which over a cool surface reads as
-light rather than dirt.
-
-**Only interactive cards lift on hover.** A card that moves under the cursor and does
-nothing when clicked is a promise the interface does not keep.
+Almost nothing lifts. `--shadow-lg` is reserved for the two elements that genuinely float
+above the page: the sticky action bar and the toast. Cards use a hairline border and no
+shadow at all.
 
 ## Layout
 
-- **One markup, two shapes.** Bottom tab bar under 900px, sidebar rail above it, moved
-  entirely by CSS. No duplicated navigation to drift apart.
-- **Content stops at 1120px.** A fee row stretched across 1600px is unreadable; the eye
-  loses the line between name and amount.
-- **Safe-area insets** are respected, so the tab bar clears the home indicator.
-- **Wide content scrolls in its own container.** The page body never scrolls sideways.
+- Rows over cards for any list of people.
+- One primary action per screen, full width, filled.
+- Secondary actions are rows with their current value on the right, or outlined buttons.
+- The action bar is sticky, because a register is longer than a screen.
+- Past 1100px a summary rail uses the spare column. It is summary only — every figure is
+  summed from the same payload the cards render, so the two can never disagree. It does
+  not exist below 1100px, where it would only push the list off the screen.
 
 ## Identity placement
 
-The lockup appears **once per screen**: in the rail on desktop, in the top bar on a phone.
-Two lockups on one screen is a wordmark competing with itself.
+`mark.svg` is forest on light — the sign-in card, the desktop rail.
+`mark-inverse.svg` is light on forest — the dark top bar, where a forest tile on ink would
+be two dark shapes with nothing between them.
+
+Keep both in step when re-skinning; they are the same drawing inverted.
 
 ## Motion
 
-`--t-fast` (120ms) for state, `--t-base` (200ms) for movement, one easing curve. Everything
-is disabled under `prefers-reduced-motion`.
+`--motion-fast` (120ms) for state changes, `--motion-base` (200ms) for anything that
+moves. Everything is disabled under `prefers-reduced-motion`.
+
+Motion tokens live under `--motion-*`, not `--t-*`. They used to share the prefix with the
+type scale, and `--t-base` was declared as a size and then again as a duration — so every
+`font-size: var(--t-base)` in the product silently resolved to a duration and was dropped.
 
 ## Re-skinning for a client
 
-1. Replace the brand ramp in `tokens.css` — nine stops, one hue.
-2. Replace `--font` and its `@import`.
-3. Replace `assets/brand/mark.svg` and re-run the icon export.
-4. Set `APP_NAME` and `APP_INSTITUTION` in `.env`.
+1. Change the brand ramp at the top of `css/tokens.css`. Keep the ten stops
+   monotonic in luminance and check `--text-muted` against `--surface-sunken`, which is
+   the tightest pairing in the product.
+2. Swap `assets/brand/mark.svg` and `mark-inverse.svg`.
+3. Regenerate `assets/icons/*` from the mark
+   (`magick -background none -density 1200 mark.svg -resize NxN out.png`).
+4. Update `theme_color` in the four `manifest*.json` and the `<meta name="theme-color">`
+   in `frontend/index.html` and `frontend/teacher.html`. A manifest cannot read a CSS
+   variable, so these are the only places the brand colour is repeated.
+5. Change `APP_NAME` / `APP_INSTITUTION` in `.env`.
 
-Nothing else should need touching. If a colour resists changing, something has a hex value
-where it should have a token — that is a bug, not a customisation.
+Nothing else should need touching. If you find yourself editing a hex value in any other
+file, the token you need is missing and belongs in `tokens.css`.

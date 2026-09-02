@@ -159,6 +159,7 @@ final class TeacherApiController extends BaseApiController
 
         $this->json([
             'date'     => $date,
+            'class'    => $this->className($classId),
             'editable' => $date <= date('Y-m-d'),   // never a future register
             'students' => array_map(static fn(array $r): array => [
                 'id'        => (int) $r['idStudent'],
@@ -818,6 +819,19 @@ final class TeacherApiController extends BaseApiController
         if (!(new TeacherService($this->db))->isTeacherAssignedToClass($this->staffId(), $classId)) {
             $this->fail('not_found', 'No such class.', 404);
         }
+    }
+
+    /**
+     * The class's display name. Screens that are only ever reached from a class need to
+     * say which class they are showing — a register headed just "Register" is ambiguous
+     * to a teacher who has three batches. Call only after ownedClass().
+     */
+    private function className(int $classId): string
+    {
+        $stmt = $this->db->prepare("SELECT name FROM classes WHERE idClasses = :id LIMIT 1");
+        $stmt->execute([':id' => $classId]);
+
+        return (string) ($stmt->fetchColumn() ?: '');
     }
 
     /** The student must be on this class's roster, or the teacher has no business here. */

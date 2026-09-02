@@ -67,7 +67,10 @@ a:hover { color: var(--accent-hover); }
   font-size: 1.05rem;
   border-radius: calc(var(--r-lg) - 1px) calc(var(--r-lg) - 1px) 0 0;
 }
-.card-header a { color: var(--accent); }
+/* Plain links only. A bare `.card-header a` also matches every button rendered as an
+   anchor, and at (0,1,1) it outranks the .btn-* rules — which is how an outline
+   warning button in a card header ended up accent green on an amber band. */
+.card-header a:not(.btn) { color: var(--accent); }
 
 /* The dark page header the app uses above most tables. */
 .card > .card-header.bg-primary,
@@ -155,9 +158,71 @@ a:hover { color: var(--accent-hover); }
   --bs-btn-hover-color: var(--text);
 }
 
-.btn-success { --bs-btn-bg: var(--ok);     --bs-btn-border-color: var(--ok); }
+/* Success takes a lighter stop than primary rather than --ok itself.
+   --ok aliases the brand green, which is right for a status chip but not for a button:
+   the admin puts a .btn-primary and a .btn-success side by side (Filter next to Excel)
+   and in one identical green they read as one wide control. */
+.btn-success {
+  /* background-color as well as the Bootstrap variable: style.css also styles this
+     button and sets background-color outright, so overriding only --bs-btn-bg here
+     changes nothing. ui.css loads last, so this is the one that wins. */
+  --bs-btn-bg: var(--brand-500);
+  --bs-btn-border-color: var(--brand-500);
+  background-color: var(--brand-500);
+  border-color: var(--brand-500);
+}
+.btn-success:hover { background-color: var(--brand-600); border-color: var(--brand-600); }
 .btn-danger  { --bs-btn-bg: var(--danger); --bs-btn-border-color: var(--danger); }
 .btn-warning { --bs-btn-bg: var(--warn);   --bs-btn-border-color: var(--warn); --bs-btn-color: var(--text-inverse); }
+
+/* The disabled state has to be bridged separately.
+   Bootstrap gives every button variant its own --bs-btn-disabled-bg, compiled to that
+   variant's own colour, and `.btn:disabled` is a more specific selector than
+   `.btn-primary` — so a disabled button ignores every override above it and paints in
+   Bootstrap's stock palette. That went unnoticed while the brand was also a blue; the
+   moment it became green, every disabled button in the admin was still Bootstrap blue.
+
+   Disabled means "not available", so all variants share one flat, quiet treatment
+   rather than a faded version of each colour. */
+.btn:disabled, .btn.disabled, fieldset:disabled .btn {
+  --bs-btn-disabled-bg: var(--surface-sunken);
+  --bs-btn-disabled-border-color: var(--border);
+  --bs-btn-disabled-color: var(--text-muted);
+  --bs-btn-disabled-opacity: 1;
+  box-shadow: none;
+}
+/* The other outline variants. Without these an outline button keeps whatever colour it
+   inherits — the dashboard's "Manage Overlaps" sat on a warning band in the accent green
+   at 1.9:1. Each takes its own -text stop so it is legible on a tinted band as well as
+   on paper. */
+.btn-outline-warning {
+  --bs-btn-color: var(--late-text);        --bs-btn-border-color: var(--late-border);
+  --bs-btn-hover-bg: var(--late-tint);     --bs-btn-hover-color: var(--late-text);
+  --bs-btn-hover-border-color: var(--late);
+  color: var(--late-text); border-color: var(--late-border);
+}
+.btn-outline-danger {
+  --bs-btn-color: var(--absent-text);      --bs-btn-border-color: var(--absent-border);
+  --bs-btn-hover-bg: var(--absent-tint);   --bs-btn-hover-color: var(--absent-text);
+  --bs-btn-hover-border-color: var(--absent);
+  color: var(--absent-text); border-color: var(--absent-border);
+}
+.btn-outline-success {
+  --bs-btn-color: var(--present-text);     --bs-btn-border-color: var(--present-border);
+  --bs-btn-hover-bg: var(--present-tint);  --bs-btn-hover-color: var(--present-text);
+  --bs-btn-hover-border-color: var(--present);
+  color: var(--present-text); border-color: var(--present-border);
+}
+.btn-outline-secondary {
+  --bs-btn-color: var(--text-muted);       --bs-btn-border-color: var(--border-strong);
+  --bs-btn-hover-bg: var(--surface-sunken);--bs-btn-hover-color: var(--text);
+  color: var(--text-muted); border-color: var(--border-strong);
+}
+
+.btn-outline-primary:disabled, .btn-outline-primary.disabled {
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--border);
+}
 
 /* --- Forms --------------------------------------------------------------- */
 
@@ -202,10 +267,23 @@ a:hover { color: var(--accent-hover); }
   padding: 0.3em 0.7em;
 }
 
-.badge.bg-success, .badge.text-bg-success { background: var(--ok-surface) !important;     color: var(--ok) !important; }
-.badge.bg-warning, .badge.text-bg-warning { background: var(--warn-surface) !important;   color: var(--warn) !important; }
-.badge.bg-danger,  .badge.text-bg-danger  { background: var(--danger-surface) !important; color: var(--danger) !important; }
-.badge.bg-info,    .badge.text-bg-info    { background: var(--info-surface) !important;   color: var(--info) !important; }
+/* Text on a tint takes the darker *-text stop, not the fill colour. --late and --danger
+   are picked to read as a solid bar; set as words on their own pale tint they fall to
+   3.2:1. The -text stops exist for exactly this pairing. */
+.badge.bg-success, .badge.text-bg-success { background: var(--present-tint) !important; color: var(--present-text) !important; }
+.badge.bg-warning, .badge.text-bg-warning { background: var(--late-tint) !important;    color: var(--late-text) !important; }
+.badge.bg-danger,  .badge.text-bg-danger  { background: var(--absent-tint) !important;  color: var(--absent-text) !important; }
+.badge.bg-info,    .badge.text-bg-info    { background: var(--info-surface) !important; color: var(--info) !important; }
+
+/* Same rule for inline status words and alert bodies. */
+.text-warning { color: var(--late-text) !important; }
+.text-danger  { color: var(--absent-text) !important; }
+.text-success { color: var(--present-text) !important; }
+.alert-warning { background: var(--late-tint); border-color: var(--late-border); color: var(--late-text); }
+.alert-danger  { background: var(--absent-tint); border-color: var(--absent-border); color: var(--absent-text); }
+.alert-success { background: var(--present-tint); border-color: var(--present-border); color: var(--present-text); }
+/* A link inside a tinted band cannot keep the accent — green on amber is 1.9:1. */
+.alert-warning a, .alert-danger a, .alert-success a { color: inherit; text-decoration: underline; }
 .badge.bg-primary, .badge.text-bg-primary { background: var(--accent-subtle) !important;  color: var(--accent) !important; }
 .badge.bg-secondary                       { background: var(--surface-sunken) !important; color: var(--text-muted) !important; }
 

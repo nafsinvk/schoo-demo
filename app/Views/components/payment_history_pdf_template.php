@@ -29,7 +29,7 @@
             text-align: center;
             margin-bottom: 20px;
             padding-bottom: 15px;
-            border-bottom: 2px solid #003d37;
+            border-bottom: 2px solid #14653F;
         }
         .logo {
             max-width: 180px;
@@ -66,7 +66,7 @@
             min-width: 120px;
         }
         .summary-box {
-            background-color: #003d37;
+            background-color: #14653F;
             color: white;
             padding: 15px;
             text-align: center;
@@ -113,7 +113,7 @@
         .total-row {
             background-color: #f9f9f9 !important;
             font-weight: bold;
-            border-top: 2px solid #003d37;
+            border-top: 2px solid #14653F;
         }
         .total-row td {
             padding: 12px 5px;

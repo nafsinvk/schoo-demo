@@ -26,7 +26,7 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
 
       <div className="column">
         <header className="topbar">
-          <img className="mark" src="/assets/brand/mark.svg" alt="" />
+          <img className="mark" src="/assets/brand/mark-inverse.svg" alt="" />
           <h1>Parent Portal</h1>
           <span className="spacer" />
         </header>

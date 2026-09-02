@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api } from './api'
-import { money } from '../lib/format'
-import { Card, Chip, Loading, Empty, Banner } from '../components/ui'
+import { money, initials } from '../lib/format'
+import { Loading, Empty, Banner } from '../components/ui'
 
 type Row = { student_id: number; name: string; gr_number: string | null; months: number; amount_due: number }
 
@@ -18,35 +18,47 @@ export default function Fees() {
   if (!d) return <Loading rows={3} />
 
   return (
-    <div className="stack">
-      <Link to="/" className="tiny" style={{ textDecoration: 'none' }}>&larr; My classes</Link>
-      <h2>Outstanding fees</h2>
+    <div className="stack" style={{ gap: 0 }}>
+      <Link to="/" className="back">← My classes</Link>
+      <div className="head"><h1>Outstanding fees</h1></div>
 
       {!d.students.length ? (
-        <Card><Empty tone="done" title="All fees settled">
+        <Empty tone="done" title="All fees settled">
           Nobody in this class has anything outstanding.
-        </Empty></Card>
+        </Empty>
       ) : (
         <>
-          <Card>
+          <div className="hero">
             <div className="figure">
               <span className="label">Class total</span>
               <span className="value num">{money(d.total)}</span>
             </div>
-          </Card>
-          <Card pad={false}>
-            <ul className="list">
-              {d.students.map(s => (
-                <li key={s.student_id} className="between">
-                  <div>
-                    <div style={{ fontWeight: 600 }}>{s.name || `Student ${s.student_id}`}</div>
-                    <div className="tiny">{s.months} month{s.months === 1 ? '' : 's'} · GR {s.gr_number}</div>
+            <p className="muted" style={{ margin: '6px 0 0' }}>
+              Across {d.students.length} student{d.students.length === 1 ? '' : 's'}
+            </p>
+          </div>
+
+          {/* The amount is a plain right-aligned figure, not a chip. Every row here is
+              overdue, so a warning pill on all of them colours the whole screen and stops
+              meaning anything — the ranking does the work instead. */}
+          <div className="rowlist" style={{ marginTop: 18 }}>
+            {d.students.map(s => (
+              <div className="srow" key={s.student_id}>
+                <div className="disc">{initials(s.name || '?')}</div>
+                <div className="body">
+                  <div className="name">{s.name || `Student ${s.student_id}`}</div>
+                  <div className="sub">
+                    {s.months} month{s.months === 1 ? '' : 's'} · <span className="num">GR {s.gr_number ?? '—'}</span>
                   </div>
-                  <Chip tone="warn">{money(s.amount_due)}</Chip>
-                </li>
-              ))}
-            </ul>
-          </Card>
+                </div>
+                <div className="end">
+                  <strong className="num" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                    {money(s.amount_due)}
+                  </strong>
+                </div>
+              </div>
+            ))}
+          </div>
         </>
       )}
     </div>

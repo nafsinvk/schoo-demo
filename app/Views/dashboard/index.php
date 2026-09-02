@@ -464,7 +464,10 @@ use App\Core\View;
 }
 
 .bg-purple {
-    background-color: #9b59b6 !important;
+    /* Was a flat-UI purple — a fifth hue with no meaning behind it. The stat tiles
+       carry their meaning in the figure, not the swatch, so this takes a stop from
+       the brand ramp like the others. */
+    background-color: var(--brand-400) !important;
 }
 
 .subscription-list {
@@ -476,8 +479,8 @@ use App\Core\View;
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Chart colors
-    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim() || '#003d37';
-    const secondaryColor = getComputedStyle(document.documentElement).getPropertyValue('--secondary-color').trim() || '#f39c12';
+    const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim() || '#14653F';
+    const secondaryColor = getComputedStyle(document.documentElement).getPropertyValue('--secondary-color').trim() || '#B8781A';
     
     // Course Breakdown Chart
     <?php if (!empty($stats['courseBreakdown'])): ?>
@@ -489,11 +492,11 @@ document.addEventListener('DOMContentLoaded', function() {
             datasets: [{
                 data: courseData.map(item => item.student_count),
                 backgroundColor: [
-                    '#003d37',
-                    '#f39c12',
-                    '#2ecc71',
-                    '#3498db',
-                    '#9b59b6'
+                    '#14653F',
+                    '#B8781A',
+                    '#2E7B57',
+                    '#579878',
+                    '#88B79C'
                 ]
             }]
         },
@@ -519,11 +522,11 @@ document.addEventListener('DOMContentLoaded', function() {
             datasets: [{
                 data: paymentMethodData.map(item => item.total_amount),
                 backgroundColor: [
-                    '#3498db',
-                    '#2ecc71',
-                    '#f39c12',
-                    '#9b59b6',
-                    '#e74c3c'
+                    '#579878',
+                    '#2E7B57',
+                    '#B8781A',
+                    '#88B79C',
+                    '#AC3A2C'
                 ]
             }]
         },
@@ -598,7 +601,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 label: 'Active Students',
                 data: activeStudentsData.map(item => item.count),
                 borderColor: primaryColor,
-                backgroundColor: 'rgba(0, 61, 55, 0.1)',
+                backgroundColor: 'rgba(20, 101, 63, 0.1)',
                 fill: true,
                 tension: 0.4
             }]
@@ -628,7 +631,7 @@ document.addEventListener('DOMContentLoaded', function() {
             datasets: [{
                 label: 'Attendance Rate (%)',
                 data: attendanceData.map(item => item.attendance_rate),
-                borderColor: '#2ecc71',
+                borderColor: '#2E7B57',
                 backgroundColor: 'rgba(46, 204, 113, 0.1)',
                 fill: true,
                 tension: 0.4

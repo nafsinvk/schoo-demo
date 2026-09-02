@@ -86,7 +86,7 @@ export default function AddStudent() {
           <div className="stack">
             <div className="field">
               <label htmlFor="pl">Subscription</label>
-              <select id="pl" className="form-select" value={plan} onChange={e => setPlan(e.target.value)}
+              <select id="pl" value={plan} onChange={e => setPlan(e.target.value)}
                       style={{ font: 'inherit', padding: '11px 12px', borderRadius: 'var(--r-md)',
                                border: '1px solid var(--border-strong)', background: 'var(--surface)', color: 'var(--text)' }}>
                 <option value="">Choose a plan…</option>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { api, type Followup } from './api'
 import { Card, Chip, Loading, Empty, Banner } from '../components/ui'
+import { initials } from '../lib/format'
 import { shortDate } from '../lib/format'
 
 /**
@@ -40,22 +41,28 @@ export default function Followups() {
 
   return (
     <div className="stack">
-      <Link to="/" className="tiny" style={{ textDecoration: 'none' }}>&larr; My classes</Link>
-      <h2>Follow-ups</h2>
+      <Link to="/" className="back">← My classes</Link>
+      <div className="head">
+        <h1>Follow-ups</h1>
+        <p>{list?.length
+          ? `${list.length} famil${list.length === 1 ? 'y' : 'ies'} worth contacting.`
+          : 'Students who have missed several classes in a row appear here.'}</p>
+      </div>
       {note && <Banner tone={note.tone}>{note.text}</Banner>}
 
       {!list?.length ? (
-        <Card><Empty tone="done" title="Nobody to follow up">
+        <Empty tone="done" title="Nobody to follow up">
           Everyone in this class has been attending. Anyone who misses several classes in a
           row will appear here.
-        </Empty></Card>
+        </Empty>
       ) : list.map(f => (
         <Card key={f.student_id}>
           <div className="stack">
-            <div className="between">
-              <div>
-                <strong>{f.name}</strong>
-                <div className="tiny">
+            <div className="row" style={{ alignItems: 'flex-start' }}>
+              <div className="disc disc-absent">{initials(f.name || '?')}</div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="name" style={{ fontWeight: 600 }}>{f.name}</div>
+                <div className="sub">
                   {f.from && f.to ? `${shortDate(f.from)} – ${shortDate(f.to)}` : `GR ${f.gr_number}`}
                 </div>
               </div>

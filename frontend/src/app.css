@@ -1,9 +1,16 @@
 /* ============================================================================
-   Parent app.
+   The portal apps — parent and teacher.
 
-   Colour comes from the server's tokens.css, imported by index.html at runtime,
-   so the app and the admin portal cannot drift and a white-label reskin is still
-   one file. Nothing here defines a hex value.
+   Colour and type come from the server's tokens.css, imported by index.html at
+   runtime, so the apps and the admin portal cannot drift and a white-label
+   reskin is still one file. Nothing here defines a hex value.
+
+   The language, in one paragraph: paper and hairlines, not cards and shadows.
+   Structure comes from dividers and whitespace; the only filled shapes on a
+   screen are the one primary action and the attendance states. Headings are set
+   in Archivo's width axis — the bigger the type, the narrower it is set, so a
+   32px figure and a 12px label read as one typeface rather than one being a
+   blown-up copy of the other.
    ========================================================================= */
 
 * { box-sizing: border-box; }
@@ -15,8 +22,10 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
+  font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ── layout ──────────────────────────────────────────────────────────────── */
@@ -27,19 +36,26 @@ body {
   position: sticky; top: 0; z-index: 20;
   background: var(--surface-inverse);
   color: var(--text-inverse);
-  display: flex; align-items: center; gap: var(--sp-3);
-  padding: max(var(--sp-3), env(safe-area-inset-top)) var(--sp-4) var(--sp-3);
-  box-shadow: var(--shadow-sm);
+  display: flex; align-items: center; gap: 11px;
+  padding: max(14px, env(safe-area-inset-top)) var(--sp-4) 13px;
 }
-.topbar h1 { font-size: 1.05rem; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
+.topbar h1 {
+  font-size: var(--t-base); font-weight: 600; margin: 0;
+  font-stretch: var(--stretch-title); letter-spacing: .005em;
+}
+.topbar .sub {
+  display: block; font-size: var(--t-xs); font-weight: 400;
+  color: var(--sidebar-text); letter-spacing: .02em; margin-top: 1px;
+}
 .topbar .spacer { flex: 1; }
 .topbar button {
-  background: transparent; border: 0; color: var(--text-inverse);
-  padding: var(--sp-2); border-radius: var(--r-sm); cursor: pointer;
-  display: inline-flex; align-items: center;
+  background: transparent; border: 0; color: var(--sidebar-text);
+  font: inherit; font-size: var(--t-sm); font-weight: 500;
+  padding: 6px 2px; border-radius: var(--r-sm); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
 }
-.topbar button:hover { background: rgba(255,255,255,.12); }
-.topbar .mark { width: 26px; height: 26px; border-radius: 6px; }
+.topbar button:hover { color: var(--text-inverse); }
+.topbar .mark { width: 26px; height: 26px; border-radius: 8px; flex: none; }
 
 .main { flex: 1; padding: var(--sp-4); padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 .wrap { max-width: 1080px; margin: 0 auto; width: 100%; }
@@ -56,18 +72,14 @@ body {
 .tabs a {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 10px 4px; text-decoration: none;
-  color: var(--text-muted); font-size: .68rem; font-weight: 600;
-  letter-spacing: .02em;
+  color: var(--text-muted); font-size: var(--t-xs); font-weight: 500;
 }
-.tabs a.active { color: var(--accent); }
+.tabs a.active { color: var(--accent); font-weight: 600; }
 .tabs svg { width: 21px; height: 21px; }
 
 @media (min-width: 900px) {
   .shell { flex-direction: row; }
 
-  /* The rail carries the identity on desktop, so the top bar can lose it. A sidebar of
-     three bare links reads as a prototype; a brand block and the signed-in person make
-     it a product. */
   .tabs {
     position: sticky; inset: 0 auto 0 0; height: 100vh; width: 248px;
     grid-auto-flow: row; grid-auto-rows: max-content; align-content: start;
@@ -78,18 +90,18 @@ body {
   .tabs a {
     flex-direction: row; justify-content: flex-start; gap: var(--sp-3);
     padding: 10px var(--sp-3); border-radius: var(--r-md);
-    font-size: var(--t-base); font-weight: 600;
+    font-size: var(--t-base); font-weight: 500;
   }
-  .tabs a.active {
-    background: var(--accent-subtle);
-    box-shadow: inset 2px 0 0 var(--accent);
-  }
+  .tabs a.active { background: var(--accent-subtle); color: var(--accent); font-weight: 600; }
   .rail-brand {
     display: flex; align-items: center; gap: var(--sp-3);
     padding: var(--sp-2) var(--sp-3) var(--sp-4);
   }
   .rail-brand img { width: 30px; height: 30px; border-radius: 8px; }
-  .rail-brand span { font-weight: 800; font-size: var(--t-lg); letter-spacing: -0.03em; }
+  .rail-brand span {
+    font-weight: 700; font-size: var(--t-lg);
+    font-stretch: var(--stretch-title); letter-spacing: -0.018em;
+  }
   .rail-foot {
     margin-top: auto; padding: var(--sp-3);
     border-top: 1px solid var(--border);
@@ -98,39 +110,31 @@ body {
 
   .column { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .main { padding: var(--sp-5) var(--sp-6); padding-bottom: var(--sp-7); }
-  /* Content stops before the eye has to travel: a fee row 1600px wide is unreadable. */
   .wrap { max-width: 1120px; }
   .topbar { padding: var(--sp-4) var(--sp-6); }
-  /* The rail already carries the identity on desktop, so the bar stops repeating it and
-     the title becomes the page's own. Two lockups on one screen is a wordmark competing
-     with itself. */
+  /* The rail already carries the identity on desktop; two lockups on one screen is
+     a wordmark competing with itself. */
   .topbar .mark { display: none; }
 }
 
-/* The rail furniture only exists on desktop; on a phone the tab bar is the whole thing. */
 @media (max-width: 899.98px) {
   .rail-brand, .rail-foot { display: none; }
 }
 
 /* ── surfaces ────────────────────────────────────────────────────────────── */
 
+/* Paper, not a card. One hairline, no shadow, no lift: depth is reserved for the
+   two things that genuinely float — the action bar and the toast. */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-xs);
   overflow: hidden;
-  transition: box-shadow var(--t-base), border-color var(--t-base), transform var(--t-base);
-}
-/* Only cards that are links lift. A card that moves under the cursor but does nothing
-   when clicked is a promise the interface does not keep. */
-.child-link:hover .card, a:hover > .card {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--accent-border);
 }
 .card + .card { margin-top: var(--sp-3); }
 .card-pad { padding: var(--sp-4); }
+.child-link { text-decoration: none; color: inherit; display: block; }
+.child-link:hover .card, a:hover > .card { border-color: var(--border-strong); }
 
 .stack { display: flex; flex-direction: column; gap: var(--sp-3); }
 .row { display: flex; align-items: center; gap: var(--sp-3); }
@@ -141,172 +145,371 @@ body {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
 }
 
-h2 {
-  font-size: var(--t-xl); margin: 0 0 var(--sp-3);
-  letter-spacing: -0.024em; font-weight: 700;
+/* ── type ────────────────────────────────────────────────────────────────── */
+
+h1, h2, h3 { margin: 0; }
+h1 {
+  font-size: var(--t-2xl); font-weight: 700; line-height: 1.1;
+  font-stretch: var(--stretch-heading); letter-spacing: -0.018em;
 }
-h3 { font-size: var(--t-base); margin: 0; font-weight: 700; letter-spacing: -0.012em; }
+h2 {
+  font-size: var(--t-xl); margin: 0 0 var(--sp-3); font-weight: 700;
+  font-stretch: var(--stretch-title); letter-spacing: -0.012em;
+}
+h3 {
+  font-size: var(--t-base); font-weight: 600;
+  font-stretch: var(--stretch-normal); letter-spacing: -0.006em;
+}
 .muted { color: var(--text-muted); font-size: var(--t-sm); }
-.tiny  { color: var(--text-subtle); font-size: var(--t-xs); letter-spacing: .002em; }
+.tiny  { color: var(--text-muted); font-size: var(--t-xs); }
+
+/* The page heading block: title, then a line of context under it. */
+.head { padding: 9px 0 var(--sp-4); }
+.head p { font-size: var(--t-sm); color: var(--text-muted); margin: 5px 0 0; line-height: 1.4; }
+.head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); }
+
+/* A back link that reads as a way out rather than a button. */
+.back {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: var(--t-sm); font-weight: 500; color: var(--text-muted);
+  background: none; border: 0; padding: var(--sp-4) 0 2px; cursor: pointer;
+  text-decoration: none; font-family: inherit;
+}
+.back:hover { color: var(--text); }
 
 /* Figures are the content, not decoration: money, percentages, counts. Tabular so a
-   column lines up, tight so a total reads as one object rather than a row of digits. */
+   column lines up, condensed so a total reads as one object rather than a row of digits. */
 .num {
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1, "ss01" 1;
-  letter-spacing: var(--figure-tracking);
+  letter-spacing: .01em;
 }
 
-/* ── the child card ──────────────────────────────────────────────────────── */
+/* ── the anchor figure ───────────────────────────────────────────────────── */
 
-.avatar {
-  width: 44px; height: 44px; border-radius: var(--r-full); flex: none;
-  background: var(--accent-subtle); color: var(--accent);
-  display: grid; place-items: center; font-weight: 700; font-size: .95rem;
+/* What used to be a gradient slab. In this language the number carries itself: a small
+   accent label, the figure set large and condensed in ink, and a hairline closing the
+   block. A coloured box would be the loudest thing on a screen whose whole point is
+   that only the primary action is filled. */
+.hero { padding: var(--sp-5) 0 var(--sp-4); border-bottom: 1px solid var(--border-soft); }
+.figure { display: flex; flex-direction: column; gap: 3px; }
+.figure .label {
+  font-size: var(--t-xs); font-weight: 600; color: var(--accent);
+  font-stretch: var(--stretch-wide); letter-spacing: .06em;
 }
-.child-link { text-decoration: none; color: inherit; display: block; }
-.child-link:hover .card { border-color: var(--accent-border); box-shadow: var(--shadow-sm); }
-
-/* ── figures ─────────────────────────────────────────────────────────────── */
-
-.figure { display: flex; flex-direction: column; gap: 2px; }
 .figure .value {
   font-size: var(--t-2xl); font-weight: var(--figure-weight);
-  letter-spacing: var(--figure-tracking); font-variant-numeric: tabular-nums;
-  line-height: 1.05;
-}
-.figure .label {
-  font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .09em;
-  color: var(--text-muted); font-weight: 700;
-}
-
-/* The one element per screen that lifts off the page. The radial highlight keeps a large
-   flat fill from looking like a coloured box — a gradient alone still reads as a slab. */
-.hero {
-  position: relative;
-  overflow: hidden;
-  background:
-    radial-gradient(120% 140% at 88% -10%, rgba(255,255,255,.20), transparent 55%),
-    linear-gradient(135deg, var(--brand-600), var(--brand-800));
-  color: var(--text-inverse);
-  border-radius: var(--r-xl);
-  padding: var(--sp-5) var(--sp-5) calc(var(--sp-5) + 2px);
-  box-shadow: var(--shadow-brand);
+  font-stretch: var(--figure-stretch); letter-spacing: var(--figure-tracking);
+  line-height: 1.05; font-variant-numeric: tabular-nums;
 }
 .hero .value { font-size: var(--t-3xl); }
-.hero .label { color: rgba(255,255,255,.74); }
+.hero p { color: var(--text-muted); }
+
+/* ── status block ────────────────────────────────────────────────────────── */
+
+/* A sentence about the current state, tinted by what that state is. Used where a chip
+   would be too small to carry a full sentence. */
+.status {
+  display: flex; align-items: center; gap: 9px;
+  padding: 13px 14px; border-radius: var(--r-md);
+  font-size: var(--t-sm); font-weight: 500; line-height: 1.35;
+  background: var(--late-tint); color: var(--late-text);
+}
+.status .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.status-done { background: var(--present-tint); color: var(--present-text); }
+.status-flag { background: var(--absent-tint); color: var(--absent-text); }
 
 /* ── chips ───────────────────────────────────────────────────────────────── */
 
 .chip {
   display: inline-flex; align-items: center; gap: 5px;
-  font-size: var(--t-xs); font-weight: 700; letter-spacing: .01em;
+  font-size: var(--t-xs); font-weight: 600;
   padding: 4px 10px; border-radius: var(--r-full); white-space: nowrap;
-  box-shadow: inset 0 0 0 1px rgba(19,26,40,.05);
 }
-.chip-ok      { background: var(--ok-surface);     color: var(--ok); }
-.chip-warn    { background: var(--warn-surface);   color: var(--warn); }
-.chip-danger  { background: var(--danger-surface); color: var(--danger); }
+.chip-ok      { background: var(--present-tint); color: var(--present-text); }
+.chip-warn    { background: var(--late-tint);    color: var(--late-text); }
+.chip-danger  { background: var(--absent-tint);  color: var(--absent-text); }
 .chip-neutral { background: var(--surface-sunken); color: var(--text-muted); }
-.chip-accent  { background: var(--accent-subtle);  color: var(--accent); }
+.chip-accent  { background: var(--accent-subtle); color: var(--accent); }
 
 /* ── controls ────────────────────────────────────────────────────────────── */
 
+/* The primary action is ink, not the accent. The accent is a state colour here —
+   present, active, a link — and a green Save button next to a green Present button
+   makes the two read as the same kind of thing. */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
-  border: 1px solid transparent; border-radius: var(--r-md);
-  padding: 11px var(--sp-4); font: inherit; font-weight: 600; font-size: .94rem;
-  cursor: pointer; text-decoration: none;
-  transition: background-color var(--t-fast), border-color var(--t-fast);
+  border: 0; border-radius: var(--r-md);
+  padding: 0 var(--sp-4); min-height: 48px;
+  font: inherit; font-weight: 600; font-size: var(--t-base);
+  letter-spacing: -0.005em; cursor: pointer; text-decoration: none;
+  transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
 }
-.btn:disabled { opacity: .55; cursor: not-allowed; }
-.btn-primary { background: var(--accent); color: var(--text-on-brand); }
-.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-.btn-quiet { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
-.btn-quiet:hover:not(:disabled) { background: var(--surface-sunken); }
+.btn:disabled { cursor: default; }
+.btn-primary { background: var(--surface-inverse); color: var(--text-inverse); }
+.btn-primary:hover:not(:disabled) { background: var(--n-800); }
+.btn-primary:disabled { background: var(--border-strong); color: var(--surface); }
+.btn-quiet {
+  background: var(--surface); border: 1.5px solid var(--border); color: var(--text);
+  font-weight: 500;
+}
+.btn-quiet:hover:not(:disabled) { border-color: var(--border-strong); }
+.btn-quiet:disabled { color: var(--text-subtle); }
+/* A tertiary action that is a word, not a box. */
+.btn-text {
+  background: none; border: 0; padding: 0; min-height: 0;
+  color: var(--accent); font-weight: 600; font-size: var(--t-sm);
+}
 .btn-block { width: 100%; }
 
-.field { display: flex; flex-direction: column; gap: 6px; }
-.field label { font-size: .85rem; font-weight: 600; color: var(--text-muted); }
-.field input {
-  font: inherit; padding: 11px var(--sp-3);
-  border: 1px solid var(--border-strong); border-radius: var(--r-md);
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--sp-3); }
+.field label { font-size: var(--t-xs); font-weight: 600; color: var(--text-muted); }
+.field input, .field select, .field textarea {
+  font: inherit; font-size: var(--t-base); font-weight: 500;
+  padding: 0 13px; min-height: 48px;
+  border: 1.5px solid var(--border); border-radius: var(--r-md);
   background: var(--surface); color: var(--text);
+  appearance: none;
 }
-.field input:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+.field textarea { padding: 12px 13px; min-height: 92px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus {
+  outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent;
+}
+.two { display: flex; gap: 11px; }
+.two .field { flex: 1; }
 
-:where(a, button, input, [tabindex]):focus-visible {
-  outline: none; box-shadow: var(--focus-ring); border-radius: var(--r-sm);
+/* Search is a filter, not a form field: sunken, borderless, and shaped differently
+   so it never reads as something that must be filled in. */
+.searchbox input {
+  width: 100%; height: 44px; padding: 0 14px;
+  border: 0; background: var(--surface-sunken); border-radius: var(--r-full);
+  font: inherit; font-size: var(--t-base); color: var(--text);
+}
+.searchbox input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-xs);
 }
 
-/* ── segmented control ───────────────────────────────────────────────────── */
+/* ── tabs within a page ──────────────────────────────────────────────────── */
 
 .segments {
-  display: flex; gap: 2px; padding: 3px;
-  background: var(--surface-sunken); border-radius: var(--r-md);
-  overflow-x: auto;
+  display: flex; gap: var(--sp-5);
+  border-bottom: 1px solid var(--border); margin-bottom: 4px;
+  overflow-x: auto; scrollbar-width: none;
 }
+.segments::-webkit-scrollbar { display: none; }
 .segments button {
-  flex: 1; white-space: nowrap; border: 0; background: transparent;
-  font: inherit; font-size: .86rem; font-weight: 600; color: var(--text-muted);
-  padding: 8px var(--sp-3); border-radius: calc(var(--r-md) - 3px); cursor: pointer;
+  border: 0; background: none; white-space: nowrap; cursor: pointer;
+  font: inherit; font-size: var(--t-sm); font-weight: 500; color: var(--text-muted);
+  padding: 0 0 11px; border-bottom: 2.5px solid transparent; margin-bottom: -1px;
 }
-.segments button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-xs); }
+.segments button[aria-selected="true"] {
+  color: var(--text); font-weight: 600; border-bottom-color: var(--text);
+}
 
-/* ── lists ───────────────────────────────────────────────────────────────── */
+/* ── rows ────────────────────────────────────────────────────────────────── */
+
+/* The workhorse. Almost every list in both apps is this: a disc, a name, a line of
+   detail, and something on the right. Dividers rather than boxes — thirty students
+   as thirty cards is thirty borders the eye has to climb over. */
+.rowlist { border-top: 1px solid var(--border-soft); }
+.srow {
+  display: flex; gap: var(--sp-3); align-items: flex-start;
+  padding: 14px 0 13px; border-bottom: 1px solid var(--border-soft);
+}
+.srow .body { flex: 1; min-width: 0; }
+.srow .name {
+  font-size: var(--t-base); font-weight: 600;
+  letter-spacing: -0.006em; line-height: 1.25;
+}
+.srow .sub { font-size: var(--t-xs); color: var(--text-muted); margin-top: 2px; }
+.srow .end { margin-left: auto; text-align: right; flex: none; }
+
+.disc {
+  width: 38px; height: 38px; border-radius: 50%; flex: none;
+  background: var(--surface-sunken); color: var(--text-muted);
+  display: grid; place-items: center;
+  font-size: var(--t-xs); font-weight: 600;
+}
+.disc-present { background: var(--present); color: var(--n-0); }
+.disc-late    { background: var(--late);    color: var(--n-0); }
+.disc-absent  { background: var(--absent);  color: var(--n-0); }
+/* The parent app's larger avatar, same idea. */
+.avatar {
+  width: 44px; height: 44px; border-radius: 50%; flex: none;
+  background: var(--surface-sunken); color: var(--text-muted);
+  display: grid; place-items: center; font-weight: 600; font-size: var(--t-sm);
+}
+
+/* A row that navigates: name on the left, its current value on the right, chevron. */
+.linkrow {
+  display: flex; align-items: center; gap: var(--sp-3); width: 100%;
+  padding: 15px 2px; border-bottom: 1px solid var(--border-soft);
+  background: none; border-left: 0; border-right: 0; border-top: 0;
+  text-align: left; cursor: pointer; text-decoration: none; color: inherit;
+  font: inherit;
+}
+.linkrow .name { font-size: var(--t-base); font-weight: 500; }
+.linkrow .val { margin-left: auto; font-size: var(--t-sm); color: var(--text-muted); font-weight: 500; }
+.linkrow .val.flag { color: var(--absent); font-weight: 600; }
+.linkrow .chev { color: var(--text-subtle); font-size: var(--t-base); margin-left: 2px; }
+.linkrow:hover { background: var(--n-25); }
 
 .list { list-style: none; margin: 0; padding: 0; }
-.list li { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border); }
+.list li { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border-soft); }
 .list li:last-child { border-bottom: 0; }
 
-/* ── attendance bar ──────────────────────────────────────────────────────── */
+/* ── attendance marking ──────────────────────────────────────────────────── */
 
-/* Attendance, as a proportional bar. Painted in the -fill variants, not the chip colours:
-   a bar in saturated red made 59% attendance read as an emergency. A hairline separates
+/* Three targets per student, sized for a thumb on a phone while standing up. Pills
+   rather than a filled block: unmarked, this row should be quiet — it is the marked
+   state that earns colour. */
+.marks { display: flex; gap: 6px; margin-top: 11px; }
+.mark {
+  flex: 1; min-height: 40px; border-radius: var(--r-full);
+  border: 1.5px solid var(--border); background: var(--surface);
+  font: inherit; font-size: var(--t-sm); font-weight: 500; color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color var(--motion-fast), color var(--motion-fast), border-color var(--motion-fast);
+}
+.mark:hover { border-color: var(--border-strong); }
+.mark[aria-pressed="true"] { border-color: transparent; font-weight: 600; color: var(--n-0); }
+.mark-present[aria-pressed="true"] { background: var(--present); }
+.mark-late[aria-pressed="true"]    { background: var(--late); }
+.mark-absent[aria-pressed="true"]  { background: var(--absent); }
+
+/* The running count, so a teacher knows what is left without scrolling the list. */
+.tally {
+  display: flex; border: 1px solid var(--border);
+  border-radius: var(--r-lg); overflow: hidden;
+}
+.tally > div { flex: 1; padding: 12px 6px; text-align: center; border-right: 1px solid var(--border-soft); }
+.tally > div:last-child { border-right: 0; }
+.tally b {
+  display: block; font-size: var(--t-xl); font-weight: 700; line-height: 1;
+  font-stretch: var(--figure-stretch); font-variant-numeric: tabular-nums;
+}
+.tally span { display: block; font-size: var(--t-xs); color: var(--text-muted); margin-top: 5px; font-weight: 500; }
+.tally .n-present b { color: var(--present); }
+.tally .n-late b    { color: var(--late); }
+.tally .n-absent b  { color: var(--absent); }
+.tally .n-unmarked b { color: var(--text-muted); }
+
+/* ── the action bar ──────────────────────────────────────────────────────── */
+
+/* The register is longer than a screen; saving should never require scrolling to find.
+   This and the toast are the only things allowed to float. */
+.actionbar {
+  position: sticky; bottom: 0; z-index: 10;
+  display: flex; align-items: center; gap: var(--sp-3);
+  background: var(--surface); border-top: 1px solid var(--border);
+  padding: 12px var(--sp-4) calc(14px + env(safe-area-inset-bottom));
+  margin: var(--sp-4) calc(var(--sp-4) * -1) 0;
+}
+.actionbar .hint { flex: 1; font-size: var(--t-xs); color: var(--text-muted); line-height: 1.3; font-weight: 500; }
+.actionbar .btn { flex: none; width: auto; padding: 0 22px; }
+
+/* ── meters ──────────────────────────────────────────────────────────────── */
+
+/* Attendance as a proportional bar, in the three state colours. A hairline separates
    the segments so two adjacent colours do not blur into one at small sizes. */
 .meter {
-  height: 10px; border-radius: var(--r-full);
+  height: 6px; border-radius: 3px;
   background: var(--surface-sunken); overflow: hidden; display: flex;
-  box-shadow: inset 0 0 0 1px rgba(19,26,40,.06);
 }
 .meter span { display: block; height: 100%; }
-.meter span + span { box-shadow: inset 1px 0 0 rgba(255,255,255,.65); }
-.meter .present { background: var(--ok-fill); }
-.meter .late    { background: var(--warn-fill); }
-.meter .absent  { background: var(--danger-fill); }
+.meter span + span { box-shadow: inset 1px 0 0 var(--surface); }
+.meter .present { background: var(--present); }
+.meter .late    { background: var(--late); }
+.meter .absent  { background: var(--absent); }
+
+/* A single-value gauge. Distinct from .meter, which stacks present/late/absent in a
+   fixed colour language — here the fill is the whole figure and the colour rates it. */
+.gauge { height: 6px; border-radius: 3px; background: var(--surface-sunken); overflow: hidden; }
+.gauge > span { display: block; height: 100%; border-radius: 3px; }
+.gauge-ok     > span { background: var(--present); }
+.gauge-warn   > span { background: var(--late); }
+.gauge-danger > span { background: var(--absent); }
+
+/* ── the records calendar ────────────────────────────────────────────────── */
+
+/* A month at a glance. Deliberately not a table: nobody reads the dates, they read
+   the shape of which days are solid. */
+.calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.calgrid .cell {
+  aspect-ratio: 1; border-radius: 7px; background: var(--surface-sunken);
+  display: grid; place-items: center;
+  font-size: var(--t-xs); color: var(--text-muted); font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.calgrid .cell.full { background: var(--present); color: var(--n-0); }
+.calgrid .cell.part { background: var(--present-tint); color: var(--present-text); }
+.calgrid .cell.off  { background: transparent; opacity: .5; }
+.calgrid .cell.today { box-shadow: inset 0 0 0 2px var(--text); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 11px; font-size: var(--t-xs); color: var(--text-muted); }
+.legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-right: 5px; }
 
 /* ── states ──────────────────────────────────────────────────────────────── */
 
-/* Empty states. Enough presence to read as a designed state rather than a gap where
-   content failed to arrive. */
+/* Empty states. A dashed edge says "this is a state" where a solid one would say
+   "this is a card that failed to fill". */
 .empty {
-  text-align: center;
+  text-align: center; margin-top: var(--sp-5);
   padding: var(--sp-6) var(--sp-4);
+  border: 1.5px dashed var(--border); border-radius: var(--r-lg);
   color: var(--text-muted);
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
 }
 .empty-mark {
-  width: 44px; height: 44px; border-radius: var(--r-full);
+  width: 44px; height: 44px; border-radius: 50%;
   display: grid; place-items: center; margin-bottom: var(--sp-1);
-  background: var(--surface-sunken); color: var(--text-subtle);
+  background: var(--surface-sunken); color: var(--text-muted);
 }
 .empty-mark svg { width: 22px; height: 22px; }
-/* A settled state is not a failure: green tick, warmer words. */
-.empty-done .empty-mark { background: var(--ok-surface); color: var(--ok); }
-.empty-done .empty-title { color: var(--ok); }
-.empty-title { margin: 0; font-weight: 700; font-size: var(--t-base); color: var(--text); }
-.empty-body  { margin: 0; font-size: var(--t-sm); max-width: 34ch; }
+/* A settled state is not a failure: the accent, and warmer words. */
+.empty-done { border-color: var(--present-border); }
+.empty-done .empty-mark { background: var(--present-tint); color: var(--present); }
+.empty-done .empty-title { color: var(--present-text); }
+.empty-title { margin: 0; font-weight: 600; font-size: var(--t-lg); color: var(--text); font-stretch: var(--stretch-title); }
+.empty-body  { margin: 0; font-size: var(--t-sm); max-width: 34ch; line-height: 1.5; }
 .empty-action { margin-top: var(--sp-2); }
+
+.note {
+  margin-top: var(--sp-4); padding: 14px;
+  background: var(--surface-sunken); border-radius: var(--r-md);
+  font-size: var(--t-sm); color: var(--text-muted); line-height: 1.5;
+}
+
 .skeleton {
-  background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--n-100) 37%, var(--surface-sunken) 63%);
+  background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--n-50) 37%, var(--surface-sunken) 63%);
   background-size: 400% 100%; animation: shimmer 1.4s ease infinite;
   border-radius: var(--r-sm);
 }
 @keyframes shimmer { 0% { background-position: 100% 50% } 100% { background-position: 0 50% } }
 
-.banner { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); font-size: .9rem; }
-.banner-danger { background: var(--danger-surface); color: var(--danger); border: 1px solid var(--danger-border); }
-.banner-ok { background: var(--ok-surface); color: var(--ok); border: 1px solid var(--ok-border); }
+.banner { padding: 13px 14px; border-radius: var(--r-md); font-size: var(--t-sm); font-weight: 500; }
+.banner-danger { background: var(--absent-tint); color: var(--absent-text); }
+.banner-ok     { background: var(--present-tint); color: var(--present-text); }
+
+/* ── toast ───────────────────────────────────────────────────────────────── */
+
+.toast {
+  position: fixed; left: var(--sp-4); right: var(--sp-4); bottom: 88px; z-index: 40;
+  background: var(--surface-inverse); color: var(--text-inverse);
+  padding: 14px 16px; border-radius: var(--r-md);
+  font-size: var(--t-sm); font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(14px); opacity: 0; pointer-events: none;
+  transition: transform var(--motion-base), opacity var(--motion-base);
+}
+.toast.show { transform: none; opacity: 1; }
+.toast i {
+  width: 18px; height: 18px; border-radius: 50%; flex: none;
+  background: var(--present); color: var(--n-0);
+  display: grid; place-items: center; font-size: 10px; font-style: normal; font-weight: 700;
+}
+@media (min-width: 900px) { .toast { left: auto; right: var(--sp-6); max-width: 340px; } }
 
 /* ── sign in ─────────────────────────────────────────────────────────────── */
 
@@ -314,16 +517,17 @@ h3 { font-size: var(--t-base); margin: 0; font-weight: 700; letter-spacing: -0.0
 .signin .card { width: 100%; max-width: 400px; padding: var(--sp-5); }
 .signin .brand { display: flex; align-items: center; gap: var(--sp-3); justify-content: center; margin-bottom: var(--sp-5); }
 .signin .brand img { width: 40px; height: 40px; border-radius: 9px; }
-.signin .brand span { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+.signin .brand span {
+  font-size: var(--t-xl); font-weight: 700;
+  font-stretch: var(--stretch-title); letter-spacing: -0.018em;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-/* ── Desktop summary rail ─────────────────────────────────────────────────────
-   Only past 1100px, and only where there is genuinely spare width. The figures it
-   shows already exist on the cards; the rail is for using space that would otherwise
-   be empty, not for adding a second source of truth. */
+/* ── desktop summary rail ────────────────────────────────────────────────── */
+
 /* Base state is the phone: one column, no rail. The media query below is the only
    thing that turns it on, so it must come after these two rules — at equal specificity
    the later rule wins regardless of the media condition. */
@@ -351,23 +555,15 @@ h3 { font-size: var(--t-base); margin: 0; font-weight: 700; letter-spacing: -0.0
   display: flex; flex-direction: column; gap: var(--sp-3);
 }
 .rail-title {
-  margin: 0; font-size: var(--t-xs); font-weight: 700;
-  text-transform: uppercase; letter-spacing: .09em; color: var(--text-muted);
+  margin: 0; font-size: var(--t-xs); font-weight: 600; color: var(--text-muted);
+  font-stretch: var(--stretch-wide); letter-spacing: .06em; text-transform: uppercase;
 }
 .rail-stat { display: flex; flex-direction: column; gap: 6px; }
 .rail-label { font-size: var(--t-sm); color: var(--text-muted); }
-.rail-value { font-size: var(--t-lg); font-weight: var(--figure-weight); letter-spacing: var(--figure-tracking); }
+.rail-value {
+  font-size: var(--t-lg); font-weight: var(--figure-weight);
+  font-stretch: var(--figure-stretch); letter-spacing: var(--figure-tracking);
+}
 .rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .rail-list li { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-sm); }
 .rail-list li span:first-child { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* A single-value gauge. Distinct from .meter, which stacks present/late/absent segments
-   in a fixed colour language — here the fill is the whole figure and the colour rates it. */
-.gauge {
-  height: 6px; border-radius: 999px; overflow: hidden;
-  background: var(--border);
-}
-.gauge > span { display: block; height: 100%; border-radius: 999px; }
-.gauge-ok     > span { background: var(--ok); }
-.gauge-warn   > span { background: var(--warn); }
-.gauge-danger > span { background: var(--danger); }

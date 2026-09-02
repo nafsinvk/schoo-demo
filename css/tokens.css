@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..700&display=swap');
 
 /* ============================================================================
    Schoo — design tokens
@@ -11,72 +11,99 @@
    is a matter of changing the brand ramp at the top of this file.
 
    Structure
-     1. Brand ramp        the blue the product is built on
-     2. Neutrals          greys, biased toward the brand hue
-     3. Semantic          success / warning / danger / info, kept separate from
-                          brand so a status never competes with an action
+     1. Brand ramp        the forest green the product is built on
+     2. Neutrals          sage-biased greys
+     3. Semantic          present / late / absent, and the status colours they
+                          double as, kept separate from brand so a status never
+                          competes with an action
      4. Surfaces & text   what components actually reference
      5. Shape & depth     radii, shadows, spacing, motion
-     6. Bootstrap bridge  overrides so the framework inherits all of the above
+     6. Type              one family, one scale, one width axis
+     7. Bootstrap bridge  overrides so the framework inherits all of the above
    ========================================================================= */
 
 :root {
   /* -- 1. Brand ------------------------------------------------------------
-     A single hue at nine stops. 600 is the action colour; 900 is the chrome.
-     Deliberately not teal: the teal identity belonged to a specific school,
-     and this is a product. */
-  --brand-50:  #EEF2FF;
-  --brand-100: #DDE4FF;
-  --brand-200: #C0CCFF;
-  --brand-300: #99AAFB;
-  --brand-400: #7086F5;
-  --brand-500: #4A6DF5;
-  --brand-600: #2B54E8;   /* primary action */
-  --brand-700: #1B3FCC;
-  --brand-800: #1B2FA8;
-  --brand-900: #0B1B3F;   /* sidebar, headers, deepest chrome */
+     A single hue at ten stops. 600 is the action colour; 900 is the ink used
+     for chrome and primary buttons.
+
+     Deep forest at hue 152, NOT the teal it might have been. The register
+     mockup this identity comes from was drawn at #0B6E5F — hue 171, which is
+     two degrees off the teal belonging to the school this product was
+     extracted from. Two degrees is not a different brand. Shifted to 152: the
+     same weight and restraint, far enough that nobody reads it as that
+     school. */
+  --brand-50:  #EFF5F1;
+  --brand-100: #DAE9E0;
+  --brand-200: #B5D3C1;
+  --brand-300: #88B79C;
+  --brand-400: #579878;
+  --brand-500: #2E7B57;
+  --brand-600: #14653F;   /* accent: links, present, focus, active states */
+  --brand-700: #0F5132;
+  --brand-800: #0C4028;
+  --brand-900: #12211C;   /* ink: top bar, primary buttons, body text */
 
   /* -- 2. Neutrals ---------------------------------------------------------
-     Cooled a few degrees toward the brand rather than a pure grey. A neutral
-     that shares a hue with the accent reads as chosen; a pure grey reads as
-     inherited. */
+     Biased toward the brand hue rather than a pure grey. A neutral that shares
+     a hue with the accent reads as chosen; a pure grey reads as inherited. */
   --n-0:   #FFFFFF;
-  --n-25:  #FBFCFE;
-  --n-50:  #F6F8FC;
-  --n-100: #EDF1F7;
-  --n-200: #DFE5EF;
-  --n-300: #C7D0DF;
-  --n-400: #97A3B8;
-  --n-500: #6B7891;
-  --n-600: #4E5A72;
-  --n-700: #3A4459;
-  --n-800: #263043;
-  --n-850: #1E2637;
-  --n-900: #131A28;
+  --n-25:  #FBFCFA;
+  --n-50:  #F4F6F1;
+  --n-100: #E7EAE1;   /* sunken: search fields, avatars, empty calendar cells */
+  --n-200: #D6DCD2;   /* the hairline everything is divided by */
+  --n-300: #BDC7BC;
+  --n-400: #9DAAA2;   /* decorative only — 2.4:1, never put readable text in it */
+  /* 4.59:1 on the sunken ground, which is the tightest place --text-muted is used —
+     table headers, avatar initials and neutral chips all sit on it. An earlier value
+     cleared 4.5 on white and on the page ground but only reached 4.22 there. */
+  --n-500: #5A6C63;
+  --n-600: #4A5B53;
+  --n-700: #3C544B;
+  --n-800: #263931;
+  --n-850: #1A2B24;
+  --n-900: #12211C;
 
   /* -- 3. Semantic ---------------------------------------------------------
-     Status, never decoration. Each has a surface for chips and banners and a
-     border for the edge of one. */
-  --ok:            #0E9F6E;
-  --ok-surface:    #E3F7EE;
-  --ok-border:     #A8E6CC;
-  /* Fill variants for anything larger than a chip. A bar painted in the chip colour
-     shouts: 40% of a card in saturated red reads as an emergency, not as attendance. */
-  --ok-fill:       #34C08A;
+     Attendance is this product's core vocabulary, so present/late/absent are
+     named for what they are and the generic status roles alias onto them. Each
+     has a tint for chips and banners, a border for the edge of one, and a text
+     stop dark enough to sit on its own tint. */
+  --present:        var(--brand-600);
+  --present-tint:   #E1EFE7;
+  --present-border: #B5D3C1;
+  --present-text:   #0F5132;
 
-  --warn:          #C77700;
-  --warn-surface:  #FDF3E2;
-  --warn-border:   #F5D5A0;
-  --warn-fill:     #F0B455;
+  --late:           #B8781A;
+  --late-tint:      #FBEEDA;
+  --late-border:    #EFD3A2;
+  --late-text:      #8A5A12;
 
-  --danger:        #D92D20;
-  --danger-surface:#FDECEA;
-  --danger-border: #F7C4BE;
-  --danger-fill:   #EF8279;
+  --absent:         #AC3A2C;
+  --absent-tint:    #F8E4E0;
+  --absent-border:  #EDC3BB;
+  --absent-text:    #8E2E22;
 
-  --info:          #0B79C4;
-  --info-surface:  #E5F2FB;
-  --info-border:   #ADD6F0;
+  /* Generic status roles. Same colours — a product with one vocabulary should
+     not have a second one for the same three ideas. */
+  --ok:            var(--present);
+  --ok-surface:    var(--present-tint);
+  --ok-border:     var(--present-border);
+  --ok-fill:       var(--brand-500);
+
+  --warn:          var(--late);
+  --warn-surface:  var(--late-tint);
+  --warn-border:   var(--late-border);
+  --warn-fill:     #D9A24B;
+
+  --danger:        var(--absent);
+  --danger-surface:var(--absent-tint);
+  --danger-border: var(--absent-border);
+  --danger-fill:   #C9705F;
+
+  --info:          #35606E;
+  --info-surface:  #E4EEF1;
+  --info-border:   #B9D2DA;
 
   /* -- 4. Surfaces and text -----------------------------------------------
      What components reference. Swapping a component from light to dark should
@@ -88,12 +115,13 @@
   --surface-inverse: var(--brand-900);
 
   --border:          var(--n-200);
+  --border-soft:     var(--n-100);
   --border-strong:   var(--n-300);
 
   --text:            var(--n-900);
   --text-muted:      var(--n-500);
   --text-subtle:     var(--n-400);
-  --text-inverse:    var(--n-0);
+  --text-inverse:    #F3F6F1;
   --text-on-brand:   var(--n-0);
 
   --accent:          var(--brand-600);
@@ -101,35 +129,33 @@
   --accent-subtle:   var(--brand-50);
   --accent-border:   var(--brand-200);
 
-  --focus-ring:      0 0 0 3px rgba(43, 84, 232, 0.35);
+  --focus-ring:      0 0 0 3px rgba(20, 101, 63, 0.32);
 
   /* Sidebar — the one piece of chrome present on every admin screen. */
   --sidebar-bg:        var(--brand-900);
-  --sidebar-text:      #AFBBD4;
-  --sidebar-text-hover:var(--n-0);
+  --sidebar-text:      #9FB0A7;
+  --sidebar-text-hover:var(--text-inverse);
   --sidebar-active-bg: rgba(255, 255, 255, 0.10);
   --sidebar-active-bar:var(--brand-400);
-  --sidebar-section:   #6B7DA3;
+  --sidebar-section:   #7A8C83;
 
   /* -- 5. Shape, depth, spacing, motion -----------------------------------
      Modularity is mostly consistency: one radius scale, one shadow scale, one
      spacing step. Components that pick their own stop looking like a set. */
   --r-xs: 4px;
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-xl: 20px;
-  --r-full: 999px;
+  --r-sm: 7px;
+  --r-md: 10px;    /* fields, buttons */
+  --r-lg: 16px;    /* cards */
+  --r-xl: 22px;
+  --r-full: 999px; /* pills, segmented controls */
 
-  /* Shadows are tinted with the brand hue rather than black — a neutral-black
-     shadow over a cool surface reads muddy. */
-  --shadow-xs: 0 1px 2px rgba(19, 26, 40, 0.05);
-  --shadow-sm: 0 1px 3px rgba(19, 26, 40, 0.08), 0 1px 2px rgba(19, 26, 40, 0.04);
-  --shadow-md: 0 4px 12px rgba(19, 26, 40, 0.08), 0 2px 4px rgba(19, 26, 40, 0.04);
-  --shadow-lg: 0 12px 28px rgba(19, 26, 40, 0.12), 0 4px 8px rgba(19, 26, 40, 0.05);
-  /* For the one element per screen that should lift off the page. Tinted with the brand
-     hue rather than black, so it reads as light rather than dirt. */
-  --shadow-brand: 0 14px 34px rgba(43, 84, 232, 0.28);
+  /* Tinted with the ink rather than black — a neutral-black shadow over a
+     sage surface reads muddy. */
+  --shadow-xs: 0 1px 2px rgba(18, 33, 28, 0.05);
+  --shadow-sm: 0 1px 3px rgba(18, 33, 28, 0.08), 0 1px 2px rgba(18, 33, 28, 0.04);
+  --shadow-md: 0 4px 12px rgba(18, 33, 28, 0.08), 0 2px 4px rgba(18, 33, 28, 0.04);
+  --shadow-lg: 0 12px 28px rgba(18, 33, 28, 0.12), 0 4px 8px rgba(18, 33, 28, 0.05);
+  --shadow-brand: 0 14px 34px rgba(20, 101, 63, 0.24);
 
   --sp-1: 4px;
   --sp-2: 8px;
@@ -139,47 +165,68 @@
   --sp-6: 32px;
   --sp-7: 48px;
 
-  /* Plus Jakarta Sans: geometric enough to feel designed, humanist enough to stay
-     legible at 13px in a fee table, which is where this product actually lives. Chosen
-     over Inter deliberately — Inter is the default every admin tool already wears. */
-  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* -- 6. Type -------------------------------------------------------------
+     Archivo, a grotesque with a real width axis. The width is the point: this
+     product is mostly names, batches and money in narrow columns, and being
+     able to condense a heading rather than shrink it keeps a long batch name
+     on one line at full size.
+
+     The convention is optical — the larger the type, the narrower it is set,
+     so a 31px date and a 13px label look like the same typeface rather than
+     one being a blown-up version of the other. */
+  --font: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
+  --stretch-display: 92%;
+  --stretch-heading: 96%;
+  --stretch-title:   98%;
+  --stretch-normal:  100%;
+  --stretch-wide:    112%;   /* the mark, and uppercase micro-labels */
+
   /* One type scale. Sizes outside it are how a product stops looking like a set. */
-  --t-xs:   0.72rem;
-  --t-sm:   0.82rem;
+  --t-xs:   0.78rem;
+  --t-sm:   0.85rem;
   --t-base: 0.95rem;
-  --t-lg:   1.08rem;
-  --t-xl:   1.35rem;
-  --t-2xl:  1.75rem;
-  --t-3xl:  2.35rem;
+  --t-lg:   1.10rem;
+  --t-xl:   1.28rem;
+  --t-2xl:  1.70rem;
+  --t-3xl:  2.00rem;
 
-  /* Display figures — money and percentages — are the thing people actually read.
-     Heavier, tighter and tabular so columns align and a total carries weight. */
-  --figure-weight: 800;
-  --figure-tracking: -0.035em;
+  /* Display figures — money, percentages, tallies — are the thing people
+     actually read. Set tight, tabular and condensed so columns align and a
+     total carries weight without shouting. */
+  --figure-weight: 700;
+  --figure-tracking: -0.022em;
+  --figure-stretch: var(--stretch-display);
 
+  /* Motion has its own namespace. It used to live on --t-*, which collided with
+     the type scale: --t-base was declared as a size and then again as a duration,
+     so every `font-size: var(--t-base)` in the product resolved to a duration and
+     was silently dropped — card titles and empty-state headings among them. */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --t-fast: 120ms var(--ease);
-  --t-base: 200ms var(--ease);
+  --motion-fast: 120ms var(--ease);
+  --motion-base: 200ms var(--ease);
 
-  /* -- 6. Bootstrap bridge -------------------------------------------------
+  /* Kept so existing rules keep working. Prefer --motion-fast. */
+  --t-fast: var(--motion-fast);
+
+  /* -- 7. Bootstrap bridge -------------------------------------------------
      Bootstrap 5 is loaded from a CDN and cannot be recompiled, so its own
      variables are pointed at the tokens above. Without this every .btn-primary,
      .badge and .form-control keeps Bootstrap's default blue and the page ends
      up wearing two palettes at once. */
   --bs-primary:        var(--brand-600);
-  --bs-primary-rgb:    43, 84, 232;
+  --bs-primary-rgb:    20, 101, 63;
   --bs-secondary:      var(--n-500);
-  --bs-secondary-rgb:  107, 120, 145;
+  --bs-secondary-rgb:  95, 114, 104;
   --bs-success:        var(--ok);
-  --bs-success-rgb:    14, 159, 110;
+  --bs-success-rgb:    20, 101, 63;
   --bs-warning:        var(--warn);
-  --bs-warning-rgb:    199, 119, 0;
+  --bs-warning-rgb:    184, 120, 26;
   --bs-danger:         var(--danger);
-  --bs-danger-rgb:     217, 45, 32;
+  --bs-danger-rgb:     172, 58, 44;
   --bs-info:           var(--info);
-  --bs-info-rgb:       11, 121, 196;
+  --bs-info-rgb:       53, 96, 110;
   --bs-body-bg:        var(--bg);
   --bs-body-color:     var(--text);
   --bs-border-color:   var(--border);
@@ -200,8 +247,12 @@
   --sidebar-hover-bg:    var(--sidebar-active-bg);
 }
 
+/* Archivo's width axis is the identity. Without this the browser fakes it by
+   scaling glyphs, which looks like a stretched font rather than a designed one. */
+html { font-synthesis-weight: none; }
+
 /* ---------------------------------------------------------------------------
-   Print. Ink is expensive and a navy sidebar on paper is nobody's friend.
+   Print. Ink is expensive and a dark bar on paper is nobody's friend.
    ------------------------------------------------------------------------ */
 @media print {
   :root {

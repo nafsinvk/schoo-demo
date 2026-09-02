@@ -8,17 +8,16 @@
     a filled version closes up and turns into a blob by about 20px. The right ring is
     broken where the left one crosses it, which is what makes them read as linked rather
     than as two circles that happen to overlap.
+
+    Flat forest, no gradient. The identity this belongs to has exactly two filled shapes
+    per screen; a gradient tile would make the mark a third.
+
+    This is the variant for LIGHT backgrounds — the sign-in card, the desktop rail. On the
+    dark top bar the tile disappears into the chrome, so mark-inverse.svg is used there.
   -->
-  <defs>
-    <linearGradient id="schoo-tile" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#2B54E8"/>
-      <stop offset="1" stop-color="#1B2FA8"/>
-    </linearGradient>
-  </defs>
+  <rect width="64" height="64" rx="16" fill="#14653F"/>
 
-  <rect width="64" height="64" rx="16" fill="url(#schoo-tile)"/>
-
-  <g fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round">
+  <g fill="none" stroke="#F3F6F1" stroke-width="6.5" stroke-linecap="round">
     <!-- Left ring: complete. -->
     <circle cx="22" cy="32" r="11"/>
     <!-- Right ring: opened on the left side, so the left ring passes in front. -->

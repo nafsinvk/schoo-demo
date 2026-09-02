@@ -7,7 +7,7 @@
     <title><?= defined('APP_NAME') ? APP_NAME : 'Parent Portal'; ?></title>
     
     <!-- PWA Meta Tags -->
-    <meta name="theme-color" content="#003d37">
+    <meta name="theme-color" content="#14653F">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars(APP_SHORT_NAME) ?>">
@@ -25,8 +25,13 @@
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest-parent.json">
     
-    <link rel="stylesheet" href="<?= asset_url('css/tokens.css') ?>">
+    <!-- Bootstrap first, then tokens.css. The order matters: tokens.css ends with a
+         bridge that points Bootstrap's own --bs-* variables at our palette, and both
+         files declare them on :root. Loading tokens first let Bootstrap's stock values
+         win, so every .bg-warning, .text-primary and badge in the admin quietly kept
+         Bootstrap's colours — invisible while our brand was also a blue. -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="<?= asset_url('css/tokens.css') ?>">
 
     <link rel="stylesheet" href="<?= asset_url('css/style.css') ?>">
     <link rel="stylesheet" href="<?= asset_url('css/parent.css') ?>">
