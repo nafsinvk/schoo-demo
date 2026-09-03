@@ -110,10 +110,15 @@ public function searchStudentsByNameOrContact(string $query): array
 
             $classJoinCondition = "(sc.endDate IS NULL OR sc.endDate >= :class_from)
                                    AND (sc.commencingDate IS NULL OR sc.commencingDate <= :class_to)";
+            // Same test, on the alias used by the fallback guard below. Native prepared
+            // statements reject a reused named parameter, so it needs its own.
+            $linkedClassExists  = "(scl.endDate IS NULL OR scl.endDate >= :guard_from)
+                                   AND (scl.commencingDate IS NULL OR scl.commencingDate <= :guard_to)";
             $subscriptionWindow = "ss.commencingDate <= :sub_to
                                    AND (ss.endDate IS NULL OR ss.endDate >= :sub_from)";
         } else {
             $classJoinCondition = "(sc.endDate IS NULL OR sc.endDate >= CURDATE())";
+            $linkedClassExists  = "(scl.endDate IS NULL OR scl.endDate >= CURDATE())";
             $subscriptionWindow = "(ss.endDate IS NULL OR ss.endDate >= CURDATE())";
         }
 
@@ -145,7 +150,16 @@ public function searchStudentsByNameOrContact(string $query): array
             -- all, so those fall back to the student to keep their class name visible.
             LEFT JOIN student_class sc ON (
                     sc.idStudentSubscription = ss.idStudentSubscription
-                 OR (sc.idStudentSubscription IS NULL AND sc.idStudent = s.idStudent)
+                    -- The fallback exists only to keep the 347 legacy class rows that
+                    -- carry no subscription link visible. It must not fire when a real
+                    -- link is present: a student with both got two rows naming two
+                    -- different classes for one subscription, and the export inherited it.
+                 OR (sc.idStudentSubscription IS NULL AND sc.idStudent = s.idStudent
+                     AND NOT EXISTS (
+                         SELECT 1 FROM student_class scl
+                          WHERE scl.idStudentSubscription = ss.idStudentSubscription
+                            AND {$linkedClassExists}
+                     ))
                 )
                 AND {$classJoinCondition}
             LEFT JOIN classes c ON sc.idClasses = c.idClasses
@@ -161,6 +175,8 @@ public function searchStudentsByNameOrContact(string $query): array
             // a reused named parameter.
             $params[':class_from'] = $from;
             $params[':class_to']   = $to;
+            $params[':guard_from'] = $from;
+            $params[':guard_to']   = $to;
             $params[':sub_from']   = $from;
             $params[':sub_to']     = $to;
         }

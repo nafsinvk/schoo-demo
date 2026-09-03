@@ -110,11 +110,11 @@
                         <strong><?= htmlspecialchars(date('j M Y', strtotime($filters['active_from'] ?? '1000-01-01'))) ?></strong>
                         and
                         <strong><?= htmlspecialchars(date('j M Y', strtotime($filters['active_to'] ?? '9999-12-31'))) ?></strong>,
-                        including those whose subscription has since ended. The list opens on the
-                        last year; clear both dates to see only who is enrolled today.
+                        <strong>including those whose subscription has since ended</strong>.
+                        Clear both dates to see only who is enrolled today.
                     <?php else: ?>
                         Showing students enrolled today. Set a date range to see who was enrolled
-                        during an earlier period.
+                        during an earlier period, including students who have since left.
                     <?php endif; ?>
                 </div>
             </div>

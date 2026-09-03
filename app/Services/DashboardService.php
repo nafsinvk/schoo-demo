@@ -92,7 +92,8 @@ class DashboardService
                   INNER JOIN subscription subsc ON sub.idSubscription = subsc.idSubscription
                   LEFT JOIN student_class sc ON s.idStudent = sc.idStudent 
                        AND (sc.endDate IS NULL OR sc.endDate >= CURDATE())
-                  WHERE (sub.endDate IS NULL OR sub.endDate >= CURDATE())";
+                  WHERE sub.flag = 1
+                      AND (sub.endDate IS NULL OR sub.endDate >= CURDATE())";
         
         $stmt = $this->db->prepare($query);
         $stmt->execute();
@@ -113,7 +114,8 @@ class DashboardService
                        AND (sc.endDate IS NULL OR sc.endDate >= CURDATE())
                   LEFT JOIN classes cl ON sc.idClasses = cl.idClasses
                   LEFT JOIN course c ON cl.idCourse = c.idCourse
-                  WHERE (sub.endDate IS NULL OR sub.endDate >= CURDATE())
+                  WHERE sub.flag = 1
+                      AND (sub.endDate IS NULL OR sub.endDate >= CURDATE())
                   GROUP BY c.idCourse, c.name
                   ORDER BY student_count DESC";
         
@@ -135,7 +137,8 @@ class DashboardService
                   FROM student s
                   INNER JOIN student_subscription sub ON s.idStudent = sub.idStudent
                   INNER JOIN subscription subsc ON sub.idSubscription = subsc.idSubscription
-                  WHERE (sub.endDate IS NULL OR sub.endDate >= CURDATE())
+                  WHERE sub.flag = 1
+                      AND (sub.endDate IS NULL OR sub.endDate >= CURDATE())
                   GROUP BY subsc.idSubscription, subsc.name, subsc.fee
                   ORDER BY student_count DESC";
         

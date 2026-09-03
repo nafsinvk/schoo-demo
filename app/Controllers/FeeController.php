@@ -94,15 +94,15 @@ class FeeController
         // Optional window: who was enrolled at any point between these dates. Invalid
         // input is dropped rather than erroring, so a mistyped URL still shows the page.
         //
-        // With no date parameters at all the page was opened fresh, so it defaults to
-        // the last year. Submitting the form with the dates emptied sends blank values,
-        // which asks for whoever is enrolled today and is left alone.
-        if (!isset($_GET['active_from']) && !isset($_GET['active_to'])) {
-            [$activeFrom, $activeTo] = self::defaultActiveWindow();
-        } else {
-            $activeFrom = $this->validDateOrNull($_GET['active_from'] ?? '');
-            $activeTo   = $this->validDateOrNull($_GET['active_to'] ?? '');
-        }
+        // No dates means today, which is what "Active Students" says on the tin. This
+        // used to open on a rolling year, and a year includes everyone who left during
+        // it: on this data that listed 304 students when 153 were actually enrolled,
+        // and the first rows on screen had all ended on 30 June. A caption explained
+        // the window, but the count is what gets read, quoted and exported.
+        //
+        // A past period is still one date away, and the banner says so.
+        $activeFrom = $this->validDateOrNull($_GET['active_from'] ?? '');
+        $activeTo   = $this->validDateOrNull($_GET['active_to'] ?? '');
 
         if ($activeFrom && $activeTo && $activeTo < $activeFrom) {
             [$activeFrom, $activeTo] = [$activeTo, $activeFrom];
@@ -201,13 +201,6 @@ class FeeController
      *
      * @return array{0:string,1:string} inclusive Y-m-d bounds.
      */
-    private static function defaultActiveWindow(): array
-    {
-        $to = new \DateTimeImmutable('today');
-
-        return [$to->modify('-1 year')->format('Y-m-d'), $to->format('Y-m-d')];
-    }
-
     /** Accepts only a real YYYY-MM-DD calendar date; anything else becomes null. */
     private function validDateOrNull($value): ?string
     {

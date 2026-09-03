@@ -133,9 +133,14 @@ class ActiveStudentsExportService
             $sheet->setCellValue('B' . $r, $row['student_name'] ?? '');
             $sheet->setCellValue('C' . $r, $row['parent_name'] ?? '');
             $sheet->setCellValueExplicit('D' . $r, (string)($row['parent_phone'] ?? ''), $str);
-            $sheet->setCellValue('E' . $r, $row['course_name'] ?? '');
-            $sheet->setCellValue('F' . $r, $row['subscription_name'] ?? '');
-            $sheet->setCellValue('G' . $r, $row['class_name'] ?? '');
+            // The screen says "N/A" and "Not Assigned" where these are missing. The file
+            // said nothing at all, so anyone reconciling the two found blanks against
+            // labels and had to guess whether a row had been dropped. Same words, both
+            // places. A missing class here means the student carries a second live
+            // subscription that no class row is attached to.
+            $sheet->setCellValue('E' . $r, ($row['course_name'] ?? '') !== '' ? $row['course_name'] : 'N/A');
+            $sheet->setCellValue('F' . $r, ($row['subscription_name'] ?? '') !== '' ? $row['subscription_name'] : 'N/A');
+            $sheet->setCellValue('G' . $r, ($row['class_name'] ?? '') !== '' ? $row['class_name'] : 'Not Assigned');
             $sheet->setCellValue('H' . $r, !empty($row['uses_transport']) ? 'Yes' : 'No');
             $sheet->setCellValue('I' . $r, !empty($row['plan_has_transport']) ? 'Yes' : 'No');
             $sheet->setCellValue('J' . $r, $row['bus_stop'] ?? '');
