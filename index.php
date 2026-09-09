@@ -322,6 +322,7 @@ $router->addRoute('GET', '/teacher/students/search', 'TeacherController@searchSt
 // Students who keep missing class, and whether a teacher followed up.
 $router->addRoute('GET', '/admin/attendance/follow-up', 'AttendanceFollowupController@index');
 $router->addRoute('GET', '/admin/attendance', 'AdminAttendanceController@dashboard');
+$router->addRoute('GET', '/admin/attendance/insights.pdf', 'AdminAttendanceController@downloadInsightsPdf');
 $router->addRoute('GET', '/admin/attendance/class/{class_id}', 'AdminAttendanceController@viewClassAttendance');
 $router->addRoute('GET', '/admin/attendance/class/{class_id}/pdf', 'AdminAttendanceController@downloadClassAttendancePdf');
 $router->addRoute('GET', '/admin/attendance/class/{class_id}/student/{student_id}', 'AdminAttendanceController@viewStudentAttendance');

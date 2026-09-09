@@ -205,6 +205,10 @@
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
+
+  /* The height a field or a button standing on a filter row is floored to, so the
+     two always line up. Derived from .form-control's own padding and line height. */
+  --control-h: 42px;
   --sp-4: 18px;   /* the standard gutter */
   --sp-5: 24px;
   --sp-6: 32px;

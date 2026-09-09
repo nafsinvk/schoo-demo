@@ -261,6 +261,21 @@ a:hover { color: var(--accent-hover); }
 .filter-bar .filter-field > .form-select { margin-bottom: 0; }
 .filter-bar .filter-actions { display: flex; gap: var(--sp-2); align-items: flex-end; }
 
+/* One height for everything standing on a filter row. Fields and buttons compute their
+   own height from their own padding and never match, so both are floored to the same
+   token. Scoped to .filter-bar so ordinary forms, small controls and textareas keep the
+   sizing they already have. */
+.filter-bar .filter-field > .form-control,
+.filter-bar .filter-field > .form-select,
+.filter-bar .filter-actions .btn {
+  min-height: var(--control-h);
+}
+.filter-bar .filter-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* --- Status chips and alerts --------------------------------------------- */
 
 .badge {
@@ -381,3 +396,35 @@ a:hover { color: var(--accent-hover); }
 }
 .disc img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .avatar-cell { width: 46px; padding-right: 0 !important; }
+
+/* --- Coloured cards ------------------------------------------------------ */
+
+/*
+ * A .card carrying a Bootstrap background utility was rendering as a blank box: the
+ * colour lands on the card, but .card-body paints itself white while .text-white keeps
+ * the text white, so the figure was being drawn in white on white. Letting the body show
+ * the card's own colour through is the whole fix; the text colour was never the problem.
+ */
+.card.bg-primary   > .card-body,
+.card.bg-success   > .card-body,
+.card.bg-danger    > .card-body,
+.card.bg-info      > .card-body,
+.card.bg-warning   > .card-body,
+.card.bg-secondary > .card-body {
+  background-color: transparent;
+}
+
+/* --- Filter cards used as a status switcher ------------------------------ */
+
+/*
+ * When count cards are the filter, the card being viewed has to look like it, or the
+ * list below reads as though it ignored the click. Tint it in its own accent and thicken
+ * its rail, so the state carries without relying on colour alone.
+ */
+.admin-stat-card.is-active {
+  background: var(--card-accent-bg);
+  border-color: var(--card-accent);
+  border-left-width: 6px;
+  box-shadow: inset 0 0 0 1px var(--card-accent);
+}
+.admin-stat-card.is-active .stat-label { font-weight: 600; }

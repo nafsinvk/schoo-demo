@@ -6,6 +6,7 @@ use App\Core\View;
 use App\Core\Session;
 use App\Middleware\AuthMiddleware;
 use App\Services\TeacherService;
+use App\Services\AttendanceInsightService;
 use App\Config\Database;
 use App\Models\ClassModel;
 use App\Models\Student;
@@ -25,32 +26,126 @@ class AdminAttendanceController
      */
     public function dashboard()
     {
-        // Default to current month
-        $defaultEndDate = date('Y-m-d');
-        $defaultStartDate = date('Y-m-d', strtotime('first day of this month'));
+        $data = $this->gatherInsights($this->insightFilters());
 
-        $startDate = $_GET['start_date'] ?? $defaultStartDate;
-        $endDate = $_GET['end_date'] ?? $defaultEndDate;
+        // The service itself is only a carrier between the two callers; the view has no
+        // business with it.
+        $insights = $data['insights'];
+        unset($data['insights']);
 
-        // Get all classes
-        $classModel = new ClassModel(Database::getConnection());
-        $classes = $classModel->getAllClasses();
+        View::render('admin/attendance/dashboard', $data + [
+            'batches'        => $insights->batches(),
+        ], 'admin_layout');
+    }
 
-        // Get attendance statistics for each class
-        $classStats = [];
-        foreach ($classes as $class) {
-            $stats = $this->teacherService->getAttendanceStats($class['idClasses'], $startDate, $endDate);
-            $stats['class_id'] = $class['idClasses'];
-            $stats['class_name'] = $class['name'];
-            $classStats[] = $stats;
+    /**
+     * The same figures the dashboard shows, as a PDF.
+     *
+     * Built from gatherInsights() rather than its own queries, so a filtered screen and
+     * the sheet downloaded from it cannot disagree.
+     */
+    public function downloadInsightsPdf(): void
+    {
+        $data = $this->gatherInsights($this->insightFilters());
+
+        try {
+            $pdf = (new \App\Services\PdfService())->generateAttendanceInsightsPdf($data);
+        } catch (\Throwable $e) {
+            error_log('Attendance insights PDF failed: ' . $e->getMessage());
+            Session::flash('error', 'The insights sheet could not be generated.');
+            header('Location: /admin/attendance?' . http_build_query(array_filter([
+                'start_date' => $data['startDate'],
+                'end_date'   => $data['endDate'],
+                'course_id'  => $data['courseId'],
+                'q'          => $data['search'],
+            ], static fn($v) => $v !== null && $v !== '')));
+            exit();
         }
 
-        View::render('admin/attendance/dashboard', [
-            'startDate' => $startDate,
-            'endDate' => $endDate,
-            'classStats' => $classStats,
-            'page_extra_css' => 'css/admin-attendance.css',
-        ], 'admin_layout');
+        $filename = 'attendance-insights-' . $data['startDate'] . '-to-' . $data['endDate'] . '.pdf';
+
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Content-Length: ' . strlen($pdf));
+        header('Cache-Control: private, max-age=0, must-revalidate');
+        header('Pragma: public');
+        echo $pdf;
+        exit();
+    }
+
+    /** The filter values off the query string, defaulting to the current month. */
+    private function insightFilters(): array
+    {
+        return [
+            'start'     => $_GET['start_date'] ?? date('Y-m-d', strtotime('first day of this month')),
+            'end'       => $_GET['end_date'] ?? date('Y-m-d'),
+            'course_id' => isset($_GET['course_id']) && $_GET['course_id'] !== '' ? (int) $_GET['course_id'] : null,
+            'search'    => trim((string) ($_GET['q'] ?? '')),
+            'only_gaps' => ($_GET['gaps'] ?? '') === '1',
+        ];
+    }
+
+    /**
+     * Everything the dashboard and its PDF both need.
+     *
+     * @return array<string,mixed>
+     */
+    private function gatherInsights(array $f): array
+    {
+        // One query for every class, rather than one query per class. The old loop asked
+        // the database 29 times to build a single table.
+        $insights = new AttendanceInsightService(Database::getConnection());
+        $classStats = $insights->classSummary($f);
+        $missed     = $insights->missedOnLastActiveDay($f);
+
+        // The rest of the panel: the things worth knowing that a table of percentages
+        // cannot show. Each is cheap and answers a question an admin would otherwise
+        // have to go looking for class by class. Every one takes the same filter as the
+        // table, so narrowing to a batch narrows the findings with it.
+        $stale       = $insights->staleClasses($f);
+        $neverMarked = $insights->neverMarked($f);
+        $backdated   = $insights->backdated($f['start'], $f['end'], $f);
+        $outliers    = $insights->absenceOutliers($f['start'], $f['end'], $f);
+        $punctuality = $insights->punctuality($f['start'], $f['end'], $f);
+
+        // The gaps view narrows the table to the registers that were not taken, so the
+        // list and the alert above it cannot disagree about who is missing.
+        if (!empty($f['only_gaps']) && $missed['missed']) {
+            $missedIds = array_column($missed['missed'], 'class_id');
+            $classStats = array_values(array_filter(
+                $classStats,
+                static fn(array $r): bool => in_array($r['class_id'], $missedIds)
+            ));
+        }
+
+        // The PDF has no filter bar to look at, so it has to name the batch it was
+        // filtered to rather than just showing a shorter list.
+        $batchName = null;
+        if ($f['course_id']) {
+            foreach ($insights->batches() as $b) {
+                if ((int) $b['idCourse'] === (int) $f['course_id']) {
+                    $batchName = $b['name'];
+                    break;
+                }
+            }
+        }
+
+        return [
+            'startDate'   => $f['start'],
+            'batchName'   => $batchName,
+            'endDate'     => $f['end'],
+            'courseId'    => $f['course_id'],
+            'search'      => $f['search'],
+            'onlyGaps'    => !empty($f['only_gaps']),
+            'classStats'  => $classStats,
+            'missed'      => $missed,
+            'stale'       => $stale,
+            'neverMarked' => $neverMarked,
+            'backdated'   => $backdated,
+            'outliers'    => $outliers,
+            'punctuality' => $punctuality,
+            'insights'    => $insights,
+        ];
     }
 
     /**
@@ -95,7 +190,6 @@ class AdminAttendanceController
             'recordsByDate' => $recordsByDate,
             'stats' => $stats,
             'highAbsenceStudents' => $highAbsenceStudents,
-            'page_extra_css' => 'css/admin-attendance.css',
         ], 'admin_layout');
     }
 
@@ -142,7 +236,6 @@ class AdminAttendanceController
             'endDate' => $endDate,
             'records' => $records,
             'stats' => $stats,
-            'page_extra_css' => 'css/admin-attendance.css',
         ], 'admin_layout');
     }
 

@@ -804,19 +804,11 @@ body {
 .row.align-items-end .form-control,
 .row.align-items-end .form-select { margin-bottom: 0; }
 
-/* Bottom-aligned is not the same as the same height. A .form-control in these bars
-   resolves to 50px (12px padding top and bottom + a 24px line + 1px borders) while .btn
-   carries 10px padding and lands at 44–48px depending on its size class, so every filter
-   bar in the admin had buttons sitting a few pixels shorter than the fields beside them.
-   Pin the buttons to the field height and centre their label, so the row reads as one
-   control strip. min-height rather than height, so a button whose label wraps can still
-   grow instead of clipping. */
-.filter-bar .filter-actions .btn {
-    min-height: 50px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
+/* Bottom-aligned is not the same as the same height: a .btn and a .form-control each
+   compute their own height from their own padding. The floor that makes them agree is
+   --control-h, applied in ui.css beside the rest of the control sizing so the two cannot
+   drift apart. This file used to pin 50px here, which stopped matching when the controls
+   were restyled to 42px and left every filter bar in the app eight pixels out. */
 
 /* --------------------------------------------------------------------------
    Student Information fields (admin fee page)

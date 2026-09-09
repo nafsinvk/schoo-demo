@@ -85,6 +85,36 @@ class PdfService
     }
 
     /**
+     * The attendance dashboard's insight panels as a printable sheet.
+     *
+     * @param array $data from AdminAttendanceController::gatherInsights()
+     */
+    public function generateAttendanceInsightsPdf(array $data): string
+    {
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', true);
+        // dompdf refuses local files outside its chroot, which defaults to its own
+        // install directory. Without this the logo is read as a remote URL, which means
+        // a second HTTP request back to this server — a deadlock on a single-worker host.
+        $options->set('chroot', dirname(__DIR__, 2));
+
+        $dompdf = new Dompdf($options);
+
+        ob_start();
+        View::renderComponent('attendance_insights_pdf_template', ['data' => $data]);
+        $html = ob_get_clean();
+
+        $dompdf->loadHtml($html);
+        // Portrait: the widest of these tables is five columns, and the sheet is read
+        // as a list of findings rather than a wide grid.
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        return $dompdf->output();
+    }
+
+    /**
      * Generates a PDF for payment history
      * @param array $student
      * @param array $payments
