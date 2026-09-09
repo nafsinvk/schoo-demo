@@ -4,6 +4,27 @@ use PDO;
 
 class StudentMiscFeeModel
 {
+    /**
+     * What has been collected against a one-off charge.
+     *
+     * Expects the charge table aliased as `smf`. Type 1 excludes correction rows, and
+     * flag 1 excludes reversed ones, matching how the subscription side counts payments.
+     */
+    public const PAID_ON_CHARGE = "(SELECT COALESCE(SUM(pm.amount), 0)
+                                      FROM payment pm
+                                     WHERE pm.idStudentMiscFee = smf.idStudentMiscFee
+                                       AND pm.flag = 1 AND pm.type = 1)";
+
+    /**
+     * What is still owed on it.
+     *
+     * A charge may now be part paid: payment_id stays NULL until it is settled in full,
+     * so it remains in every "unpaid" filter, but the amount owed shrinks as money lands
+     * against it. Summing smf.amount instead would report the whole charge as receivable
+     * when most of it has been collected.
+     */
+    public const OUTSTANDING = "GREATEST(0, ROUND(smf.amount - " . self::PAID_ON_CHARGE . ", 3))";
+
     private PDO $db;
     private string $table = 'student_misc_fees';
 
@@ -25,7 +46,7 @@ class StudentMiscFeeModel
 
         $in = implode(',', $ids);   // integers only, cast above
         $rows = $this->db->query("
-            SELECT smf.idStudent, COALESCE(SUM(smf.amount), 0) AS total
+            SELECT smf.idStudent, COALESCE(SUM(" . self::OUTSTANDING . "), 0) AS total
               FROM {$this->table} smf
              WHERE smf.idStudent IN ($in)
                AND smf.payment_id IS NULL
@@ -59,16 +80,41 @@ class StudentMiscFeeModel
             default => " AND NOT $written",
         };
 
+        // amount is overwritten with what is still owed, so callers that already read
+        // it — the pending list, the payment screen, the allocator — need no change.
+        // charge_amount keeps the original for anywhere that needs to show the full sum.
+        $outstanding = self::OUTSTANDING;
         $stmt = $this->db->prepare("
-            SELECT smf.*, mf.name as fee_name
+            SELECT smf.*, mf.name as fee_name,
+                   smf.amount AS charge_amount,
+                   {$outstanding} AS amount
             FROM {$this->table} smf
             JOIN miscellaneous_fees mf ON smf.idMiscFee = mf.idMiscFee
             WHERE smf.idStudent = :student_id AND smf.payment_id IS NULL
+              AND {$outstanding} > 0.0005
             $badDebt
             ORDER BY smf.due_date
         ");
         $stmt->execute([':student_id' => $studentId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * What is still owed on one charge, in money.
+     *
+     * Read after a payment has been written inside the same transaction, to decide
+     * whether that payment settled the charge or only part of it.
+     */
+    public function outstanding(int $studentMiscFeeId): float
+    {
+        $stmt = $this->db->prepare(
+            "SELECT " . self::OUTSTANDING . " AS owed
+               FROM {$this->table} smf
+              WHERE smf.idStudentMiscFee = :id"
+        );
+        $stmt->execute([':id' => $studentMiscFeeId]);
+
+        return round((float) $stmt->fetchColumn(), 3);
     }
 
     // Method to update payment_id when a fee is paid

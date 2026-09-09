@@ -324,7 +324,8 @@ public function getSubscriptionStatus(int $studentId): ?array
         $executed = $stmt->execute([
             ':idStudent' => $studentId,
             ':idSubscription' => $subscriptionTypeId,
-            ':commencingDate' => $startDate,
+            // Billing runs by whole month, so store the month the admin chose.
+            ':commencingDate' => \App\Core\BillingPeriod::startOfMonth($startDate),
             ':endDate' => $endDate,
         ]);
 
@@ -486,7 +487,8 @@ public function updateSubscription(int $studentSubscriptionId, int $subscription
     $stmt = $this->db->prepare($sql);
     $ok = $stmt->execute([
         ':idSubscription' => $subscriptionTypeId,
-        ':commencingDate' => $startDate,
+        // Billing runs by whole month, so store the month the admin chose.
+        ':commencingDate' => \App\Core\BillingPeriod::startOfMonth($startDate),
         ':endDate' => $endDate,
         ':idStudentSubscription' => $studentSubscriptionId
     ]);

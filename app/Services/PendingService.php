@@ -653,7 +653,8 @@ class PendingService
                 -- has always included these; the list did not, so the amount due here
                 -- read lower than the student page for anyone carrying one.
                 COALESCE((
-                    SELECT SUM(smf.amount) FROM student_misc_fees smf
+                    SELECT SUM(" . \App\Models\StudentMiscFeeModel::OUTSTANDING . ")
+                      FROM student_misc_fees smf
                      WHERE smf.idStudent = s.idStudent AND smf.payment_id IS NULL
                        -- A written-off one-off charge leaves the receivables too.
                        AND NOT EXISTS (SELECT 1 FROM student_bad_debt bdm
@@ -755,7 +756,8 @@ class PendingService
                 PendingInfo.total_pending_amount,
                 PendingInfo.pending_months_count,
                 COALESCE((
-                    SELECT SUM(smf.amount) FROM student_misc_fees smf
+                    SELECT SUM(" . \App\Models\StudentMiscFeeModel::OUTSTANDING . ")
+                      FROM student_misc_fees smf
                      WHERE smf.idStudent = s.idStudent AND smf.payment_id IS NULL
                        -- A written-off one-off charge leaves the receivables too.
                        AND NOT EXISTS (SELECT 1 FROM student_bad_debt bdm

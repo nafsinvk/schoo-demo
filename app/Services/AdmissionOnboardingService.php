@@ -127,9 +127,12 @@ class AdmissionOnboardingService
             }
 
             $subscription  = $this->subscriptionModel->getSubscriptionById($subscriptionId);
+            // The monthly fee, shown on the welcome email so the parent knows what the
+            // joining month costs. It is billed by the subscription itself, not raised
+            // here as a separate charge.
             $firstMonthFee = $subscription ? (float) $subscription['fee'] : 0.0;
 
-            $this->createAdmissionFees($studentId, $admissionFee, $bookItems, $firstMonthFee, $adminId);
+            $this->createAdmissionFees($studentId, $admissionFee, $bookItems, $adminId);
 
             // 7. Mark onboarded
             $this->admissionModel->markOnboarded($admissionId, $studentId, $adminId);
@@ -370,7 +373,8 @@ class AdmissionOnboardingService
         return $studentSubscriptionId;
     }
 
-    private function createAdmissionFees(int $studentId, float $admissionFee, array $bookItems, float $firstMonthFee, int $adminId): void
+    /** Raises only the genuinely one-off joining costs. The first month bills itself. */
+    private function createAdmissionFees(int $studentId, float $admissionFee, array $bookItems, int $adminId): void
     {
         $dueDate = date('Y-m-d');
 
@@ -404,13 +408,17 @@ class AdmissionOnboardingService
             }
         }
 
-        // First month fee
-        if ($firstMonthFee > 0) {
-            $miscFeeId = $this->miscFeeModel->createOrGetFee('First Month Fee', $firstMonthFee);
-            $this->studentMiscFeeModel->createCharge(
-                $studentId, $miscFeeId, $firstMonthFee, $dueDate, $adminId, 'Admission charge — First Month Fee'
-            );
-        }
+        // The first month is NOT raised as a separate charge.
+        //
+        // It used to be, as a "First Month Fee" alongside the admission and book fees,
+        // and the subscription was left to start on the joining day. Billing runs by
+        // whole month, so that first month then sat outside its own subscription and was
+        // never billed — the charge was covering for a gap rather than representing
+        // anything real. Two names for one month is how a parent ends up paying twice,
+        // or not at all.
+        //
+        // The subscription now starts on the first of the joining month, so the month
+        // bills itself. Only the genuinely one-off joining costs are raised here.
     }
 
     private function sendWelcomeEmail(array $parent, string $studentName, string $grNumber, float $admissionFee, float $bookFee, float $firstMonthFee): bool
@@ -429,7 +437,7 @@ class AdmissionOnboardingService
             $feeRows .= "<tr><td style='padding:6px 12px;color:#6c757d'>Book / Material Fee</td><td style='padding:6px 12px'><strong>{$currSymbol}" . number_format($bookFee, 3) . "</strong></td></tr>";
         }
         if ($firstMonthFee > 0) {
-            $feeRows .= "<tr><td style='padding:6px 12px;color:#6c757d'>First Month Fee</td><td style='padding:6px 12px'><strong>{$currSymbol}" . number_format($firstMonthFee, 3) . "</strong></td></tr>";
+            $feeRows .= "<tr><td style='padding:6px 12px;color:#6c757d'>Monthly fee for the joining month</td><td style='padding:6px 12px'><strong>{$currSymbol}" . number_format($firstMonthFee, 3) . "</strong></td></tr>";
         }
         if ($totalFees > 0) {
             $feeRows .= "<tr style='border-top:2px solid #dee2e6'><td style='padding:6px 12px'><strong>Total Due</strong></td><td style='padding:6px 12px'><strong>{$currSymbol}" . number_format($totalFees, 3) . "</strong></td></tr>";

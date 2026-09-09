@@ -160,6 +160,11 @@ if (!$firstPayment) {
         $subscription_and_misc_fees = [];
         $book_sale_payments = [];
         $grandTotal = 0;
+        // Cash banked as advance credit is money the parent handed over; a charge
+        // settled from credit took no cash today. Read the same way the cash report
+        // reads it, so the receipt and the drawer agree.
+        $advanceTaken = 0.0;
+        $creditUsed = 0.0;
         // Tax is read off the payment rows, never recomputed from today's settings —
         // a receipt reprinted after a rate change must still show the rate charged.
         $totalNet = 0.0;
@@ -178,6 +183,8 @@ if (!$firstPayment) {
                 $subscription_and_misc_fees[] = $payment;
             }
             $grandTotal += $payment['amount'];
+            $advanceTaken += (float) ($payment['advance_taken'] ?? 0);
+            $creditUsed   += (float) ($payment['credit_used'] ?? 0);
 
             $lineTax = (float) ($payment['tax_amount'] ?? 0);
             $totalTax += $lineTax;
@@ -267,6 +274,24 @@ if (!$firstPayment) {
                             <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format((float)$payment['amount'], 3); ?></td>
                         </tr>
                     <?php endif; ?>
+                    <?php
+                        // A book sale may now be part paid. The items above are what was
+                        // bought; this says how much of it this payment covered, so the
+                        // lines still add up to the total below.
+                        $itemsTotal = 0.0;
+                        foreach ($items as $b) { $itemsTotal += (float) $b['total']; }
+                        $paidForBooks = (float) $payment['amount'];
+                    ?>
+                    <?php if ($items && $paidForBooks < $itemsTotal - 0.0005): ?>
+                        <tr>
+                            <td colspan="3" style="text-align:right;font-style:italic;">Paid towards these books</td>
+                            <td class="text-end"><strong><?= APP_CURRENCY_SYMBOL . number_format($paidForBooks, 3); ?></strong></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" style="text-align:right;font-style:italic;">Balance still owed on books</td>
+                            <td class="text-end"><strong><?= APP_CURRENCY_SYMBOL . number_format($itemsTotal - $paidForBooks, 3); ?></strong></td>
+                        </tr>
+                    <?php endif; ?>
                 <?php endforeach; ?>
             </tbody>
         </table>
@@ -295,8 +320,26 @@ if (!$firstPayment) {
         </table>
     <?php endif; ?>
 
+    <?php if ($advanceTaken > 0.0005 || $creditUsed > 0.0005): ?>
+        <table class="fees-table" style="margin-left:auto;width:auto;min-width:300px;">
+            <tbody>
+                <tr><td>Applied to the charges above</td>
+                    <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($grandTotal, 3); ?></td></tr>
+                <?php if ($advanceTaken > 0.0005): ?>
+                <tr><td>Held on account for future fees</td>
+                    <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($advanceTaken, 3); ?></td></tr>
+                <?php endif; ?>
+                <?php if ($creditUsed > 0.0005): ?>
+                <tr><td>Paid from advance credit held on account</td>
+                    <td class="text-end">-<?= APP_CURRENCY_SYMBOL . number_format($creditUsed, 3); ?></td></tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+
     <div class="grand-total">
-        Grand Total Paid: <span><?= APP_CURRENCY_SYMBOL . number_format($grandTotal, 3); ?></span>
+        <?php $cashReceived = round($grandTotal + $advanceTaken - $creditUsed, 3); ?>
+        Total received: <span><?= APP_CURRENCY_SYMBOL . number_format($cashReceived, 3); ?></span>
     </div>
 
     <?php $vatNumber = \App\Services\TaxService::registrationNumber(); ?>

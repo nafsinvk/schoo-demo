@@ -345,7 +345,15 @@ public function getPaymentDetails(int $paymentId): ?array
             CASE 
                 WHEN p.payment_type = 'subscription' AND DATE(CONCAT(p.year, '-', p.month, '-01')) > LAST_DAY(NOW()) THEN 1
                 ELSE 0
-            END AS is_advance
+            END AS is_advance,
+            -- Money that moved through the advance-credit account on this payment.
+            -- The cash report has always read these to work out what actually crossed
+            -- the counter; the receipt did not, so a payment that banked part of the
+            -- cash as credit printed a total smaller than the sum handed over.
+            COALESCE((SELECT SUM(c.amount) FROM student_credit c
+                       WHERE c.idPayment = p.idPayment AND c.entry_type = 'advance'), 0) AS advance_taken,
+            COALESCE((SELECT -SUM(c.amount) FROM student_credit c
+                       WHERE c.idPayment = p.idPayment AND c.entry_type = 'applied'), 0) AS credit_used
         FROM {$this->table} p
         LEFT JOIN student_subscription ss ON p.idStudentSubscription = ss.idStudentSubscription
         LEFT JOIN student s_sub ON ss.idStudent = s_sub.idStudent

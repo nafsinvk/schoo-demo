@@ -287,7 +287,7 @@ public function searchStudentsByNameOrContact(string $query): array
      * @param float $funds     cash received plus any credit being applied
      * @return array{lines:array,surplus:float,allocated:float,shortfall:float}
      */
-    public function planAllocation(array $feesToPay, float $funds): array
+    public static function planAllocation(array $feesToPay, float $funds): array
     {
         $remaining = round(max(0, $funds), 3);
         $lines = [];
@@ -297,22 +297,19 @@ public function searchStudentsByNameOrContact(string $query): array
 
         foreach ($feesToPay as $fee) {
             $due = round((float)$fee['fee_amount'], 3);
-            $allOrNothing = !empty($fee['is_misc_fee']);
 
             if ($stopped || $remaining < 0.0005) {
-                $lines[] = $this->allocationLine($fee, $due, 0.0, 'skipped');
+                $lines[] = self::allocationLine($fee, $due, 0.0, 'skipped');
                 $shortfall = round($shortfall + $due, 3);
                 continue;
             }
 
-            if ($allOrNothing && $remaining < $due - 0.0005) {
-                // Cannot half-settle this one, and settling something further down the
-                // list out of order would be worse. Stop here.
-                $stopped = true;
-                $lines[] = $this->allocationLine($fee, $due, 0.0, 'skipped');
-                $shortfall = round($shortfall + $due, 3);
-                continue;
-            }
+            // One-off charges used to be all or nothing: short of the full amount, the
+            // line was skipped and the money left over became advance credit. A parent
+            // handing over 27 against 28 had 23 applied, a 5 book charge untouched, and
+            // 4 recorded as "paid ahead" — with a receipt showing 23 for 27 of cash.
+            // They now take a part payment, exactly as a month does, so the money lands
+            // against what it was handed over for.
 
             $take = round(min($remaining, $due), 3);
             $remaining = round($remaining - $take, 3);
@@ -323,7 +320,7 @@ public function searchStudentsByNameOrContact(string $query): array
                 $shortfall = round($shortfall + ($due - $take), 3);
             }
 
-            $lines[] = $this->allocationLine($fee, $due, $take, $isPartial ? 'partial' : 'full');
+            $lines[] = self::allocationLine($fee, $due, $take, $isPartial ? 'partial' : 'full');
         }
 
         return [
@@ -363,7 +360,7 @@ public function searchStudentsByNameOrContact(string $query): array
     }
 
     /** @return array{fee:array,due:float,allocated:float,status:string,label:string} */
-    private function allocationLine(array $fee, float $due, float $allocated, string $status): array
+    private static function allocationLine(array $fee, float $due, float $allocated, string $status): array
     {
         $label = !empty($fee['is_misc_fee'])
             ? (string)($fee['month_name'] ?? 'Charge')
@@ -420,16 +417,13 @@ public function searchStudentsByNameOrContact(string $query): array
                 ? round($this->feesTotal($feesToPay) + $bookTotal, 3)   // settle everything, as before
                 : round($amountReceived + $creditToApply, 3);
 
-            if ($bookTotal > 0 && $funds < $bookTotal - 0.0005) {
-                throw new \RuntimeException(sprintf(
-                    'The amount received (%s) does not cover the books being sold (%s). '
-                    . 'Books cannot be sold on part payment.',
-                    number_format($funds, 3),
-                    number_format($bookTotal, 3)
-                ));
-            }
+            // Books are funded first: the stock has left the shelf, so what was handed
+            // over covers it before anything else. A short amount no longer refuses the
+            // sale — the charge is raised for the full price and part paid, leaving the
+            // balance owed, which is what the counter was doing on paper anyway.
+            $bookPaid = min($funds, $bookTotal);
 
-            $plan = $this->planAllocation($feesToPay, round($funds - $bookTotal, 3));
+            $plan = self::planAllocation($feesToPay, round($funds - $bookPaid, 3));
 
             // --- PART 1: Process pre-existing pending fees (subscriptions and misc charges) ---
             foreach ($plan['lines'] as $line) {
@@ -447,8 +441,13 @@ public function searchStudentsByNameOrContact(string $query): array
 
             // --- PART 2: Process new book sale transaction ---
             if (!empty($booksToPay)) {
-                $bookPaymentId = $this->createBookSaleTransaction($studentId, $booksToPay, $paymentMethod, $paymentReference, $adminId, $transactionDate);
-                $createdPaymentIds[] = $bookPaymentId;
+                $bookPaymentId = $this->createBookSaleTransaction(
+                    $studentId, $booksToPay, $paymentMethod, $paymentReference,
+                    $adminId, $transactionDate, round($bookPaid, 3)
+                );
+                if ($bookPaymentId !== null) {
+                    $createdPaymentIds[] = $bookPaymentId;
+                }
             }
 
             $anchorPaymentId = $createdPaymentIds[0] ?? null;
@@ -478,6 +477,8 @@ public function searchStudentsByNameOrContact(string $query): array
                 'credit_applied'  => $creditToApply,
                 'advance_created' => $plan['surplus'],
                 'book_total'      => $bookTotal,
+                'book_paid'       => round($bookPaid, 3),
+                'book_owed'       => round($bookTotal - $bookPaid, 3),
             ];
 
             $this->db->commit();
@@ -517,8 +518,12 @@ public function searchStudentsByNameOrContact(string $query): array
             }
 
             if (!empty($booksToPay)) {
+                // The gateway always collects the full amount, so this cannot come back
+                // null — guarded rather than assumed, since the helper may now return it.
                 $bookPaymentId = $this->createBookSaleTransaction($studentId, $booksToPay, $paymentMethod, $transactionId, $adminId);
-                $createdPaymentIds[] = $bookPaymentId;
+                if ($bookPaymentId !== null) {
+                    $createdPaymentIds[] = $bookPaymentId;
+                }
             }
 
             $this->db->commit();
@@ -581,8 +586,12 @@ public function searchStudentsByNameOrContact(string $query): array
         }
 
         if (!empty($fee['is_misc_fee'])) {
+            // payment_id is what every "unpaid" filter in the app reads, so it is set
+            // only once the charge is fully covered. On a part payment it stays NULL and
+            // the charge keeps appearing, for the balance rather than the whole sum.
             $miscFeeModel = new StudentMiscFeeModel($this->db);
-            if (!$miscFeeModel->markAsPaid($fee['idStudentMiscFee'], $paymentId)) {
+            if ($miscFeeModel->outstanding((int) $fee['idStudentMiscFee']) <= 0.0005
+                && !$miscFeeModel->markAsPaid($fee['idStudentMiscFee'], $paymentId)) {
                 throw new \Exception("Failed to mark miscellaneous fee as paid.");
             }
         }
@@ -614,15 +623,22 @@ public function searchStudentsByNameOrContact(string $query): array
     private function assertFeeUnpaid(array $fee, int $studentId): void
     {
         if (!empty($fee['is_misc_fee'])) {
+            // A charge carrying a part payment may be topped up; a settled one may not.
+            // Judged on the money against it rather than on whether any payment exists,
+            // which is what used to block the second half of a part payment.
             $stmt = $this->db->prepare(
-                "SELECT COUNT(*) FROM payment
-                  WHERE idStudentMiscFee = :misc_id
-                    AND flag = 1 AND type = 1
+                "SELECT smf.amount AS charge,
+                        COALESCE((SELECT SUM(pm.amount) FROM payment pm
+                                   WHERE pm.idStudentMiscFee = smf.idStudentMiscFee
+                                     AND pm.flag = 1 AND pm.type = 1), 0) AS paid
+                   FROM student_misc_fees smf
+                  WHERE smf.idStudentMiscFee = :misc_id
                   FOR UPDATE"
             );
             $stmt->execute([':misc_id' => $fee['idStudentMiscFee']]);
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC) ?: ['charge' => 0, 'paid' => 0];
 
-            if ((int)$stmt->fetchColumn() > 0) {
+            if (round((float) $row['paid'], 3) >= round((float) $row['charge'], 3) - 0.0005) {
                 throw new \RuntimeException(
                     'That charge has already been paid. Refresh the page to see the current balance.'
                 );
@@ -671,7 +687,18 @@ public function searchStudentsByNameOrContact(string $query): array
      * @return int The new payment ID for the book sale.
      * @throws \Exception
      */
-    private function createBookSaleTransaction(int $studentId, array $books, string $paymentMethod, ?string $paymentReference, ?int $adminId, ?string $transactionDate = null): int
+    /**
+     * Rings up a book sale.
+     *
+     * The charge is always raised for the full price of the books; $amountPaid is what
+     * was actually handed over for them. When that is less, the payment carries fee_due
+     * so the balance keeps showing as owed, and payment_id is left unset so the charge
+     * stays in the unpaid filters — the same shape a part-paid month has.
+     *
+     * Returns null when nothing at all was put towards the books, so the charge still
+     * exists to be collected later without a zero-value payment row on the receipt.
+     */
+    private function createBookSaleTransaction(int $studentId, array $books, string $paymentMethod, ?string $paymentReference, ?int $adminId, ?string $transactionDate = null, ?float $amountPaid = null): ?int
     {
         // 1. Calculate total and prepare details
         $totalAmount = 0;
@@ -709,9 +736,19 @@ public function searchStudentsByNameOrContact(string $query): array
         }
 
         // 4. Create the PAYMENT record linked to this new charge
+        $paid = $amountPaid === null ? (float) $totalAmount : round(max(0, $amountPaid), 3);
+        $paid = min($paid, round((float) $totalAmount, 3));
+        $isPartial = $paid < round((float) $totalAmount, 3) - 0.0005;
+
+        if ($paid <= 0.0005) {
+            // The books are charged and owed; nothing was put towards them today.
+            return null;
+        }
+
         $bookPaymentData = [
             'student_id'            => $studentId,
-            'amount'                => $totalAmount,
+            'amount'                => $paid,
+            'fee_due'               => $isPartial ? round((float) $totalAmount, 3) : null,
             'method'                => $paymentMethod,
             'payment_reference'     => $paymentReference,
             'admin_id'              => $adminId,
@@ -727,8 +764,9 @@ public function searchStudentsByNameOrContact(string $query): array
             throw new \Exception("Failed to record the payment for the book sale.");
         }
 
-        // 5. Update the charge record with the new payment_id
-        if (!$studentMiscFeeModel->markAsPaid($chargeId, $bookPaymentId)) {
+        // 5. Settle the charge only if it was actually settled. On a part payment it
+        //    stays open, carrying the balance.
+        if (!$isPartial && !$studentMiscFeeModel->markAsPaid($chargeId, $bookPaymentId)) {
             throw new \Exception("Failed to link payment to the book sale charge.");
         }
         
@@ -773,32 +811,48 @@ public function generateAndSendReceipt(array $allPaymentDetails, ?string $parent
 
     // --- 2. Build a Detailed and Summarized Email Body ---
     $totalAmount = 0;
+    $advanceTaken = 0.0;
+    $creditUsed = 0.0;
     $particularsList = '<ul>';
 
     
     foreach ($allPaymentDetails as $payment) {
         $totalAmount += $payment['amount'];
+        $advanceTaken += (float) ($payment['advance_taken'] ?? 0);
+        $creditUsed   += (float) ($payment['credit_used'] ?? 0);
         $paymentType = $payment['payment_type'] ?? 'subscription';
 
         if ($paymentType === 'book_sale' && !empty($payment['misc_fee_details'])) {
             $particularsList .= '<p><b>' . htmlspecialchars($payment['misc_fee_name']) . ':</b></p><ul>';
             $booksPurchased = json_decode($payment['misc_fee_details'], true);
+            $booksTotal = 0.0;
             if (is_array($booksPurchased)) {
                 foreach ($booksPurchased as $book) {
                     $lineTotal = $book['quantity'] * $book['price'];
+                    $booksTotal += $lineTotal;
                     $particularsList .= '<li>' . htmlspecialchars($book['quantity'] . 'x ' . $book['name'])
-                                      . ' @ ' . APP_CURRENCY_SYMBOL . number_format($book['price'], 2)
-                                      . ' = ' . APP_CURRENCY_SYMBOL . number_format($lineTotal, 2)
+                                      . ' @ ' . APP_CURRENCY_SYMBOL . number_format($book['price'], 3)
+                                      . ' = ' . APP_CURRENCY_SYMBOL . number_format($lineTotal, 3)
                                       . '</li>';
                 }
             }
             $particularsList .= '</ul>';
+
+            // A book sale may be part paid. Without this the listed books add up to more
+            // than the total at the foot of the email, and a parent is right to query it.
+            if ($booksTotal - (float) $payment['amount'] > 0.0005) {
+                $particularsList .= '<p style="margin-left:1em;">Paid towards these books: <b>'
+                    . APP_CURRENCY_SYMBOL . number_format((float) $payment['amount'], 3)
+                    . '</b><br>Balance still owed on books: <b>'
+                    . APP_CURRENCY_SYMBOL . number_format($booksTotal - (float) $payment['amount'], 3)
+                    . '</b></p>';
+            }
         } elseif ($paymentType === 'misc_fee') {
-            $particularsList .= '<p><b>' . htmlspecialchars($payment['misc_fee_name']) . ':</b> ' . APP_CURRENCY_SYMBOL . number_format($payment['amount'], 2) . '</p>';
+            $particularsList .= '<p><b>' . htmlspecialchars($payment['misc_fee_name']) . ':</b> ' . APP_CURRENCY_SYMBOL . number_format($payment['amount'], 3) . '</p>';
         } else {
             $monthName = date('F', mktime(0, 0, 0, $payment['month'], 10));
             $advanceMarker = (isset($payment['is_advance']) && $payment['is_advance'] == 1) ? ' <span style="background-color: #17a2b8; color: white; padding: 2px 6px; border-radius: 3px; font-size: 10px;">ADVANCE</span>' : '';
-            $particularsList .= '<p><b>Subscription Fee for ' . htmlspecialchars($monthName . ' ' . $payment['year']) . ':</b> ' . APP_CURRENCY_SYMBOL . number_format($payment['amount'], 2) . $advanceMarker . '</p>';
+            $particularsList .= '<p><b>Subscription Fee for ' . htmlspecialchars($monthName . ' ' . $payment['year']) . ':</b> ' . APP_CURRENCY_SYMBOL . number_format($payment['amount'], 3) . $advanceMarker . '</p>';
         }
     }
     
@@ -811,7 +865,18 @@ public function generateAndSendReceipt(array $allPaymentDetails, ?string $parent
     $body .= "<b>Transaction Date:</b> " . date('Y-m-d H:i', strtotime($firstPayment['creation_date'])) . "<br><br>";
     $body .= "<b>Details:</b>";
     $body .= $particularsList; // Insert the detailed list
-    $body .= "<p><b>Total Amount Paid: " . APP_CURRENCY_SYMBOL . number_format($totalAmount, 2) . "</b></p><br>";
+    // The same reconciliation the receipt and the cash report use, so all three agree
+    // on what the parent actually handed over.
+    if ($advanceTaken > 0.0005) {
+        $body .= "<p>Held on account for future fees: <b>" . APP_CURRENCY_SYMBOL
+               . number_format($advanceTaken, 3) . "</b></p>";
+    }
+    if ($creditUsed > 0.0005) {
+        $body .= "<p>Paid from advance credit held on account: <b>-" . APP_CURRENCY_SYMBOL
+               . number_format($creditUsed, 3) . "</b></p>";
+    }
+    $cashReceived = round($totalAmount + $advanceTaken - $creditUsed, 3);
+    $body .= "<p><b>Total received: " . APP_CURRENCY_SYMBOL . number_format($cashReceived, 3) . "</b></p><br>";
     $body .= "Regards,<br>" . APP_NAME;
 
     $emailSent = $this->emailService->sendEmail($parentEmail, $subject, $body, [$filePath]);
@@ -870,7 +935,8 @@ public function generateAndSendReceipt(array $allPaymentDetails, ?string $parent
             $stmt->execute([
                 ':idStudent' => $studentId,
                 ':idSubscription' => $subscriptionTypeId,
-                ':commencingDate' => $startDate, // Assuming YYYY-MM-DD format from date picker
+                // Billing runs by whole month, so store the month the admin chose.
+                ':commencingDate' => \App\Core\BillingPeriod::startOfMonth($startDate),
                 ':endDate' => $endDate,         // Assuming YYYY-MM-DD format from date picker
             ]);
 

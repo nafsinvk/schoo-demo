@@ -43,6 +43,12 @@
                     $totalNet = 0.0;
                     $totalTax = 0.0;
                     $taxRates = [];
+                    // What actually crossed the counter, which is not the same as what was applied
+                    // to charges. Cash banked as advance credit is money the parent handed over;
+                    // a charge settled from credit took no cash today. The cash report has always
+                    // read it this way, and the receipt now agrees with it.
+                    $advanceTaken = 0.0;
+                    $creditUsed = 0.0;
 
                     foreach ($payments as $payment) {
                         // Itemised charges are listed in the Books Purchased table whatever
@@ -55,6 +61,8 @@
                             $subscription_and_misc_fees[] = $payment;
                         }
                         $grandTotal += $payment['amount'];
+                        $advanceTaken += (float) ($payment['advance_taken'] ?? 0);
+                        $creditUsed   += (float) ($payment['credit_used'] ?? 0);
 
                         $lineTax   = (float) ($payment['tax_amount'] ?? 0);
                         $totalTax += $lineTax;
@@ -135,6 +143,24 @@
                                             <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format((float)$payment['amount'], 3); ?></td>
                                         </tr>
                                     <?php endif; ?>
+                                    <?php
+                                        // A book sale may now be part paid. The items above are
+                                        // what was bought; this says how much of it this payment
+                                        // covered, so the lines still add up to the total below.
+                                        $itemsTotal = 0.0;
+                                        foreach ($items as $b) { $itemsTotal += (float) $b['total']; }
+                                        $paidForBooks = (float) $payment['amount'];
+                                    ?>
+                                    <?php if ($items && $paidForBooks < $itemsTotal - 0.0005): ?>
+                                        <tr>
+                                            <td colspan="3" class="text-end fst-italic">Paid towards these books</td>
+                                            <td class="text-end fw-bold"><?= APP_CURRENCY_SYMBOL . number_format($paidForBooks, 3); ?></td>
+                                        </tr>
+                                        <tr class="table-warning">
+                                            <td colspan="3" class="text-end fst-italic">Balance still owed on books</td>
+                                            <td class="text-end fw-bold"><?= APP_CURRENCY_SYMBOL . number_format($itemsTotal - $paidForBooks, 3); ?></td>
+                                        </tr>
+                                    <?php endif; ?>
                                 <?php endforeach; ?>
                             </tbody>
                         </table>
@@ -158,8 +184,24 @@
                     </div>
                 <?php endif; ?>
 
+                <?php if ($advanceTaken > 0.0005 || $creditUsed > 0.0005): ?>
+                    <div class="text-end border-top pt-3">
+                        <div>Applied to the charges above:
+                            <span class="ms-2"><?= APP_CURRENCY_SYMBOL . number_format($grandTotal, 3); ?></span></div>
+                        <?php if ($advanceTaken > 0.0005): ?>
+                            <div>Held on account for future fees:
+                                <span class="ms-2"><?= APP_CURRENCY_SYMBOL . number_format($advanceTaken, 3); ?></span></div>
+                        <?php endif; ?>
+                        <?php if ($creditUsed > 0.0005): ?>
+                            <div>Paid from advance credit held on account:
+                                <span class="ms-2">&minus;<?= APP_CURRENCY_SYMBOL . number_format($creditUsed, 3); ?></span></div>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+
                 <div class="text-end fs-4 fw-bold border-top pt-3">
-                    Grand Total Paid: <span class="text-primary"><?= APP_CURRENCY_SYMBOL . number_format($grandTotal, 3); ?></span>
+                    <?php $cashReceived = round($grandTotal + $advanceTaken - $creditUsed, 3); ?>
+                    Total received: <span class="text-primary"><?= APP_CURRENCY_SYMBOL . number_format($cashReceived, 3); ?></span>
                 </div>
 
                 <?php $vatNumber = \App\Services\TaxService::registrationNumber(); ?>

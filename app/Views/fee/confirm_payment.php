@@ -100,7 +100,10 @@
                 foreach (($paymentDetails['books_to_pay'] ?? []) as $b) {
                     $books += (int)$b['quantity'] * (float)$b['price'];
                 }
-                $remaining = round($funds - $books, 3);
+                // Books are funded first — the stock has left the shelf — but a short
+            // amount now part pays them instead of refusing the sale.
+            $booksPaid = round(min($funds, $books), 3);
+            $remaining = round($funds - $booksPaid, 3);
         ?>
             <div class="card border-primary mt-4">
                 <div class="card-header bg-primary text-white">
@@ -130,26 +133,35 @@
                         </thead>
                         <tbody>
                         <?php if ($books > 0): ?>
-                            <tr>
+                            <tr class="<?= $booksPaid < $books - 0.0005 ? 'table-info' : '' ?>">
                                 <td>Book sale</td>
                                 <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($books, 3) ?></td>
-                                <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($books, 3) ?></td>
-                                <td><span class="badge bg-success">Paid in full</span></td>
+                                <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($booksPaid, 3) ?></td>
+                                <td>
+                                    <?php if ($booksPaid < $books - 0.0005): ?>
+                                        <span class="badge bg-info text-dark">Part paid —
+                                            <?= APP_CURRENCY_SYMBOL . number_format($books - $booksPaid, 3) ?> still owed</span>
+                                    <?php else: ?>
+                                        <span class="badge bg-success">Paid in full</span>
+                                    <?php endif; ?>
+                                </td>
                             </tr>
                         <?php endif; ?>
-                        <?php foreach (($paymentDetails['fees_to_pay'] ?? []) as $fee):
-                            $due = round((float)$fee['fee_amount'], 3);
-                            $allOrNothing = !empty($fee['is_misc_fee']);
-                            if ($remaining < 0.0005 || ($allOrNothing && $remaining < $due - 0.0005)) {
-                                $take = 0.0;
-                                if ($allOrNothing && $remaining >= 0.0005) { $remaining = -1; }
-                            } else {
-                                $take = round(min($remaining, $due), 3);
-                                $remaining = round($remaining - $take, 3);
-                            }
-                            $label = $allOrNothing
-                                ? ($fee['month_name'] ?? 'Charge')
-                                : trim(($fee['month_name'] ?? '') . ' ' . ($fee['year'] ?? ''));
+                        <?php
+                            // The real allocator, not a restatement of it. This screen used
+                            // to carry its own copy of the rule and a third lived in
+                            // JavaScript, so a change to how money is split had to be made
+                            // in three places or the preview would promise something the
+                            // server would not do.
+                            $preview   = \App\Services\FeeService::planAllocation(
+                                $paymentDetails['fees_to_pay'] ?? [], $remaining
+                            );
+                            $remaining = $preview['surplus'];
+                        ?>
+                        <?php foreach ($preview['lines'] as $line):
+                            $due   = $line['due'];
+                            $take  = $line['allocated'];
+                            $label = $line['label'];
                         ?>
                             <tr class="<?= $take < 0.0005 ? 'table-warning' : ($take < $due - 0.0005 ? 'table-info' : '') ?>">
                                 <td><?= htmlspecialchars($label) ?></td>

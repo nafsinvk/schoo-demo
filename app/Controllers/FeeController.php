@@ -486,6 +486,11 @@ public function confirmPayment()
                 if ($skipped) {
                     $notes[] = count($skipped) . ' selected charge(s) were not covered and remain unpaid';
                 }
+                // Books can now be part paid, so say what is still owed on them.
+                if (($alloc['book_owed'] ?? 0) > 0.0005) {
+                    $notes[] = 'the books are part paid — ' . APP_CURRENCY_SYMBOL
+                             . number_format($alloc['book_owed'], 3) . ' still owed on them';
+                }
             }
             $suffix = $notes ? ' ' . ucfirst(implode('; ', $notes)) . '.' : '';
 
@@ -1023,7 +1028,8 @@ public function updateSubscription()
                     WHERE idStudentSubscription = :id";
             $stmt = $db->prepare($sql);
             $stmt->execute([
-                ':startDate' => $startDate,
+                // Billing runs by whole month, so store the month the admin chose.
+                ':startDate' => \App\Core\BillingPeriod::startOfMonth($startDate),
                 ':endDate' => !empty($endDate) ? $endDate : null,
                 ':id' => $studentSubscriptionId
             ]);
