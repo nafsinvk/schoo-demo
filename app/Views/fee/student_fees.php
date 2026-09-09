@@ -142,12 +142,7 @@
         <?php endif; ?>
 
         <?php if (!empty($isSuperAdmin)): ?>
-            <div class="d-flex justify-content-end mb-3">
-                <a href="/admin/bad-debt/student/<?= (int)$student['idStudent'] ?>"
-                   class="btn btn-sm btn-outline-danger">
-                    <i class="fas fa-file-invoice-dollar me-1"></i>Write off bad debt
-                </a>
-            </div>
+
         <?php endif; ?>
 
         <!-- Cash drawer lock. Shown before the fee list so the admin knows which methods
@@ -192,11 +187,9 @@
             </div>
             <?php endif; ?>
         <?php else: ?>
-            <div class="d-flex justify-content-end mb-3">
-                <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#terminateStudentModal">
-                    <i class="fas fa-user-slash me-2"></i>Terminate Student
-                </button>
-            </div>
+            <?php /* Terminate has moved to the Student record panel at the foot of the
+                     page, away from the fee table people click into. The dialog itself is
+                     unchanged, and is rendered on the same condition as before. */ ?>
         <?php endif; ?>
 
         <!-- =================================================================== -->
@@ -205,7 +198,48 @@
         <form id="paymentForm" action="/admin/fees/process_payment" method="POST">
         <?= \App\Core\Csrf::field() ?>
 
+<?php
+                // Split what is due now from what is only scheduled. A month is "advance"
+                // when it has not started yet; the office collects those on request, not
+                // as a matter of course, so they are folded away rather than listed.
+                $dueFees     = [];
+                $advanceFees = [];
+                foreach ($pendingFees as $f) {
+                    if (!empty($f['is_advance'])) { $advanceFees[] = $f; } else { $dueFees[] = $f; }
+                }
+                $owedNow      = array_sum(array_column($dueFees, 'fee_amount'));
+                $advanceTotal = array_sum(array_column($advanceFees, 'fee_amount'));
+                $nextDue      = $advanceFees[0] ?? null;
+            ?>
             <h4>Pending Fees & Payment Items</h4>
+
+            <?php /* The sentence staff say on the phone, in the order they say it. The page
+                    never stated what was owed — you had to read the ADVANCE tags and add the
+                    rest by eye. */ ?>
+            <div class="d-flex flex-wrap align-items-center gap-4 p-3 mb-3 rounded"
+                 style="background: <?= $owedNow > 0.0005 ? '#fdf3e2' : '#e7efed'; ?>;">
+                <div>
+                    <div class="fs-3 fw-bold lh-1" style="color: <?= $owedNow > 0.0005 ? '#8a5a10' : '#0a5f55'; ?>;">
+                        <?= APP_CURRENCY_SYMBOL . number_format($owedNow, 3); ?>
+                    </div>
+                    <div class="small text-muted">
+                        <?= $owedNow > 0.0005 ? 'owed now' : 'nothing owed'; ?><?php if (count($dueFees) > 1): ?> &middot; <?= count($dueFees); ?> items<?php endif; ?>
+                    </div>
+                </div>
+                <?php if (!empty($creditBalance) && $creditBalance > 0.0005): ?>
+                    <div>
+                        <div class="fs-5 fw-semibold lh-1 text-info"><?= APP_CURRENCY_SYMBOL . number_format($creditBalance, 3); ?></div>
+                        <div class="small text-muted">held on account</div>
+                    </div>
+                <?php endif; ?>
+                <?php if ($nextDue): ?>
+                    <div class="small text-muted ms-auto">
+                        Next: <?= htmlspecialchars($nextDue['month_name'] . ' ' . $nextDue['year']); ?>
+                        &middot; <?= APP_CURRENCY_SYMBOL . number_format($nextDue['fee_amount'], 3); ?>
+                    </div>
+                <?php endif; ?>
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead>
@@ -224,7 +258,7 @@
                                 <td colspan="6" class="text-center text-muted">No pending fees for this student.</td>
                             </tr>
                         <?php else: ?>
-                            <?php foreach ($pendingFees as $fee): ?>
+                            <?php foreach ($dueFees as $fee): ?>
                                 <?php
                                     $isMiscFee = $fee['is_misc_fee'] ?? false;
                                     $checkboxValue = $isMiscFee 
@@ -261,7 +295,7 @@
                                         <?php endif; ?>
                                     </td>
                                     <td><?= htmlspecialchars($fee['year']); ?></td>
-                                    <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($fee['fee_amount'], 2); ?></td>
+                                    <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($fee['fee_amount'], 3); ?></td>
                                     <td class="text-center">
                                         <?php if ($isMiscFee): ?>
                                             <button type="button" class="btn btn-sm btn-outline-danger remove-misc-fee-btn"
@@ -277,6 +311,59 @@
                     </tbody>
                 </table>
             </div>
+
+            <?php if ($advanceFees): ?>
+            <?php /* Months that have not started yet. They were listed in full above, nine rows
+                    of ADVANCE tags burying the one month actually due. Paying forward is still
+                    one click, in its own table so the checkboxes and select-all keep working. */ ?>
+            <div class="mb-3">
+                <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse"
+                        data-bs-target="#advanceMonths" aria-expanded="false" aria-controls="advanceMonths">
+                    <i class="fas fa-calendar-plus me-1"></i>
+                    Pay months ahead &mdash; <?= count($advanceFees); ?> available,
+                    <?= APP_CURRENCY_SYMBOL . number_format($advanceTotal, 3); ?>
+                </button>
+                <div class="collapse mt-2" id="advanceMonths">
+                    <div class="table-responsive border rounded">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 5%;">
+                                        <input class="form-check-input" type="checkbox" id="selectAllAdvance" title="Select all months ahead">
+                                    </th>
+                                    <th>Month</th>
+                                    <th>Subscription</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            <?php foreach ($advanceFees as $fee): ?>
+                                <?php $v = "sub-{$fee['idStudentSubscription']}-{$fee['year']}-{$fee['month_num']}"; ?>
+                                <tr>
+                                    <td>
+                                        <input class="form-check-input fee-checkbox advance-checkbox" type="checkbox"
+                                               name="selected_fees[]" value="<?= htmlspecialchars($v); ?>"
+                                               id="fee_<?= htmlspecialchars($v); ?>"
+                                               data-fee-amount="<?= htmlspecialchars($fee['fee_amount']); ?>">
+                                    </td>
+                                    <td>
+                                        <?= htmlspecialchars($fee['month_name'] . ' ' . $fee['year']); ?>
+                                        <?php if (!empty($fee['is_online_month'])): ?>
+                                            <span class="badge bg-info text-dark ms-1" title="Class was online this month — transport fee excluded">
+                                                <i class="fas fa-wifi me-1"></i>Online
+                                            </span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td><?= htmlspecialchars($fee['subscription_name']); ?></td>
+                                    <td class="text-end"><?= APP_CURRENCY_SYMBOL . number_format($fee['fee_amount'], 3); ?></td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <?php endif; ?>
 
             <!-- === ACCORDION FOR ADDITIONAL FEES & BOOK SALES === -->
             <div class="accordion mt-3" id="additionalActionsAccordion">
@@ -501,7 +588,8 @@
 
             <div class="mt-5 d-flex justify-content-between align-items-center">
                 <div>
-                    <p class="fs-4 fw-bold mb-0">Total Amount Due: <span id="totalAmountDue" class="text-primary"><?= APP_CURRENCY_SYMBOL; ?>0.00</span></p>
+                    <p class="fs-4 fw-bold mb-0">Selected for payment: <span id="totalAmountDue" class="text-primary"><?= APP_CURRENCY_SYMBOL; ?>0.000</span></p>
+                    <p class="small text-muted mb-0">Tick the months and charges above to build a payment.</p>
                 </div>
                 <div>
                     <button type="submit" class="btn btn-primary btn-lg" id="processPaymentBtn" disabled>Proceed to Confirmation</button>
@@ -882,6 +970,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const paymentReferenceInput = document.getElementById('payment_reference'); // The actual input
     const paymentReferenceLabel = paymentReferenceField ? paymentReferenceField.querySelector('label') : null; // The label
     const totalAmountDueSpan = document.getElementById('totalAmountDue');
+    const amountReceivedInput = document.getElementById('amount_received');
+    if (amountReceivedInput) {
+        amountReceivedInput.addEventListener('input', function () { this.dataset.touched = '1'; });
+    }
     const processPaymentBtn = document.getElementById('processPaymentBtn');
     
     // Ad-hoc Fee Charging Elements
@@ -917,6 +1009,14 @@ document.addEventListener('DOMContentLoaded', function() {
             updateTotalAndButtonState();
         });
     }
+        const selectAllAdvance = document.getElementById('selectAllAdvance');
+        if (selectAllAdvance) {
+            selectAllAdvance.addEventListener('change', function () {
+                document.querySelectorAll('.advance-checkbox').forEach(cb => { cb.checked = this.checked; });
+                updateTotalAndButtonState();
+            });
+        }
+
         if (selectAllFeesCheckbox && feeTableBody) {
         selectAllFeesCheckbox.addEventListener('change', function() {
             // Find all individual fee checkboxes within the fee table body
@@ -1016,7 +1116,15 @@ function addPendingFeeRowToTable(feeData) {
         }
 
         // Update display
-        totalAmountDueSpan.textContent = '<?= APP_CURRENCY_SYMBOL; ?>' + total.toFixed(2);
+        totalAmountDueSpan.textContent = '<?= APP_CURRENCY_SYMBOL; ?>' + total.toFixed(3);
+
+        // Pre-fill what is being collected with what has been selected. Left empty the
+        // field means "settle everything", and empty looks identical to a short amount
+        // until the receipt prints — which is how 27 against 28 went unnoticed. Once the
+        // cashier types their own figure it is theirs, and this stops overwriting it.
+        if (amountReceivedInput && amountReceivedInput.dataset.touched !== '1') {
+            amountReceivedInput.value = total > 0 ? total.toFixed(3) : '';
+        }
 
         updateAllocationSummary(total);
 
@@ -1893,14 +2001,37 @@ initializeBookSale();
 </script>
 <?php endif; ?>
 
-<!-- Payment History Button at Bottom -->
-<div class="row mt-4">
-    <div class="col-12 text-center">
-        <a href="/admin/fees/student/<?= htmlspecialchars($student['idStudent']); ?>/edit" class="btn btn-warning btn-lg me-2">
-            <i class="fas fa-user-edit me-2"></i>Edit Student Details
+<?php /* Everything that acts on the student rather than on a payment, in one place at
+         the end. The two irreversible ones used to float above the fee table, which is
+         exactly where people are clicking. Same actions, same dialogs. */ ?>
+<div class="card mt-4">
+    <div class="card-header bg-light">
+        <i class="fas fa-user-gear me-2"></i>Student record
+    </div>
+    <div class="card-body d-flex flex-wrap gap-2">
+        <a href="/admin/fees/student/<?= htmlspecialchars($student['idStudent']); ?>/edit"
+           class="btn btn-outline-secondary">
+            <i class="fas fa-user-edit me-2"></i>Edit details
         </a>
-        <a href="/admin/fees/student/<?= htmlspecialchars($student['idStudent']); ?>/payment-history" class="btn btn-info btn-lg">
-            <i class="fas fa-history me-2"></i>View Complete Payment History
+        <a href="/admin/fees/student/<?= htmlspecialchars($student['idStudent']); ?>/payment-history"
+           class="btn btn-outline-secondary">
+            <i class="fas fa-history me-2"></i>Payment history
         </a>
+
+        <span class="ms-auto d-flex flex-wrap gap-2">
+            <a href="/admin/bad-debt/student/<?= (int)$student['idStudent'] ?>"
+               class="btn btn-outline-danger">
+                <i class="fas fa-file-invoice-dollar me-2"></i>Write off bad debt
+            </a>
+            <?php if (empty($terminationRequest)): ?>
+                <button type="button" class="btn btn-outline-danger"
+                        data-bs-toggle="modal" data-bs-target="#terminateStudentModal">
+                    <i class="fas fa-user-slash me-2"></i>Terminate student
+                </button>
+            <?php endif; ?>
+        </span>
+    </div>
+    <div class="card-footer bg-white small text-muted">
+        Writing off and terminating cannot be undone from here.
     </div>
 </div>
