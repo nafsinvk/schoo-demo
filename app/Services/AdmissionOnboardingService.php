@@ -105,7 +105,7 @@ class AdmissionOnboardingService
             $grNumber = $this->admissionModel->generateGrNumber();
 
             // 3. Student
-            $studentId = $this->createStudent($enq, $parentId, $grNumber);
+            $studentId = $this->createStudent($enq, $parentId, $grNumber, $onboardData);
 
             // 4 & 5. Subscription first, then the class linked to it — the class row is
             // meaningless without the subscription id, so the order is not incidental.
@@ -293,8 +293,28 @@ class AdmissionOnboardingService
         return (int) $this->db->lastInsertId();
     }
 
-    private function createStudent(array $enq, int $parentId, string $grNumber): int
+    /**
+     * @param array $onboardData the admin's confirmed values, which win over the
+     *        registration where they were reviewed on the onboarding screen. A family can
+     *        change its mind at the desk, and the desk is the later answer.
+     */
+    private function createStudent(array $enq, int $parentId, string $grNumber, array $onboardData = []): int
     {
+        // Transport and the stop are shown on the onboarding form pre-filled from the
+        // registration, so what is saved is what the admin confirmed. Falling back to the
+        // registration keeps any caller that does not pass them working as before.
+        $transport = array_key_exists('transport', $onboardData)
+            ? (int) $onboardData['transport']
+            : (int) ($enq['transport_required'] ?? 0);
+        // The stop is kept even when the switch is off. addSubscription() syncs the marker
+        // up from the plan, so a student onboarded onto a transport programme ends up
+        // riding whatever the switch said, and clearing the stop here would leave them
+        // riding from nowhere. A stop on a non-rider is inert: every transport view filters
+        // on transport = 1 first.
+        $busStop = array_key_exists('bus_stop', $onboardData)
+            ? (string) $onboardData['bus_stop']
+            : (string) ($enq['bus_stop'] ?? '');
+
         $stmt = $this->db->prepare("
             INSERT INTO student
               (gRNumber, name, cpr, gender, nationality, place, dob, dob_date,
@@ -313,8 +333,8 @@ class AdmissionOnboardingService
             ':dob'         => $enq['student_dob']           ?? null,
             ':dob_date'    => $enq['student_dob']           ?? null,
             ':idParents'   => $parentId,
-            ':transport'   => $enq['transport_required']    ?? 0,
-            ':bus_stop'    => $enq['bus_stop']              ?? '',
+            ':transport'   => $transport,
+            ':bus_stop'    => $busStop,
             ':class_type'  => $enq['class_type']            ?? 1,
             ':class_shift' => $enq['class_shift']           ?? 0,
         ]);

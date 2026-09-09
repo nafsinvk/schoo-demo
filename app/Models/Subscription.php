@@ -22,7 +22,9 @@ class Subscription
      */
     public function getAllSubscriptions(): array
     {
-        $stmt = $this->db->prepare("SELECT idSubscription, name, fee FROM {$this->table} ORDER BY name");
+        // has_transport travels with the plan so the onboarding screen can say when the
+        // programme chosen disagrees with the transport the family asked for.
+        $stmt = $this->db->prepare("SELECT idSubscription, name, fee, has_transport FROM {$this->table} ORDER BY name");
         $stmt->execute();
         return $stmt->fetchAll();
     }

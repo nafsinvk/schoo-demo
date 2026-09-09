@@ -279,6 +279,7 @@ $isRejected   = $enq['status'] === 'rejected';
                             <?php foreach ($subscriptions as $s): ?>
                                 <option value="<?= $s['idSubscription'] ?>"
                                     data-fee="<?= number_format((float)$s['fee'], 3, '.', '') ?>"
+                                    data-transport="<?= !empty($s['has_transport']) ? '1' : '0' ?>"
                                     <?= ((int)$enq['preferred_subscription_id'] === (int)$s['idSubscription']) ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($s['name']) ?> (<?= APP_CURRENCY_SYMBOL ?><?= number_format($s['fee'], 3) ?>)
                                 </option>
@@ -303,6 +304,45 @@ $isRejected   = $enq['status'] === 'rejected';
                                value="<?= htmlspecialchars($defaultEndDate ?? '') ?>" required>
                         <div class="form-text">Defaults to the end of the current academic year.</div>
                     </div>
+                </div>
+
+                <!-- Row 1c: transport, carried over from the registration for the admin to
+                     confirm. It used to be copied silently from the registration and shown
+                     only as read-only text further up, so nobody reviewed it and nothing
+                     noticed when the programme chosen billed the opposite. -->
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Transport</label>
+                        <div class="form-check form-switch mt-1">
+                            <input class="form-check-input" type="checkbox" role="switch"
+                                   name="transport" value="1" id="transport"
+                                   <?= !empty($enq['transport_required']) ? 'checked' : '' ?>>
+                            <label class="form-check-label" for="transport">
+                                This student needs school transport
+                            </label>
+                        </div>
+                        <div class="form-text">
+                            <?= !empty($enq['transport_required'])
+                                    ? 'The family asked for transport on the registration form.'
+                                    : 'The family did not ask for transport.' ?>
+                        </div>
+                    </div>
+                    <div class="col-md-6" id="bus_stop_wrap">
+                        <label class="form-label fw-semibold" for="bus_stop">Bus stop</label>
+                        <input type="text" name="bus_stop" id="bus_stop" class="form-control"
+                               maxlength="100"
+                               value="<?= htmlspecialchars($enq['bus_stop'] ?? '') ?>"
+                               placeholder="Where the child boards">
+                        <div class="form-text">
+                            As given on the registration. The bus itself is assigned later by the
+                            transport team.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning py-2 small d-none" id="transport_plan_mismatch">
+                    <i class="fas fa-triangle-exclamation me-1"></i>
+                    <span id="transport_plan_mismatch_text"></span>
                 </div>
 
                 <hr class="my-3">
@@ -397,6 +437,41 @@ $isRejected   = $enq['status'] === 'rejected';
             firstMonthDisp.value = (opt && opt.dataset.fee) ? parseFloat(opt.dataset.fee).toFixed(3) : '';
             updateSummary();
         }
+
+        /* ---- Transport: the stop only matters for a rider, and the programme has to
+               agree with the switch. This warns and never blocks — a family can change
+               its mind at the desk, and the desk is the later answer. ---- */
+        const transportChk   = document.getElementById('transport');
+        const busStopInput   = document.getElementById('bus_stop');
+        const busStopWrap    = document.getElementById('bus_stop_wrap');
+        const mismatchBox    = document.getElementById('transport_plan_mismatch');
+        const mismatchText   = document.getElementById('transport_plan_mismatch_text');
+
+        function updateTransport() {
+            const rides = transportChk.checked;
+            busStopWrap.classList.toggle('d-none', !rides);
+            // Deliberately not required: a rider whose stop is not settled yet must still
+            // be admittable, and the transport team fills the gap when they plan routes.
+
+            const opt = subSel.options[subSel.selectedIndex];
+            // Absent until a programme is chosen — say nothing rather than guessing.
+            const planTransport = (opt && opt.dataset.transport !== undefined)
+                ? opt.dataset.transport === '1' : null;
+
+            let msg = '';
+            if (planTransport === true && !rides) {
+                msg = 'This programme includes transport, but this student is not marked as needing it. '
+                    + 'They will be billed for transport they are not down to use.';
+            } else if (planTransport === false && rides) {
+                msg = 'This student needs transport, but this programme does not include it. '
+                    + 'They will ride without being billed for it.';
+            }
+            mismatchText.textContent = msg;
+            mismatchBox.classList.toggle('d-none', msg === '');
+        }
+
+        transportChk.addEventListener('change', updateTransport);
+        subSel.addEventListener('change', updateTransport);
 
         /* ---- Class → books list ---- */
         function updateBooks() {
@@ -510,6 +585,7 @@ $isRejected   = $enq['status'] === 'rejected';
         admissionInput.addEventListener('input', updateSummary);
 
         updateFirstMonth();
+        updateTransport();
         if (classSel.value) updateBooks();
     })();
     </script>
