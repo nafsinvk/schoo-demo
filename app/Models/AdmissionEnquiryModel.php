@@ -196,31 +196,79 @@ class AdmissionEnquiryModel
     /**
      * Paginated list with optional status filter.
      */
-    public function list(string $status = '', int $page = 1, int $perPage = 20): array
+    /**
+     * The registration queue.
+     *
+     * @param array{search?:string, waiting?:bool, transport?:string} $filters
+     *        search    – student name, parent name, phone or email
+     *        waiting   – only requests still open and older than a week
+     *        transport – '1' or '0'; anything else means no transport filter
+     */
+    public function list(string $status = '', int $page = 1, int $perPage = 20, array $filters = []): array
     {
         $offset = ($page - 1) * $perPage;
-        $where  = $status ? "WHERE ae.status = :status" : "";
+        $where  = [];
+        $params = [];
 
-        $countSql = "SELECT COUNT(*) FROM admission_enquiries ae $where";
+        if ($status !== '') {
+            $where[] = "ae.status = :status";
+            $params[':status'] = $status;
+        }
+
+        if (!empty($filters['search'])) {
+            // One box over the four fields someone would actually search by. Phone is
+            // matched with the punctuation stripped, so "+973 3847 5606" finds the row
+            // stored as +97338475606.
+            // A named placeholder may appear only once when emulated prepares are off,
+            // so each field gets its own even though they carry the same value.
+            $where[] = "(ae.student_name LIKE :q1
+                      OR ae.parent_name  LIKE :q2
+                      OR ae.parent_email LIKE :q3
+                      OR REPLACE(REPLACE(REPLACE(ae.parent_phone,' ',''),'-',''),'+','') LIKE :qphone)";
+            $like = '%' . $filters['search'] . '%';
+            $params[':q1'] = $like;
+            $params[':q2'] = $like;
+            $params[':q3'] = $like;
+            // Digits only, so "+973 3847 5606" finds the row stored as +97338475606. A
+            // search with no digits at all would become a bare % and match every row, so
+            // it is given something that cannot match instead.
+            $digits = preg_replace('/[^0-9]/', '', $filters['search']);
+            $params[':qphone'] = $digits === '' ? "\0no-phone-match" : '%' . $digits . '%';
+        }
+
+        if (!empty($filters['waiting'])) {
+            // Only a request nobody has finished with can be said to be waiting; an
+            // onboarded or rejected one is done, however old it is.
+            $where[] = "ae.status IN ('new','in_progress') AND ae.created_at < (CURDATE() - INTERVAL 7 DAY)";
+        }
+
+        if (isset($filters['transport']) && $filters['transport'] !== '') {
+            $where[] = "ae.transport_required = :transport";
+            $params[':transport'] = (int) $filters['transport'];
+        }
+
+        $whereSql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+
+        $countSql = "SELECT COUNT(*) FROM admission_enquiries ae $whereSql";
         $dataSql  = "
             SELECT ae.id, ae.student_name, ae.parent_name, ae.parent_phone, ae.parent_email,
                    ae.source, ae.status, ae.created_at, ae.existing_parent_id,
-                   ae.utm_source, ae.utm_medium, ae.utm_campaign
+                   ae.utm_source, ae.utm_medium, ae.utm_campaign,
+                   ae.transport_required, ae.bus_stop,
+                   DATEDIFF(CURDATE(), ae.created_at) AS days_waiting
             FROM admission_enquiries ae
-            $where
+            $whereSql
             ORDER BY ae.created_at DESC
             LIMIT :limit OFFSET :offset
         ";
-
-        $params = $status ? [':status' => $status] : [];
 
         $countStmt = $this->db->prepare($countSql);
         $countStmt->execute($params);
         $total = (int) $countStmt->fetchColumn();
 
         $dataStmt = $this->db->prepare($dataSql);
-        if ($status) {
-            $dataStmt->bindValue(':status', $status);
+        foreach ($params as $k => $v) {
+            $dataStmt->bindValue($k, $v);
         }
         $dataStmt->bindValue(':limit',  $perPage, PDO::PARAM_INT);
         $dataStmt->bindValue(':offset', $offset,  PDO::PARAM_INT);
@@ -233,6 +281,22 @@ class AdmissionEnquiryModel
             'per_page'    => $perPage,
             'total_pages' => (int) ceil($total / $perPage),
         ];
+    }
+
+    /**
+     * Requests still open and older than a week — the number worth acting on.
+     */
+    public function countWaiting(int $days = 7): int
+    {
+        $stmt = $this->db->prepare(
+            "SELECT COUNT(*) FROM admission_enquiries
+              WHERE status IN ('new','in_progress')
+                AND created_at < (CURDATE() - INTERVAL :d DAY)"
+        );
+        $stmt->bindValue(':d', $days, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
     }
 
     public function updateStatus(int $id, string $status): bool

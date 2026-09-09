@@ -302,7 +302,14 @@ a:hover { color: var(--accent-hover); }
 .alert-danger  { background: var(--absent-tint); border-color: var(--absent-border); color: var(--absent-text); }
 .alert-success { background: var(--present-tint); border-color: var(--present-border); color: var(--present-text); }
 /* A link inside a tinted band cannot keep the accent — green on amber is 1.9:1. */
-.alert-warning a, .alert-danger a, .alert-success a { color: inherit; text-decoration: underline; }
+/* An inline link inside a coloured alert should take the alert's tone. A button that
+   happens to be an anchor should not: it carries its own colour, and inheriting the
+   alert's left it painting its label in exactly its own background — a solid block with
+   no readable text. Buttons are excluded rather than the rule narrowed, so ordinary
+   links keep behaving as they did. */
+.alert-warning a:not(.btn),
+.alert-danger  a:not(.btn),
+.alert-success a:not(.btn) { color: inherit; text-decoration: underline; }
 .badge.bg-primary, .badge.text-bg-primary { background: var(--accent-subtle) !important;  color: var(--accent) !important; }
 .badge.bg-secondary                       { background: var(--surface-sunken) !important; color: var(--text-muted) !important; }
 

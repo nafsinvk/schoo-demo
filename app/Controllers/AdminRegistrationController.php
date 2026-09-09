@@ -50,10 +50,24 @@ class AdminRegistrationController
 
     public function index(): void
     {
-        $status  = in_array($_GET['status'] ?? '', ['new', 'in_progress', 'onboarded', 'rejected'], true)
-                    ? $_GET['status'] : '';
+        // The queue opens on what needs doing. "All" is still one click away, and is
+        // asked for with an explicit empty status — so ?status= means all, while no
+        // status at all means the default.
+        $valid = ['new', 'in_progress', 'onboarded', 'rejected'];
+        if (!isset($_GET['status'])) {
+            $status = 'new';
+        } else {
+            $status = in_array($_GET['status'], $valid, true) ? $_GET['status'] : '';
+        }
+
         $page    = max(1, (int) ($_GET['page'] ?? 1));
         $counts  = $this->model->countByStatus();
+
+        $filters = [
+            'search'    => trim((string) ($_GET['q'] ?? '')),
+            'waiting'   => ($_GET['waiting'] ?? '') === '1',
+            'transport' => in_array($_GET['transport'] ?? '', ['0', '1'], true) ? $_GET['transport'] : '',
+        ];
 
         $dupes    = new \App\Services\RegistrationDuplicateService(Database::getConnection());
         $onlyDupes = ($_GET['duplicates'] ?? '') === '1';
@@ -61,7 +75,7 @@ class AdminRegistrationController
         if ($onlyDupes) {
             // Scoring happens in PHP, so the whole (small) set has to be examined before
             // it can be filtered — paging the SQL first would page the wrong rows.
-            $all      = $this->model->list($status, 1, 10000)['items'];
+            $all      = $this->model->list($status, 1, 10000, $filters)['items'];
             $verdicts = $dupes->verdictsFor($all);
             $items    = array_values(array_filter($all, fn($r) => isset($verdicts[(int)$r['id']])));
 
@@ -70,7 +84,7 @@ class AdminRegistrationController
             $page        = min($page, $totalPages);
             $items       = array_slice($items, ($page - 1) * 25, 25);
         } else {
-            $data       = $this->model->list($status, $page, 25);
+            $data       = $this->model->list($status, $page, 25, $filters);
             $items      = $data['items'];
             $total      = $data['total'];
             $page       = $data['page'];
@@ -84,6 +98,8 @@ class AdminRegistrationController
             'current_page'  => $page,
             'total_pages'   => $totalPages,
             'filter_status' => $status,
+            'filters'       => $filters,
+            'waiting_count' => $this->model->countWaiting(),
             'duplicate_verdicts' => $verdicts,
             'only_duplicates'    => $onlyDupes,
             'counts'        => $counts,
@@ -270,7 +286,13 @@ class AdminRegistrationController
             exit;
         }
 
+        // Transport is reviewed on the onboarding screen, pre-filled from the
+        // registration, so the value saved is the one the admin confirmed.
+        $transport = isset($_POST['transport']) && $_POST['transport'] !== '' ? 1 : 0;
+
         $onboardData = [
+            'transport'       => $transport,
+            'bus_stop'        => substr(trim(strip_tags((string) ($_POST['bus_stop'] ?? ''))), 0, 100),
             'class_id'        => (int) ($_POST['class_id'] ?? 0),
             'subscription_id' => (int) ($_POST['subscription_id'] ?? 0),
             'admission_fee'   => filter_input(INPUT_POST, 'admission_fee', FILTER_VALIDATE_FLOAT) ?: null,
